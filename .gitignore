@@ -1,0 +1,14 @@
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+
+# Claude Code (makineye özel ayarlar)
+.claude/settings.local.json
+
+# Env
+.env
+.env.local

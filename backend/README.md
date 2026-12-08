@@ -1,0 +1,121 @@
+# Siteteskop — Backend
+
+.NET 10 Web API · PostgreSQL · EF Core · ASP.NET Identity + JWT · modüler monolit.
+
+## Gereksinimler
+
+- .NET SDK 10
+- Docker (PostgreSQL ve integration testleri için)
+
+## Çalıştırma
+
+```bash
+# 1) Kök klasörde veritabanını başlat
+docker compose up -d
+
+# 2) API'yi çalıştır (Development: migration + seed otomatik)
+cd backend/src/Siteteskop.Api
+dotnet run
+```
+
+- API: http://localhost:5080
+- API dokümantasyonu (Scalar): http://localhost:5080/scalar
+- Varsayılan geliştirme yöneticisi: `admin@siteteskop.local` / `Admin12345`
+  (`appsettings.Development.json` → `Seed:SuperAdmin`)
+
+## Testler
+
+```bash
+cd backend
+dotnet test
+```
+
+Testler Testcontainers ile geçici bir PostgreSQL container'ı açar; Docker çalışıyor olmalı.
+
+## Proje yapısı
+
+```
+src/
+  Siteteskop.Api/          Giriş noktası: Program.cs, modül listesi, migration'lar
+  Siteteskop.Shared/       Ortak çekirdek: BaseEntity, AppDbContext, multi-tenancy, yetki, hata modeli
+  Modules/
+    Identity/              Giriş, token, kullanıcılar, site üyelikleri
+    Sites/                 Siteler, bloklar, bağımsız bölümler
+tests/
+  Siteteskop.IntegrationTests/
+```
+
+Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayrılır ve
+`IModule` arayüzünü uygulayan bir sınıfla kendini kaydeder.
+
+### Yeni modül eklemek
+
+1. `src/Modules/<Ad>` altında class library oluştur, `Siteteskop.Shared`'a referans ver.
+2. `IModule` uygulayan `<Ad>Module` sınıfını yaz (servisler + endpoint'ler).
+3. Entity konfigürasyonlarını `IEntityTypeConfiguration<T>` olarak modül içinde tanımla (otomatik taranır).
+4. `Program.cs` içindeki `modules` dizisine ekle, Api projesine referans ver.
+5. Migration oluştur:
+   ```bash
+   dotnet ef migrations add <Ad> -p src/Siteteskop.Api -s src/Siteteskop.Api -o Persistence/Migrations
+   ```
+   (`dotnet tool restore` ile yerel `dotnet-ef` aracı kurulur.)
+
+## Temel kavramlar
+
+### Çoklu site (multi-tenancy)
+
+- Tenant = **Site**. Bir siteye ait her entity `ITenantEntity` (SiteId) uygular.
+- İstemci aktif siteyi **`X-Site-Id`** başlığıyla gönderir. `TenantMiddleware`, kullanıcının o sitede
+  üyeliği olduğunu doğrular; yoksa `403` döner.
+- `AppDbContext`, `ITenantEntity` sorgularını otomatik olarak aktif siteye filtreler ve başka bir siteye
+  ait kaydın yazılmasını engeller. Site seçmemiş SuperAdmin tüm siteleri görür.
+- Dikkat: `IgnoreQueryFilters()` sorgudaki **tüm** filtreleri (soft delete dahil) kapatır; yalnızca
+  ayrı ve bilinçli sorgularda kullanın.
+
+### Roller ve yetki politikaları
+
+| Politika         | Kimler                                              |
+|------------------|-----------------------------------------------------|
+| `SuperAdmin`     | Sistem yöneticisi                                   |
+| `SiteManagement` | Aktif sitede `SiteManager` (+SuperAdmin)            |
+| `SiteStaff`      | `SiteManager`, `Accountant`, `Staff` (+SuperAdmin)  |
+| `SiteMember`     | Sitenin tüm üyeleri (`Owner`, `Tenant` dahil)       |
+
+### Kimlik doğrulama
+
+- `POST /api/auth/login` → access token (15 dk) + refresh token (7 gün).
+- `POST /api/auth/refresh` refresh token'ı döndürür (rotation). İptal edilmiş bir token tekrar
+  kullanılırsa kullanıcının tüm oturumları kapatılır.
+- Giriş/refresh uç noktaları IP başına dakikada 10 istekle sınırlıdır (`RateLimiting:AuthPermitPerMinute`).
+
+### Veri kuralları
+
+- Silme işlemleri **soft delete**'tir (`is_deleted`); silinen kayıtlar sorgulardan otomatik düşer.
+- `CreatedAt/By`, `UpdatedAt/By` alanları otomatik doldurulur.
+- Hatalar RFC 7807 `application/problem+json` formatında, doğrulama hataları camelCase anahtarlarla döner.
+
+## API özeti
+
+| Uç nokta                              | Açıklama                                  | Site başlığı |
+|---------------------------------------|-------------------------------------------|:------------:|
+| `POST /api/auth/login, refresh, logout` | Oturum                                  |              |
+| `GET /api/auth/me`                    | Kullanıcı + site üyelikleri               |              |
+| `/api/users`                          | Kullanıcı yönetimi (SuperAdmin)           |              |
+| `/api/sites`                          | Siteler                                   |              |
+| `/api/members`                        | Aktif sitenin üyeleri                     | ✔            |
+| `/api/blocks`                         | Bloklar                                   | ✔            |
+| `POST /api/blocks/{id}/units/bulk`    | Toplu bağımsız bölüm oluşturma            | ✔            |
+| `/api/units`, `GET /api/units/summary`| Bağımsız bölümler, arsa payı özeti        | ✔            |
+
+## Üretim yapılandırması
+
+`appsettings.json` bilerek boş değerler içerir. Üretimde ortam değişkenleriyle verin:
+
+```
+ConnectionStrings__Default=Host=...;Database=...;Username=...;Password=...
+Jwt__Key=<en az 32 karakterlik rastgele anahtar>
+Cors__AllowedOrigins__0=https://panel.ornek.com
+Seed__SuperAdmin__Email=...   Seed__SuperAdmin__Password=...   (yalnızca ilk kurulumda)
+```
+
+Migration'lar üretimde `Database:MigrateOnStartup=true` ile veya `dotnet ef database update` ile uygulanabilir.
