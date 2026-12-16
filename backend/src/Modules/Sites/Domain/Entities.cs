@@ -24,6 +24,15 @@ public enum UnitType
     Other = 99,
 }
 
+/// <summary>Kullanıcının bağımsız bölümle ilişkisi.</summary>
+public enum ResidencyType
+{
+    /// <summary>Kat maliki</summary>
+    Owner = 1,
+    /// <summary>Kiracı</summary>
+    Tenant = 2,
+}
+
 /// <summary>Yönetilen site/apartman. Çoklu site yapısında tenant'ın kendisidir.</summary>
 public class Site : BaseEntity
 {
@@ -78,4 +87,21 @@ public class Unit : BaseEntity, ITenantEntity
     /// <summary>Oda sayısı, ör. "3+1".</summary>
     public string? RoomCount { get; set; }
     public string? Notes { get; set; }
+}
+
+/// <summary>
+/// Bir kullanıcının bağımsız bölümde malik veya kiracı olarak oturması.
+/// <see cref="MoveOutDate"/> boşsa kayıt günceldir (halen oturuyor).
+/// </summary>
+public class UnitResident : BaseEntity, ITenantEntity
+{
+    public Guid SiteId { get; set; }
+    public Guid UnitId { get; set; }
+    public Unit Unit { get; set; } = null!;
+
+    public Guid UserId { get; set; }
+    public ResidencyType Type { get; set; } = ResidencyType.Owner;
+
+    public DateOnly? MoveInDate { get; set; }
+    public DateOnly? MoveOutDate { get; set; }
 }

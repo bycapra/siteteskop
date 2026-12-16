@@ -1,0 +1,137 @@
+export type SiteRole = 'SiteManager' | 'Accountant' | 'Staff' | 'Owner' | 'Tenant'
+export type ManagementType = 'Apartment' | 'Complex' | 'BusinessCenter' | 'Mixed'
+export type UnitType = 'Apartment' | 'Shop' | 'Office' | 'Storage' | 'Parking' | 'Other'
+export type UnitNumbering = 'Sequential' | 'FloorBased'
+
+export interface AuthResponse {
+  accessToken: string
+  accessTokenExpiresAt: string
+  refreshToken: string
+  refreshTokenExpiresAt: string
+}
+
+export interface MembershipSummary { siteId: string; siteName: string; role: SiteRole }
+
+export interface Me {
+  id: string
+  email: string
+  fullName: string
+  phoneNumber: string | null
+  isSuperAdmin: boolean
+  memberships: MembershipSummary[]
+}
+
+export interface PagedResult<T> { items: T[]; totalCount: number; page: number; pageSize: number }
+
+export interface Site {
+  id: string
+  name: string
+  managementType: ManagementType
+  address: string | null
+  city: string | null
+  district: string | null
+  taxOffice: string | null
+  taxNumber: string | null
+  iban: string | null
+  phone: string | null
+  email: string | null
+  isActive: boolean
+  blockCount: number
+  unitCount: number
+  createdAt: string
+}
+export type SiteRequest = Omit<Site, 'id' | 'blockCount' | 'unitCount' | 'createdAt'>
+
+export interface Block { id: string; name: string; floorCount: number | null; description: string | null; unitCount: number }
+export interface BlockRequest { name: string; floorCount: number | null; description: string | null }
+
+export interface Unit {
+  id: string
+  blockId: string
+  blockName: string
+  number: string
+  floor: number
+  type: UnitType
+  grossArea: number | null
+  netArea: number | null
+  landShareNumerator: number | null
+  landShareDenominator: number | null
+  roomCount: string | null
+  notes: string | null
+}
+export type UnitRequest = Omit<Unit, 'id' | 'blockName'>
+
+export interface BulkUnitsRequest {
+  fromFloor: number
+  toFloor: number
+  unitsPerFloor: number
+  numbering: UnitNumbering
+  startNumber: number | null
+  type: UnitType
+  grossArea: number | null
+  netArea: number | null
+  roomCount: string | null
+}
+
+export interface UnitSummary {
+  totalUnits: number
+  byType: Partial<Record<UnitType, number>>
+  totalGrossArea: number
+  totalNetArea: number
+  landShare: {
+    unitsWithShare: number
+    unitsWithoutShare: number
+    denominators: number[]
+    total: number
+    isConsistent: boolean
+    warning: string | null
+  }
+}
+
+export interface Member {
+  membershipId: string
+  userId: string
+  email: string
+  fullName: string
+  phoneNumber: string | null
+  role: SiteRole
+  isActive: boolean
+  createdAt: string
+}
+
+export interface AddMemberRequest {
+  email: string
+  role: SiteRole
+  fullName?: string | null
+  phoneNumber?: string | null
+  password?: string | null
+}
+
+export interface User {
+  id: string
+  email: string
+  fullName: string
+  phoneNumber: string | null
+  isActive: boolean
+  isSuperAdmin: boolean
+  createdAt: string
+  lastLoginAt: string | null
+}
+
+export type ResidencyType = 'Owner' | 'Tenant'
+
+export interface Resident {
+  id: string
+  unitId: string
+  blockId: string
+  blockName: string
+  unitNumber: string
+  floor: number
+  userId: string
+  fullName: string
+  email: string
+  phoneNumber: string | null
+  type: ResidencyType
+  moveInDate: string | null
+  moveOutDate: string | null
+}

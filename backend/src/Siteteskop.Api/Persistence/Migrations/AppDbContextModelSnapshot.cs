@@ -533,6 +533,84 @@ namespace Siteteskop.Api.Persistence.Migrations
                     b.ToTable("units", (string)null);
                 });
 
+            modelBuilder.Entity("Siteteskop.Modules.Sites.Domain.UnitResident", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<DateOnly?>("MoveInDate")
+                        .HasColumnType("date")
+                        .HasColumnName("move_in_date");
+
+                    b.Property<DateOnly?>("MoveOutDate")
+                        .HasColumnType("date")
+                        .HasColumnName("move_out_date");
+
+                    b.Property<Guid>("SiteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("site_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.Property<Guid>("UnitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("unit_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_unit_residents");
+
+                    b.HasIndex("SiteId")
+                        .HasDatabaseName("ix_unit_residents_site_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_unit_residents_user_id");
+
+                    b.HasIndex("UnitId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_unit_residents_unit_id_user_id")
+                        .HasFilter("is_deleted = false AND move_out_date IS NULL");
+
+                    b.ToTable("unit_residents", (string)null);
+                });
+
             modelBuilder.Entity("Siteteskop.Shared.Identity.AppRole", b =>
                 {
                     b.Property<Guid>("Id")
@@ -770,6 +848,32 @@ namespace Siteteskop.Api.Persistence.Migrations
                         .HasConstraintName("fk_units_sites_site_id");
 
                     b.Navigation("Block");
+                });
+
+            modelBuilder.Entity("Siteteskop.Modules.Sites.Domain.UnitResident", b =>
+                {
+                    b.HasOne("Siteteskop.Modules.Sites.Domain.Site", null)
+                        .WithMany()
+                        .HasForeignKey("SiteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_unit_residents_sites_site_id");
+
+                    b.HasOne("Siteteskop.Modules.Sites.Domain.Unit", "Unit")
+                        .WithMany()
+                        .HasForeignKey("UnitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_unit_residents_units_unit_id");
+
+                    b.HasOne("Siteteskop.Shared.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_unit_residents_users_user_id");
+
+                    b.Navigation("Unit");
                 });
 
             modelBuilder.Entity("Siteteskop.Modules.Sites.Domain.Block", b =>

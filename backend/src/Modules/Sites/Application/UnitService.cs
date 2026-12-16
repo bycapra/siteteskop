@@ -67,8 +67,23 @@ public sealed class UnitService(AppDbContext db)
     {
         var unit = await db.Set<Unit>().FirstOrDefaultAsync(u => u.Id == id, ct)
             ?? throw new NotFoundException("Bağımsız bölüm bulunamadı.");
+        db.RemoveRange(await db.Set<UnitResident>().Where(r => r.UnitId == id).ToListAsync(ct));
         db.Remove(unit);
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Seçili bağımsız bölümleri (ve sakin kayıtlarını) tek işlemde siler.</summary>
+    public async Task<BulkDeleteResult> BulkDeleteAsync(BulkDeleteRequest request, CancellationToken ct)
+    {
+        var ids = request.DistinctIds();
+        var units = await db.Set<Unit>().Where(u => ids.Contains(u.Id)).ToListAsync(ct);
+        if (units.Count != ids.Count)
+            throw new NotFoundException("Seçilen bağımsız bölümlerden bazıları bulunamadı.");
+
+        db.RemoveRange(await db.Set<UnitResident>().Where(r => ids.Contains(r.UnitId)).ToListAsync(ct));
+        db.RemoveRange(units);
+        await db.SaveChangesAsync(ct);
+        return new BulkDeleteResult(units.Count);
     }
 
     /// <summary>Bir blokta kat aralığı × kat başına birim kadar bağımsız bölüm oluşturur.</summary>

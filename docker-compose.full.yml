@@ -1,0 +1,63 @@
+# Tüm uygulama: PostgreSQL + API (.NET) + Web (React/nginx).
+#
+#   cp .env.example .env      # değerleri düzenleyin (en azından JWT_KEY ve parolalar)
+#   docker compose -f docker-compose.full.yml up -d --build
+#
+# Arayüz: http://localhost:${WEB_PORT:-8080}   (API aynı adresten /api altında sunulur)
+# Geliştirme için yalnızca veritabanı gerekiyorsa docker-compose.yml kullanın.
+name: siteteskop-full
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: siteteskop
+      POSTGRES_USER: siteteskop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD .env içinde tanımlanmalı}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U siteteskop -d siteteskop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks: [internal]
+
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      # nginx arkasında gerçek istemci IP'si (rate limit, giriş kayıtları) için.
+      ASPNETCORE_FORWARDEDHEADERS_ENABLED: "true"
+      ConnectionStrings__Default: Host=postgres;Port=5432;Database=siteteskop;Username=siteteskop;Password=${POSTGRES_PASSWORD}
+      Jwt__Key: ${JWT_KEY:?JWT_KEY (en az 32 karakter) .env içinde tanımlanmalı}
+      Database__MigrateOnStartup: "true"
+      Database__SeedOnStartup: "true"
+      Seed__SuperAdmin__Email: ${ADMIN_EMAIL:?ADMIN_EMAIL .env içinde tanımlanmalı}
+      Seed__SuperAdmin__Password: ${ADMIN_PASSWORD:?ADMIN_PASSWORD .env içinde tanımlanmalı}
+      Seed__SuperAdmin__FullName: ${ADMIN_FULL_NAME:-Sistem Yöneticisi}
+      # Web aynı origin'den /api'yi proxy'lediği için CORS gerekmez; farklı bir origin'den
+      # çağıracaksanız Cors__AllowedOrigins__0=https://... ekleyin.
+    networks: [internal]
+
+  web:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    networks: [internal]
+
+volumes:
+  pgdata:
+
+networks:
+  internal:

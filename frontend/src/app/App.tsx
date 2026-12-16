@@ -1,0 +1,60 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { CssBaseline, ThemeProvider } from '@mui/material'
+import { theme } from './theme'
+import { AuthProvider } from '../shared/auth/AuthContext'
+import { ProtectedRoute } from '../shared/auth/ProtectedRoute'
+import { SiteProvider, useSite } from '../shared/site/SiteContext'
+import { AppLayout } from '../shared/layout/AppLayout'
+import { LoginPage } from '../modules/auth/LoginPage'
+import { DashboardPage } from '../modules/dashboard/DashboardPage'
+import { SitesPage } from '../modules/sites/SitesPage'
+import { BlocksPage } from '../modules/blocks/BlocksPage'
+import { UnitsPage } from '../modules/units/UnitsPage'
+import { MembersPage } from '../modules/members/MembersPage'
+import { UsersPage } from '../modules/users/UsersPage'
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30_000 } },
+})
+
+/** Rol bazlı rota koruması. */
+function RequireRole({ allow }: { allow: (s: ReturnType<typeof useSite>) => boolean }) {
+  const site = useSite()
+  if (site.loading) return null
+  return allow(site) ? <Outlet /> : <Navigate to="/" replace />
+}
+
+export function App() {
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+          <AuthProvider>
+            <Routes>
+              <Route path="/giris" element={<LoginPage />} />
+              <Route element={<ProtectedRoute />}>
+                <Route element={<SiteProvider><AppLayout /></SiteProvider>}>
+                  <Route index element={<DashboardPage />} />
+                  <Route element={<RequireRole allow={(s) => s.isStaff} />}>
+                    <Route path="bloklar" element={<BlocksPage />} />
+                    <Route path="birimler" element={<UnitsPage />} />
+                    <Route path="uyeler" element={<MembersPage />} />
+                  </Route>
+                  <Route element={<RequireRole allow={(s) => s.isSuperAdmin || s.canManage} />}>
+                    <Route path="siteler" element={<SitesPage />} />
+                  </Route>
+                  <Route element={<RequireRole allow={(s) => s.isSuperAdmin} />}>
+                    <Route path="kullanicilar" element={<UsersPage />} />
+                  </Route>
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Route>
+              </Route>
+            </Routes>
+          </AuthProvider>
+        </BrowserRouter>
+      </QueryClientProvider>
+    </ThemeProvider>
+  )
+}

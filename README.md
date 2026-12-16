@@ -5,7 +5,7 @@ Apartman ve site yönetimleri için çoklu site (SaaS) destekli yönetim uygulam
 | Klasör       | İçerik                                                    |
 |--------------|-----------------------------------------------------------|
 | `backend/`   | .NET 10 Web API + PostgreSQL — bkz. [backend/README.md](backend/README.md) |
-| `frontend/`  | React + TypeScript + MUI (yakında)                        |
+| `frontend/`  | React + TypeScript + MUI — bkz. [frontend/README.md](frontend/README.md) |
 
 Frontend ve backend bağımsız projelerdir; yalnızca HTTP API (`/api/...`) üzerinden konuşurlar.
 
@@ -16,6 +16,17 @@ docker compose up -d                 # PostgreSQL
 cd backend/src/Siteteskop.Api
 dotnet run                           # http://localhost:5080/scalar
 ```
+
+## Docker ile tüm uygulama
+
+```bash
+cp .env.example .env     # JWT_KEY, POSTGRES_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD değerlerini doldurun
+docker compose -f docker-compose.full.yml up -d --build
+```
+
+Arayüz `http://localhost:8080` (`WEB_PORT` ile değişir); API aynı adresin `/api` yolundan sunulur
+(nginx proxy). Veritabanı migration'ları açılışta uygulanır, ilk SuperAdmin `.env`'deki bilgilerle oluşturulur.
+Veri `siteteskop-full_pgdata` hacminde tutulur (geliştirme compose'undan ayrıdır). Durdurmak: `docker compose -f docker-compose.full.yml down` (`-v` veriyi de siler).
 
 ## Yol haritası
 

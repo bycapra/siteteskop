@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Siteteskop.Modules.Sites.Domain;
+using Siteteskop.Shared.Identity;
 
 namespace Siteteskop.Modules.Sites.Infrastructure;
 
@@ -53,5 +54,23 @@ internal sealed class UnitConfiguration : IEntityTypeConfiguration<Unit>
         b.HasIndex(x => new { x.BlockId, x.Number }).IsUnique().HasFilter("is_deleted = false");
         b.HasIndex(x => x.SiteId);
         b.HasOne<Site>().WithMany().HasForeignKey(x => x.SiteId).OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+internal sealed class UnitResidentConfiguration : IEntityTypeConfiguration<UnitResident>
+{
+    public void Configure(EntityTypeBuilder<UnitResident> b)
+    {
+        b.ToTable("unit_residents");
+        b.Property(x => x.Type).HasConversion<string>().HasMaxLength(32);
+
+        // Aynı kullanıcı aynı bölümde aynı anda yalnızca bir güncel kayda sahip olabilir.
+        b.HasIndex(x => new { x.UnitId, x.UserId }).IsUnique().HasFilter("is_deleted = false AND move_out_date IS NULL");
+        b.HasIndex(x => x.SiteId);
+        b.HasIndex(x => x.UserId);
+
+        b.HasOne(x => x.Unit).WithMany().HasForeignKey(x => x.UnitId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<Site>().WithMany().HasForeignKey(x => x.SiteId).OnDelete(DeleteBehavior.Restrict);
+        b.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 }

@@ -14,7 +14,8 @@ buildings and residential complexes ("site yönetimi"). Features are added **mod
 | Path         | What                                                        |
 |--------------|-------------------------------------------------------------|
 | `backend/`   | .NET 10 Web API, PostgreSQL, EF Core, ASP.NET Identity + JWT |
-| `frontend/`  | Not created yet. Planned: Vite + React + TypeScript + MUI    |
+| `frontend/`  | Vite + React + TypeScript + MUI (see `frontend/README.md`)   |
+| `docker-compose.full.yml` | Full stack (postgres + api + web/nginx); needs `.env` (see `.env.example`); project name `siteteskop-full` |
 | `docker-compose.yml` | Local PostgreSQL 17 (db/user `siteteskop`, password `siteteskop_dev`, port 5432) |
 
 Frontend and backend are **fully independent projects** (own README, `.gitignore`, dependencies,
@@ -44,6 +45,14 @@ dotnet run                                    # http://localhost:5080 , docs at 
   Use Python/`urllib` or a UTF-8 file for manual tests.
 - Auth endpoints are rate limited (10/min/IP). For scripted local testing start the API with
   `RateLimiting__AuthPermitPerMinute=1000`.
+
+### Docker (full stack)
+
+`docker compose -f docker-compose.full.yml up -d --build` (after `cp .env.example .env`). `backend/Dockerfile` publishes the API
+(listens on 8080, `Database__MigrateOnStartup=true`), `frontend/Dockerfile` builds the SPA into nginx, which proxies `/api` to
+`api:8080` (same origin, so no CORS). `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` keeps the real client IP for rate limiting.
+The first-start `ERR ... __EFMigrationsHistory` log line is EF probing before the first migration; it is harmless.
+Keep this compose's project name distinct from the dev `docker-compose.yml` (they would otherwise share the `pgdata` volume).
 
 ## Backend architecture (modular monolith)
 
@@ -184,6 +193,15 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
   (`CreateSiteWithBlockAsync`, `CreateMemberAsync`, `CreateUnitAsync`).
 - Prefer end-to-end HTTP tests that cover authorization and tenant isolation, not only the happy path.
 
+## Residents & bulk delete
+
+- `UnitResident` (Sites module, `ITenantEntity`) links a user to a unit as `Owner` (malik) or `Tenant` (kiracı) with optional
+  `MoveInDate`/`MoveOutDate`; `MoveOutDate == null` means current. The user must be an active member of the unit's site
+  (checked via `ISiteMembershipResolver`). One current record per (unit, user) — partial unique index. Deleting a unit removes its residents.
+  Removing a site member does **not** remove their resident records yet.
+- `POST /api/{units|blocks|members|residents}/bulk-delete` take `{ ids }` (`BulkDeleteRequest` in Shared, max 500) and are
+  all-or-nothing: any unknown/other-site id → 404; blocks with units → 409; members: self and last manager are protected. Requires `SiteManagement`.
+
 ## Domain notes (Turkish property management)
 
 - **Bağımsız bölüm (Unit):** an independent unit (daire/apartment, dükkan/shop, ofis, depo, otopark).
@@ -206,20 +224,15 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 - **Phase 3:** Online payment · SMS/e-mail/push · Polls & general assembly · Visitors/parcels ·
   Meter-based cost sharing · Resident mobile app
 
-## Frontend plan (next step, not started)
+## Frontend (`frontend/`)
 
-- `frontend/`: Vite + React + TypeScript + **MUI** (`@mui/x-data-grid`, `@mui/x-date-pickers` with dayjs `tr` locale).
-- TanStack Query for server state, React Router, react-hook-form + zod, axios.
-- axios interceptor: attach the access token. On 401, try `/api/auth/refresh` once, otherwise go to login.
-  Attach `X-Site-Id` from the selected site (persisted in localStorage).
-- Layout: responsive side menu and top bar with a **site selector**. Members get `memberships` from
-  `/api/auth/me`; SuperAdmin gets the list from `GET /api/sites`.
-- Structure: `src/app` (router, theme, providers), `src/shared` (api client, auth context, layout,
-  ProtectedRoute), `src/modules/<feature>` mirroring backend modules.
-- First pages: Login · Sites (SuperAdmin) · Site detail → Blocks → Units (DataGrid, add/edit dialog,
-  bulk create) · Users & memberships.
-- API base URL from `VITE_API_URL`. In development, use the Vite proxy to `http://localhost:5080`.
-- Turkish UI texts kept in one place (ready for i18n later). Role-based route guards.
+- Vite + React + TS + MUI (`@mui/x-data-grid`), TanStack Query, React Router, react-hook-form + zod, axios.
+- Commands: `npm run dev` (port 5173, proxies `/api` to `http://localhost:5080`), `npm run build`, `npm run lint`.
+- Structure: `src/app` (theme, router), `src/shared` (api client, auth, site context, layout, ui), `src/modules/<feature>` mirroring backend modules.
+- axios client attaches the token; on 401 it refreshes once, else logs out. `X-Site-Id` comes from the selected site (localStorage).
+- Done: Login, Dashboard (unit summary), Sites, Blocks (+bulk units), Units, Members (unit link + resident dialog), Users; bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+- Design: blue palette (primary `#2563EB`, navy sidebar), Inter + Plus Jakarta Sans. Turkish UI; enum labels in `shared/i18n/tr.ts`.
+- New backend modules (dues, collections, ...) get a matching `src/modules/<feature>` folder + nav item in `AppLayout.tsx`.
 
 ## Working agreements
 

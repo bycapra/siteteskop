@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Siteteskop.Modules.Sites.Domain;
 using Siteteskop.Shared.Errors;
 using Siteteskop.Shared.Persistence;
+using Siteteskop.Shared.Web;
 
 namespace Siteteskop.Modules.Sites.Application;
 
@@ -58,6 +59,24 @@ public sealed class BlockService(AppDbContext db)
 
         db.Remove(block);
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Seçili blokları siler; içinde bağımsız bölüm olan blok varsa hiçbiri silinmez.</summary>
+    public async Task<BulkDeleteResult> BulkDeleteAsync(BulkDeleteRequest request, CancellationToken ct)
+    {
+        var ids = request.DistinctIds();
+        var blocks = await db.Set<Block>().Where(b => ids.Contains(b.Id)).ToListAsync(ct);
+        if (blocks.Count != ids.Count)
+            throw new NotFoundException("Seçilen bloklardan bazıları bulunamadı.");
+
+        var nonEmpty = await db.Set<Block>().Where(b => ids.Contains(b.Id) && b.Units.Any(u => !u.IsDeleted))
+            .Select(b => b.Name).ToListAsync(ct);
+        if (nonEmpty.Count > 0)
+            throw new ConflictException($"Bağımsız bölümü olan bloklar silinemez: {string.Join(", ", nonEmpty)}. Önce bölümleri silin.");
+
+        db.RemoveRange(blocks);
+        await db.SaveChangesAsync(ct);
+        return new BulkDeleteResult(blocks.Count);
     }
 
     private async Task EnsureUniqueNameAsync(string name, Guid? exceptId, CancellationToken ct)

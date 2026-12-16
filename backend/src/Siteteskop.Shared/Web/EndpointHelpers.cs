@@ -42,3 +42,22 @@ public record PageQuery(int Page = 1, int PageSize = 25)
     public int SafePageSize => PageSize is < 1 or > 200 ? 25 : PageSize;
     public int Skip => (SafePage - 1) * SafePageSize;
 }
+
+/// <summary>Toplu silme isteği. İşlem hep-ya-da-hiç (tek işlemde) uygulanır.</summary>
+public sealed record BulkDeleteRequest(IReadOnlyList<Guid> Ids)
+{
+    public const int MaxItems = 500;
+
+    /// <summary>Tekrarsız kimlik listesi; boş veya çok büyükse doğrulama hatası fırlatır.</summary>
+    public List<Guid> DistinctIds()
+    {
+        var ids = (Ids ?? []).Distinct().ToList();
+        if (ids.Count == 0)
+            throw new AppValidationException("ids", "Silinecek kayıt seçilmedi.");
+        if (ids.Count > MaxItems)
+            throw new AppValidationException("ids", $"Tek seferde en fazla {MaxItems} kayıt silinebilir.");
+        return ids;
+    }
+}
+
+public sealed record BulkDeleteResult(int DeletedCount);

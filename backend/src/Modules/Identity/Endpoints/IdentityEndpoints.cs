@@ -91,6 +91,10 @@ internal static class IdentityEndpoints
             .Validate<AddMemberRequest>()
             .RequireAuthorization(Policies.SiteManagement);
 
+        g.MapPost("/bulk-delete", (BulkDeleteRequest req, MemberService svc, CancellationToken ct) => svc.BulkRemoveAsync(req, ct))
+            .RequireAuthorization(Policies.SiteManagement)
+            .WithSummary("Seçili üyeleri toplu çıkar (kendi üyeliğiniz ve son yönetici korunur).");
+
         g.MapPut("/{id:guid}", (Guid id, UpdateMemberRequest req, MemberService svc, CancellationToken ct) =>
                 svc.UpdateAsync(id, req, ct))
             .Validate<UpdateMemberRequest>()

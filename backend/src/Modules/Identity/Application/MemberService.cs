@@ -6,6 +6,7 @@ using Siteteskop.Shared.Identity;
 using Siteteskop.Shared.MultiTenancy;
 using Siteteskop.Shared.Persistence;
 using Siteteskop.Shared.Security;
+using Siteteskop.Shared.Web;
 
 namespace Siteteskop.Modules.Identity.Application;
 
@@ -101,6 +102,34 @@ public sealed class MemberService(
 
         db.Remove(membership);
         await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>Seçili üyeleri siteden çıkarır (hep-ya-da-hiç). Tekli çıkarmadaki korumalar geçerlidir.</summary>
+    public async Task<BulkDeleteResult> BulkRemoveAsync(BulkDeleteRequest request, CancellationToken ct)
+    {
+        var siteId = SiteId;
+        var ids = request.DistinctIds();
+        var memberships = await db.Set<SiteMembership>().Where(m => m.SiteId == siteId && ids.Contains(m.Id)).ToListAsync(ct);
+        if (memberships.Count != ids.Count)
+            throw new NotFoundException("Seçilen üyelerden bazıları bulunamadı.");
+
+        if (!currentUser.IsSuperAdmin)
+        {
+            if (memberships.Any(m => m.UserId == currentUser.UserId))
+                throw new ConflictException("Kendi üyeliğinizi kaldıramazsınız.");
+
+            if (memberships.Any(m => m.Role == SiteRole.SiteManager))
+            {
+                var remainingManagers = await db.Set<SiteMembership>().CountAsync(m =>
+                    m.SiteId == siteId && m.Role == SiteRole.SiteManager && !ids.Contains(m.Id), ct);
+                if (remainingManagers == 0)
+                    throw new ConflictException("Sitenin son yöneticisi kaldırılamaz.");
+            }
+        }
+
+        db.RemoveRange(memberships);
+        await db.SaveChangesAsync(ct);
+        return new BulkDeleteResult(memberships.Count);
     }
 
     private async Task<SiteMembership> FindAsync(Guid id, CancellationToken ct) =>

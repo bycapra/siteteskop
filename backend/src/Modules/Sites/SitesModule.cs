@@ -22,6 +22,7 @@ public sealed class SitesModule : IModule
         services.AddScoped<SiteService>();
         services.AddScoped<BlockService>();
         services.AddScoped<UnitService>();
+        services.AddScoped<ResidentService>();
         services.AddScoped<ISiteDirectory, SiteDirectory>();
         services.AddValidatorsFromAssembly(typeof(SitesModule).Assembly, includeInternalTypes: true);
     }
@@ -31,6 +32,7 @@ public sealed class SitesModule : IModule
         MapSites(app);
         MapBlocks(app);
         MapUnits(app);
+        MapResidents(app);
     }
 
     private static void MapSites(IEndpointRouteBuilder app)
@@ -94,6 +96,10 @@ public sealed class SitesModule : IModule
             })
             .RequireAuthorization(Policies.SiteManagement);
 
+        g.MapPost("/bulk-delete", (BulkDeleteRequest req, BlockService svc, CancellationToken ct) => svc.BulkDeleteAsync(req, ct))
+            .RequireAuthorization(Policies.SiteManagement)
+            .WithSummary("Seçili blokları toplu sil (içinde birim olan blok varsa hiçbiri silinmez).");
+
         g.MapPost("/{id:guid}/units/bulk", (Guid id, BulkCreateUnitsRequest req, UnitService svc, CancellationToken ct) =>
                 svc.BulkCreateAsync(id, req, ct))
             .Validate<BulkCreateUnitsRequest>()
@@ -113,6 +119,10 @@ public sealed class SitesModule : IModule
         g.MapGet("/summary", (UnitService svc, CancellationToken ct) => svc.GetSummaryAsync(ct))
             .RequireAuthorization(Policies.SiteStaff)
             .WithSummary("Birim sayıları, alanlar ve arsa payı tutarlılık kontrolü.");
+
+        g.MapPost("/bulk-delete", (BulkDeleteRequest req, UnitService svc, CancellationToken ct) => svc.BulkDeleteAsync(req, ct))
+            .RequireAuthorization(Policies.SiteManagement)
+            .WithSummary("Seçili bağımsız bölümleri (ve sakin kayıtlarını) toplu sil.");
 
         g.MapGet("/{id:guid}", (Guid id, UnitService svc, CancellationToken ct) => svc.GetAsync(id, ct))
             .RequireAuthorization(Policies.SiteStaff);
@@ -136,5 +146,38 @@ public sealed class SitesModule : IModule
                 return Results.NoContent();
             })
             .RequireAuthorization(Policies.SiteManagement);
+    }
+
+    private static void MapResidents(IEndpointRouteBuilder app)
+    {
+        var g = app.MapGroup("/api/residents").WithTags("Residents")
+            .WithDescription("Aktif sitenin (X-Site-Id) sakin ↔ bağımsız bölüm kayıtları.");
+
+        g.MapGet("/", ([AsParameters] ResidentListQuery query, ResidentService svc, CancellationToken ct) => svc.ListAsync(query, ct))
+            .RequireAuthorization(Policies.SiteStaff)
+            .WithSummary("Sakinleri listele (varsayılan: yalnızca güncel sakinler).");
+
+        g.MapPost("/", async (CreateResidentRequest req, ResidentService svc, CancellationToken ct) =>
+            {
+                var resident = await svc.CreateAsync(req, ct);
+                return Results.Created($"/api/residents/{resident.Id}", resident);
+            })
+            .Validate<CreateResidentRequest>()
+            .RequireAuthorization(Policies.SiteManagement);
+
+        g.MapPut("/{id:guid}", (Guid id, UpdateResidentRequest req, ResidentService svc, CancellationToken ct) => svc.UpdateAsync(id, req, ct))
+            .Validate<UpdateResidentRequest>()
+            .RequireAuthorization(Policies.SiteManagement);
+
+        g.MapDelete("/{id:guid}", async (Guid id, ResidentService svc, CancellationToken ct) =>
+            {
+                await svc.DeleteAsync(id, ct);
+                return Results.NoContent();
+            })
+            .RequireAuthorization(Policies.SiteManagement);
+
+        g.MapPost("/bulk-delete", (BulkDeleteRequest req, ResidentService svc, CancellationToken ct) => svc.BulkDeleteAsync(req, ct))
+            .RequireAuthorization(Policies.SiteManagement)
+            .WithSummary("Seçili sakin kayıtlarını toplu sil.");
     }
 }

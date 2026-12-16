@@ -113,6 +113,34 @@ public sealed record LandShareSummary(
     bool IsConsistent,
     string? Warning);
 
+// ---------- Sakin (bağımsız bölüm - kullanıcı bağı) ----------
+public sealed record ResidentDto(
+    Guid Id,
+    Guid UnitId,
+    Guid BlockId,
+    string BlockName,
+    string UnitNumber,
+    int Floor,
+    Guid UserId,
+    string FullName,
+    string Email,
+    string? PhoneNumber,
+    ResidencyType Type,
+    DateOnly? MoveInDate,
+    DateOnly? MoveOutDate);
+
+public sealed record CreateResidentRequest(
+    Guid UnitId,
+    Guid UserId,
+    ResidencyType Type,
+    DateOnly? MoveInDate = null,
+    DateOnly? MoveOutDate = null);
+
+public sealed record UpdateResidentRequest(ResidencyType Type, DateOnly? MoveInDate, DateOnly? MoveOutDate);
+
+/// <summary>Varsayılan olarak yalnızca güncel (taşınmamış) sakinler listelenir.</summary>
+public sealed record ResidentListQuery(Guid? UnitId = null, Guid? UserId = null, bool IncludePast = false);
+
 // ---------- Validators ----------
 internal sealed class SiteRequestValidator : AbstractValidator<SiteRequest>
 {
@@ -210,5 +238,29 @@ internal sealed class BulkCreateUnitsRequestValidator : AbstractValidator<BulkCr
             .Must(x => (x.ToFloor - x.FromFloor + 1) * x.UnitsPerFloor <= MaxUnits)
             .WithName("unitsPerFloor")
             .WithMessage($"Tek seferde en fazla {MaxUnits} birim oluşturulabilir.");
+    }
+}
+
+internal sealed class CreateResidentRequestValidator : AbstractValidator<CreateResidentRequest>
+{
+    public CreateResidentRequestValidator()
+    {
+        RuleFor(x => x.UnitId).NotEmpty().WithMessage("Bağımsız bölüm seçilmelidir.");
+        RuleFor(x => x.UserId).NotEmpty().WithMessage("Kullanıcı seçilmelidir.");
+        RuleFor(x => x.Type).IsInEnum().WithMessage("Geçersiz ilişki türü.");
+        RuleFor(x => x.MoveOutDate).GreaterThanOrEqualTo(x => x.MoveInDate)
+            .When(x => x.MoveOutDate is not null && x.MoveInDate is not null)
+            .WithMessage("Çıkış tarihi giriş tarihinden önce olamaz.");
+    }
+}
+
+internal sealed class UpdateResidentRequestValidator : AbstractValidator<UpdateResidentRequest>
+{
+    public UpdateResidentRequestValidator()
+    {
+        RuleFor(x => x.Type).IsInEnum().WithMessage("Geçersiz ilişki türü.");
+        RuleFor(x => x.MoveOutDate).GreaterThanOrEqualTo(x => x.MoveInDate)
+            .When(x => x.MoveOutDate is not null && x.MoveInDate is not null)
+            .WithMessage("Çıkış tarihi giriş tarihinden önce olamaz.");
     }
 }
