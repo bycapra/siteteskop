@@ -10,12 +10,16 @@ using Siteteskop.Shared.Web;
 
 namespace Siteteskop.Modules.Identity.Application;
 
-/// <summary>Aktif sitenin üyelerini yönetir.</summary>
+/// <summary>
+/// Aktif sitenin üyelerini yönetir. Siteden çıkarılan üyenin güncel sakin kayıtları
+/// aynı işlemde kapatılır (<see cref="ISiteResidency"/>).
+/// </summary>
 public sealed class MemberService(
     AppDbContext db,
     UserManager<AppUser> users,
     ITenantContext tenant,
-    ICurrentUser currentUser)
+    ICurrentUser currentUser,
+    ISiteResidency residency)
 {
     private Guid SiteId => tenant.SiteId ?? throw new AppValidationException("siteId", "Aktif site seçilmedi.");
 
@@ -58,7 +62,7 @@ public sealed class MemberService(
                 UserName = email,
                 Email = email,
                 FullName = request.FullName!.Trim(),
-                PhoneNumber = request.PhoneNumber?.Trim(),
+                PhoneNumber = PhoneRules.Normalize(request.PhoneNumber),
                 EmailConfirmed = true,
             };
             (await users.CreateAsync(user, request.Password!)).ThrowIfFailed();
@@ -100,6 +104,7 @@ public sealed class MemberService(
         if (membership.Role == SiteRole.SiteManager)
             await GuardLastManagerAsync(membership, ct);
 
+        await residency.EndResidenciesAsync(membership.SiteId, [membership.UserId], ct);
         db.Remove(membership);
         await db.SaveChangesAsync(ct);
     }
@@ -127,6 +132,7 @@ public sealed class MemberService(
             }
         }
 
+        await residency.EndResidenciesAsync(siteId, memberships.Select(m => m.UserId).ToList(), ct);
         db.RemoveRange(memberships);
         await db.SaveChangesAsync(ct);
         return new BulkDeleteResult(memberships.Count);

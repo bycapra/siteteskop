@@ -24,6 +24,7 @@ public sealed class SitesModule : IModule
         services.AddScoped<UnitService>();
         services.AddScoped<ResidentService>();
         services.AddScoped<ISiteDirectory, SiteDirectory>();
+        services.AddScoped<ISiteResidency, SiteResidency>();
         services.AddValidatorsFromAssembly(typeof(SitesModule).Assembly, includeInternalTypes: true);
     }
 

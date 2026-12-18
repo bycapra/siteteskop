@@ -109,6 +109,12 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 | `/api/residents`                      | Sakin ↔ bağımsız bölüm (malik/kiracı) bağı; varsayılan yalnızca güncel sakinler (`includePast=true` geçmişi de getirir) | ✔ |
 | `POST /api/{units,blocks,members,residents}/bulk-delete` | Toplu silme `{ "ids": [...] }` (en fazla 500, hep-ya-da-hiç) | ✔ (SiteManagement) |
 
+**Telefon:** Kullanıcı/üye telefonu isteğe bağlıdır; doluysa `(999) 999 99 99` biçiminde olmalıdır (aksi hâlde 400, alan `phoneNumber`). Boş değer null saklanır.
+
+**Sakin kuralları:** Üye siteden çıkarıldığında (tekli veya toplu) güncel sakin kayıtları silinmez; aynı işlemde
+bugünün tarihiyle (Türkiye saati) kapatılır ve geçmiş korunur. Kapalı bir kayıt, kullanıcı artık üye değilse
+`PUT /api/residents/{id}` ile yeniden güncel yapılamaz (400).
+
 ## Üretim yapılandırması
 
 `appsettings.json` bilerek boş değerler içerir. Üretimde ortam değişkenleriyle verin:

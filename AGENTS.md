@@ -81,7 +81,7 @@ Each module is a class library with `Domain/ Application/ Infrastructure/ Endpoi
 `<Name>Module : IModule` class that registers services (`AddServices`) and Minimal API endpoints
 (`MapEndpoints`). Modules reference **only `Siteteskop.Shared`, never each other.** Cross-module needs go
 through interfaces declared in Shared and implemented by the owning module (examples:
-`ISiteMembershipResolver` is implemented by Identity, `ISiteDirectory` by Sites).
+`ISiteMembershipResolver` is implemented by Identity, `ISiteDirectory` and `ISiteResidency` by Sites).
 
 ### Adding a module
 
@@ -198,7 +198,9 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 - `UnitResident` (Sites module, `ITenantEntity`) links a user to a unit as `Owner` (malik) or `Tenant` (kiracı) with optional
   `MoveInDate`/`MoveOutDate`; `MoveOutDate == null` means current. The user must be an active member of the unit's site
   (checked via `ISiteMembershipResolver`). One current record per (unit, user) — partial unique index. Deleting a unit removes its residents.
-  Removing a site member does **not** remove their resident records yet.
+  Removing a site member (single or bulk) **closes** their current resident records in that site (`MoveOutDate` = today,
+  Turkey time UTC+3) in the same transaction; history is kept. This goes through `ISiteResidency` (Shared, implemented by Sites,
+  stages changes only; the caller saves). A closed record cannot be reopened (`MoveOutDate = null`) unless the user is still a member.
 - `POST /api/{units|blocks|members|residents}/bulk-delete` take `{ ids }` (`BulkDeleteRequest` in Shared, max 500) and are
   all-or-nothing: any unknown/other-site id → 404; blocks with units → 409; members: self and last manager are protected. Requires `SiteManagement`.
 
@@ -213,10 +215,13 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
   sum to 1.
 - Aidat (dues) will be distributed equally, by m², or by arsa payı. Keep these fields accurate.
 - Site IBAN: Turkish IBAN (26 chars, mod-97 validated), stored without spaces, upper case.
+- User phone (`AppUser.PhoneNumber`, members/users): optional string, must be `(999) 999 99 99` (`PhoneRules` in Identity);
+  empty → null. Frontend uses `shared/ui/PhoneField` (input mask) + `phoneSchema`; grids show values via `displayPhone`.
+  Site phone (`Site.Phone`) is still free text.
 
 ## Roadmap
 
-- **Phase 1:** ✅ Auth + site structure · Residents (sakinler) · Dues/accrual (aidat/tahakkuk) ·
+- **Phase 1:** ✅ Auth + site structure · ✅ Residents (sakinler) · Dues/accrual (aidat/tahakkuk) ·
   Collections & unit ledger (tahsilat/cari) · Expenses & cash/bank (gider, kasa/banka) ·
   Announcements · Dashboard
 - **Phase 2:** Maintenance requests (arıza/talep) · Common-area reservations · Staff/tasks ·
@@ -230,7 +235,7 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 - Commands: `npm run dev` (port 5173, proxies `/api` to `http://localhost:5080`), `npm run build`, `npm run lint`.
 - Structure: `src/app` (theme, router), `src/shared` (api client, auth, site context, layout, ui), `src/modules/<feature>` mirroring backend modules.
 - axios client attaches the token; on 401 it refreshes once, else logs out. `X-Site-Id` comes from the selected site (localStorage).
-- Done: Login, Dashboard (unit summary), Sites, Blocks (+bulk units), Units, Members (unit link + resident dialog), Users; bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+- Done: Login, Dashboard (unit summary), Sites, Blocks (+bulk units), Units, Members (unit link + resident dialog with edit of type/move-in/move-out), Users; bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
 - Design: blue palette (primary `#2563EB`, navy sidebar), Inter + Plus Jakarta Sans. Turkish UI; enum labels in `shared/i18n/tr.ts`.
 - New backend modules (dues, collections, ...) get a matching `src/modules/<feature>` folder + nav item in `AppLayout.tsx`.
 

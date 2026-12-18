@@ -67,7 +67,7 @@ public sealed class UserService(
             UserName = request.Email.Trim(),
             Email = request.Email.Trim(),
             FullName = request.FullName.Trim(),
-            PhoneNumber = request.PhoneNumber?.Trim(),
+            PhoneNumber = PhoneRules.Normalize(request.PhoneNumber),
             EmailConfirmed = true,
         };
 
@@ -87,7 +87,7 @@ public sealed class UserService(
             throw new ConflictException("Kendi hesabınızı pasifleştiremez veya yöneticilik yetkinizi kaldıramazsınız.");
 
         user.FullName = request.FullName.Trim();
-        user.PhoneNumber = request.PhoneNumber?.Trim();
+        user.PhoneNumber = PhoneRules.Normalize(request.PhoneNumber);
         user.IsActive = request.IsActive;
         (await users.UpdateAsync(user)).ThrowIfFailed();
 

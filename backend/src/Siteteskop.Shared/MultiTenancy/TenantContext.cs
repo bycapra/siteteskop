@@ -48,3 +48,15 @@ public interface ISiteDirectory
     Task<bool> ExistsAsync(Guid siteId, CancellationToken ct = default);
     Task<IReadOnlyDictionary<Guid, string>> GetNamesAsync(IEnumerable<Guid> siteIds, CancellationToken ct = default);
 }
+
+/// <summary>
+/// Sakinlik kayıtları üzerinde modüller arası işlemler. Sites modülü tarafından uygulanır.
+/// </summary>
+public interface ISiteResidency
+{
+    /// <summary>
+    /// Kullanıcıların sitedeki güncel sakin kayıtlarını bugünün tarihiyle kapatır (geçmiş korunur).
+    /// Değişiklikleri yalnızca bağlama ekler; kaydetmek (ve böylece işlemi atomik tutmak) çağıranın işidir.
+    /// </summary>
+    Task<int> EndResidenciesAsync(Guid siteId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
+}

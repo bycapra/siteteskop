@@ -55,7 +55,14 @@ public sealed class ResidentService(AppDbContext db, ISiteMembershipResolver mem
             ?? throw new NotFoundException("Sakin kaydı bulunamadı.");
 
         if (request.MoveOutDate is null)
+        {
+            // Kapalı bir kaydı yeniden güncel yapmak, kullanıcının hâlâ üye olmasını gerektirir.
+            if (resident.MoveOutDate is not null &&
+                await memberships.GetRoleAsync(resident.UserId, resident.SiteId, ct) is null)
+                throw new AppValidationException("moveOutDate", "Kullanıcı artık sitenin üyesi değil; kayıt yeniden güncel yapılamaz.");
+
             await EnsureNoActiveDuplicateAsync(resident.UnitId, resident.UserId, id, ct);
+        }
 
         resident.Type = request.Type;
         resident.MoveInDate = request.MoveInDate;
@@ -102,4 +109,29 @@ public sealed class ResidentService(AppDbContext db, ISiteMembershipResolver mem
         select new ResidentDto(
             r.Id, r.UnitId, r.Unit.BlockId, r.Unit.Block.Name, r.Unit.Number, r.Unit.Floor,
             u.Id, u.FullName, u.Email!, u.PhoneNumber, r.Type, r.MoveInDate, r.MoveOutDate);
+}
+
+/// <summary>
+/// <see cref="ISiteResidency"/> uygulaması. Üyesi siteden çıkarılan kullanıcının güncel sakinlikleri
+/// silinmez, çıkış tarihi verilerek kapatılır: ileride tahakkuk/cari geçmişi bu kayıtlara dayanacak.
+/// </summary>
+internal sealed class SiteResidency(AppDbContext db) : ISiteResidency
+{
+    /// <summary>Türkiye sabit UTC+3 kullanır; "bugün" sunucunun saat diliminden bağımsızdır.</summary>
+    internal static DateOnly TodayInTurkey() =>
+        DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(3)).DateTime);
+
+    public async Task<int> EndResidenciesAsync(Guid siteId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default)
+    {
+        if (userIds.Count == 0) return 0;
+
+        var rows = await db.Set<UnitResident>()
+            .Where(r => r.SiteId == siteId && userIds.Contains(r.UserId) && r.MoveOutDate == null)
+            .ToListAsync(ct);
+
+        var today = TodayInTurkey();
+        foreach (var r in rows)
+            r.MoveOutDate = r.MoveInDate is { } moveIn && moveIn > today ? moveIn : today;
+        return rows.Count;
+    }
 }

@@ -6,13 +6,15 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Alert, FormControlLabel, Switch, TextField } from '@mui/material'
 import { api } from '../../shared/api/client'
 import type { User } from '../../shared/api/types'
+import { PhoneField } from '../../shared/ui/PhoneField'
+import { formatPhone, phoneSchema } from '../../shared/ui/phone'
 import { FormDialog, FormGrid } from '../../shared/ui/FormDialog'
 import { toStr, useServerErrors } from '../../shared/ui/useFormErrors'
 
 const schema = z.object({
   email: z.string().trim(),
   fullName: z.string().trim().min(1, 'Ad soyad zorunludur.').max(200),
-  phoneNumber: z.string().max(32),
+  phoneNumber: phoneSchema,
   password: z.string(),
   isActive: z.boolean(),
   isSuperAdmin: z.boolean(),
@@ -30,7 +32,7 @@ export function UserFormDialog({ open, user, selfId, onClose }: { open: boolean;
 
   useEffect(() => {
     if (open) {
-      reset(user ? { email: user.email, fullName: user.fullName, phoneNumber: user.phoneNumber ?? '', password: '', isActive: user.isActive, isSuperAdmin: user.isSuperAdmin } : empty)
+      reset(user ? { email: user.email, fullName: user.fullName, phoneNumber: formatPhone(user.phoneNumber ?? ''), password: '', isActive: user.isActive, isSuperAdmin: user.isSuperAdmin } : empty)
       setFormError(null)
     }
   }, [open, user, reset, setFormError])
@@ -60,7 +62,9 @@ export function UserFormDialog({ open, user, selfId, onClose }: { open: boolean;
       <FormGrid>
         <TextField className="full" label="E-posta" type="email" required disabled={!!user} {...register('email')} {...f('email')} />
         <TextField label="Ad soyad" required {...register('fullName')} {...f('fullName')} />
-        <TextField label="Telefon" {...register('phoneNumber')} {...f('phoneNumber')} />
+        <Controller name="phoneNumber" control={control} render={({ field }) => (
+              <PhoneField label="Telefon" name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} {...f('phoneNumber')} />
+            )} />
         <TextField className="full" label={user ? 'Yeni şifre (değiştirmek için)' : 'Şifre'} type="password" autoComplete="new-password" required={!user}
           {...register('password')} error={!!errors.password} helperText={errors.password?.message ?? 'En az 8 karakter, rakam ve küçük harf içermeli.'} />
         {user && <Controller name="isActive" control={control} render={({ field }) => (

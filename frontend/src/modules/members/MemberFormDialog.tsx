@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -7,17 +7,20 @@ import { useState } from 'react'
 import { Alert, MenuItem, TextField, Typography } from '@mui/material'
 import { api } from '../../shared/api/client'
 import type { Member, ResidencyType, SiteRole } from '../../shared/api/types'
+import { PhoneField } from '../../shared/ui/PhoneField'
+import { phoneSchema } from '../../shared/ui/phone'
 import { FormDialog, FormGrid } from '../../shared/ui/FormDialog'
 import { toStr, useServerErrors } from '../../shared/ui/useFormErrors'
 import { UnitAutocomplete, type UnitOption } from '../units/UnitAutocomplete'
 import { getErrorMessage } from '../../shared/api/errors'
+import { relationForRole } from './relation'
 import { residencyLabels, residencyTypes, roleLabels, siteRoles } from '../../shared/i18n/tr'
 
 const schema = z.object({
   email: z.string().trim().min(1, 'E-posta zorunludur.').email('Geçerli bir e-posta girin.'),
   role: z.enum(['SiteManager', 'Accountant', 'Staff', 'Owner', 'Tenant']),
   fullName: z.string().max(200),
-  phoneNumber: z.string().max(32),
+  phoneNumber: phoneSchema,
   password: z.string(),
 })
 type Values = z.infer<typeof schema>
@@ -31,9 +34,13 @@ export function MemberFormDialog({ open, member, onClose }: { open: boolean; mem
   const [unit, setUnit] = useState<UnitOption | null>(null)
   const [relation, setRelation] = useState<ResidencyType>('Owner')
   const [moveIn, setMoveIn] = useState('')
+  const role = useWatch({ control, name: 'role' })
+  // Kullanıcı ilişkiyi elle değiştirmediyse rolü izler (Kiracı rolü → Kiracı ilişkisi).
+  const [relationTouched, setRelationTouched] = useState(false)
+  const effectiveRelation = relationTouched ? relation : relationForRole(role)
 
   useEffect(() => {
-    if (open) { reset(member ? { ...empty, email: member.email, role: member.role, fullName: member.fullName } : empty); setFormError(null); setUnit(null); setRelation('Owner'); setMoveIn('') }
+    if (open) { reset(member ? { ...empty, email: member.email, role: member.role, fullName: member.fullName } : empty); setFormError(null); setUnit(null); setRelation('Owner'); setRelationTouched(false); setMoveIn('') }
   }, [open, member, reset, setFormError])
 
   const save = useMutation({
@@ -46,7 +53,7 @@ export function MemberFormDialog({ open, member, onClose }: { open: boolean; mem
         { email: v.email.trim(), role: v.role, fullName: toStr(v.fullName), phoneNumber: toStr(v.phoneNumber), password: toStr(v.password) })
       if (unit) {
         try {
-          await api.post('/api/residents', { unitId: unit.id, userId: created.userId, type: relation, moveInDate: moveIn || null })
+          await api.post('/api/residents', { unitId: unit.id, userId: created.userId, type: effectiveRelation, moveInDate: moveIn || null })
         } catch (e) {
           void qc.invalidateQueries({ queryKey: ['members'] })
           throw new Error(`Üye eklendi, ancak bağımsız bölüme bağlanamadı: ${getErrorMessage(e)} Üyeyi listeden bölüme bağlayabilirsiniz.`)
@@ -69,7 +76,9 @@ export function MemberFormDialog({ open, member, onClose }: { open: boolean; mem
             <Alert className="full" severity="info">E-posta sistemde kayıtlıysa yalnızca siteye eklenir. Kayıtlı değilse ad soyad ve şifre girerek yeni kullanıcı oluşturulur.</Alert>
             <TextField className="full" label="E-posta" type="email" required {...register('email')} {...f('email')} />
             <TextField label="Ad soyad" {...register('fullName')} {...f('fullName')} />
-            <TextField label="Telefon" {...register('phoneNumber')} {...f('phoneNumber')} />
+            <Controller name="phoneNumber" control={control} render={({ field }) => (
+              <PhoneField label="Telefon" name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} {...f('phoneNumber')} />
+            )} />
             <TextField className="full" label="Geçici şifre (yeni kullanıcı için)" type="password" autoComplete="new-password" {...register('password')} {...f('password')}
               helperText={errors.password?.message ?? 'En az 8 karakter, rakam ve küçük harf içermeli.'} />
           </>
@@ -81,7 +90,7 @@ export function MemberFormDialog({ open, member, onClose }: { open: boolean; mem
           <>
             <Typography className="full" variant="subtitle2" color="text.secondary" sx={{ mt: 0.5 }}>Bağımsız bölüm (isteğe bağlı)</Typography>
             <UnitAutocomplete className="full" value={unit} onChange={setUnit} />
-            <TextField select label="İlişki" value={relation} onChange={(e) => setRelation(e.target.value as ResidencyType)} disabled={!unit}>
+            <TextField select label="İlişki" value={effectiveRelation} onChange={(e) => { setRelation(e.target.value as ResidencyType); setRelationTouched(true) }} disabled={!unit}>
               {residencyTypes.map((t) => <MenuItem key={t} value={t}>{residencyLabels[t]}</MenuItem>)}
             </TextField>
             <TextField label="Giriş tarihi" type="date" value={moveIn} onChange={(e) => setMoveIn(e.target.value)} disabled={!unit} slotProps={{ inputLabel: { shrink: true } }} />

@@ -48,6 +48,66 @@ public sealed class ResidentTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task Removing_a_member_closes_their_current_residencies_and_keeps_history()
+    {
+        var (siteId, blockId) = await TestData.CreateSiteWithBlockAsync(api);
+        var admin = await api.LoginAsAdminAsync(siteId);
+        var unit1 = await TestData.CreateUnitAsync(admin, blockId, "1");
+        var unit2 = await TestData.CreateUnitAsync(admin, blockId, "2");
+        var member = await admin.PostOkAsync("/api/members", new
+        {
+            email = $"res-{Guid.NewGuid():N}@test.local", role = "Owner", fullName = "Giden Sakin", password = "Parola1234",
+        });
+        var userId = member.Id("userId");
+
+        await admin.PostOkAsync("/api/residents", new { unitId = unit1, userId, type = "Owner", moveInDate = "2025-01-01" });
+        var past = await admin.PostOkAsync("/api/residents",
+            new { unitId = unit2, userId, type = "Tenant", moveInDate = "2024-01-01", moveOutDate = "2024-12-31" });
+
+        var del = await admin.DeleteAsync($"/api/members/{member.Id("membershipId")}");
+        Assert.Equal(HttpStatusCode.NoContent, del.StatusCode);
+
+        Assert.Empty((await (await admin.GetAsync($"/api/residents?userId={userId}")).ReadJsonAsync()).EnumerateArray());
+        var history = (await (await admin.GetAsync($"/api/residents?userId={userId}&includePast=true")).ReadJsonAsync())
+            .EnumerateArray().ToList();
+        Assert.Equal(2, history.Count);
+        Assert.All(history, r => Assert.NotEqual(System.Text.Json.JsonValueKind.Null, r.GetProperty("moveOutDate").ValueKind));
+        // Önceden kapanmış kaydın tarihi değişmez
+        Assert.Equal("2024-12-31", history.Single(r => r.Id() == past.Id()).GetProperty("moveOutDate").GetString());
+
+        // Üye olmayan kullanıcının kaydı yeniden güncel yapılamaz
+        var closed = history.Single(r => r.Id() != past.Id());
+        var reopen = await admin.PutAsJsonAsync($"/api/residents/{closed.Id()}",
+            new { type = "Owner", moveInDate = "2025-01-01", moveOutDate = (string?)null }, ApiFixture.Json);
+        Assert.Equal(HttpStatusCode.BadRequest, reopen.StatusCode);
+    }
+
+    [Fact]
+    public async Task Bulk_removing_members_closes_residencies_only_in_that_site()
+    {
+        var (siteA, blockA) = await TestData.CreateSiteWithBlockAsync(api);
+        var (siteB, blockB) = await TestData.CreateSiteWithBlockAsync(api);
+        var adminA = await api.LoginAsAdminAsync(siteA);
+        var adminB = await api.LoginAsAdminAsync(siteB);
+        var unitA = await TestData.CreateUnitAsync(adminA, blockA, "1");
+        var unitB = await TestData.CreateUnitAsync(adminB, blockB, "1");
+
+        var email = $"res-{Guid.NewGuid():N}@test.local";
+        var inA = await adminA.PostOkAsync("/api/members", new { email, role = "Owner", fullName = "İki Siteli", password = "Parola1234" });
+        var inB = await adminB.PostOkAsync("/api/members", new { email, role = "Tenant" });
+        var userId = inA.Id("userId");
+        await adminA.PostOkAsync("/api/residents", new { unitId = unitA, userId, type = "Owner" });
+        await adminB.PostOkAsync("/api/residents", new { unitId = unitB, userId, type = "Tenant" });
+
+        var bulk = await adminA.PostAsJsonAsync("/api/members/bulk-delete", new { ids = new[] { inA.Id("membershipId") } }, ApiFixture.Json);
+        Assert.Equal(HttpStatusCode.OK, bulk.StatusCode);
+
+        Assert.Empty((await (await adminA.GetAsync($"/api/residents?userId={userId}")).ReadJsonAsync()).EnumerateArray());
+        Assert.Single((await (await adminB.GetAsync($"/api/residents?userId={userId}")).ReadJsonAsync()).EnumerateArray());
+        Assert.Equal(userId, inB.Id("userId"));
+    }
+
+    [Fact]
     public async Task User_who_is_not_a_site_member_cannot_be_linked()
     {
         var (siteA, blockA) = await TestData.CreateSiteWithBlockAsync(api);

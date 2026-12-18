@@ -12,6 +12,7 @@ import { getErrorMessage } from '../../shared/api/errors'
 import type { PagedResult, User } from '../../shared/api/types'
 import { useAuth } from '../../shared/auth/AuthContext'
 import { PageHeader } from '../../shared/ui/PageHeader'
+import { displayPhone } from '../../shared/ui/phone'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { useDebounced } from '../../shared/ui/useDebounced'
 import { fmtDate } from '../../shared/i18n/tr'
@@ -40,7 +41,7 @@ export function UsersPage() {
         </Stack>
       ) },
     { field: 'email', headerName: 'E-posta', flex: 1, minWidth: 220 },
-    { field: 'phoneNumber', headerName: 'Telefon', width: 150, valueFormatter: (v: string | null) => v ?? '—' },
+    { field: 'phoneNumber', headerName: 'Telefon', width: 150, valueFormatter: (v: string | null) => displayPhone(v) },
     { field: 'isSuperAdmin', headerName: 'Yetki', width: 160, renderCell: (p) => p.value ? <Chip size="small" color="primary" label="Sistem yöneticisi" /> : <Chip size="small" variant="outlined" label="Kullanıcı" /> },
     { field: 'isActive', headerName: 'Durum', width: 100, renderCell: (p) => <Chip size="small" color={p.value ? 'success' : 'default'} label={p.value ? 'Aktif' : 'Pasif'} /> },
     { field: 'lastLoginAt', headerName: 'Son giriş', width: 130, valueFormatter: (v: string | null) => fmtDate(v) },

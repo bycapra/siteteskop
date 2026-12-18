@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using FluentValidation;
 using Siteteskop.Shared.Identity;
 
@@ -99,7 +100,7 @@ internal sealed class CreateUserRequestValidator : AbstractValidator<CreateUserR
     {
         RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(256).WithMessage("Geçerli bir e-posta girin.");
         RuleFor(x => x.FullName).NotEmpty().MaximumLength(200).WithMessage("Ad soyad zorunludur.");
-        RuleFor(x => x.PhoneNumber).MaximumLength(32);
+        RuleFor(x => x.PhoneNumber).TurkishPhone();
         RuleFor(x => x.Password).NotEmpty().WithMessage("Şifre zorunludur.");
     }
 }
@@ -109,7 +110,7 @@ internal sealed class UpdateUserRequestValidator : AbstractValidator<UpdateUserR
     public UpdateUserRequestValidator()
     {
         RuleFor(x => x.FullName).NotEmpty().MaximumLength(200).WithMessage("Ad soyad zorunludur.");
-        RuleFor(x => x.PhoneNumber).MaximumLength(32);
+        RuleFor(x => x.PhoneNumber).TurkishPhone();
     }
 }
 
@@ -126,11 +127,26 @@ internal sealed class AddMemberRequestValidator : AbstractValidator<AddMemberReq
         RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(256).WithMessage("Geçerli bir e-posta girin.");
         RuleFor(x => x.Role).IsInEnum().WithMessage("Geçersiz rol.");
         RuleFor(x => x.FullName).MaximumLength(200);
-        RuleFor(x => x.PhoneNumber).MaximumLength(32);
+        RuleFor(x => x.PhoneNumber).TurkishPhone();
     }
 }
 
 internal sealed class UpdateMemberRequestValidator : AbstractValidator<UpdateMemberRequest>
 {
     public UpdateMemberRequestValidator() => RuleFor(x => x.Role).IsInEnum().WithMessage("Geçersiz rol.");
+}
+
+internal static class PhoneRules
+{
+    /// <summary>Telefon biçimi: <c>(999) 999 99 99</c>. Alan isteğe bağlıdır (null kabul edilir).</summary>
+    public const string Pattern = @"^\(\d{3}\) \d{3} \d{2} \d{2}$";
+
+    private static readonly Regex Regex = new(Pattern, RegexOptions.CultureInvariant);
+
+    public static IRuleBuilderOptions<T, string?> TurkishPhone<T>(this IRuleBuilder<T, string?> rule) =>
+        rule.Must(v => string.IsNullOrWhiteSpace(v) || Regex.IsMatch(v.Trim()))
+            .WithMessage("Telefon (999) 999 99 99 biçiminde olmalıdır.");
+
+    /// <summary>Boş telefonu null olarak saklar.</summary>
+    public static string? Normalize(string? phone) => string.IsNullOrWhiteSpace(phone) ? null : phone.Trim();
 }

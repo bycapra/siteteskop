@@ -15,6 +15,7 @@ import type { Member, Resident, SiteRole } from '../../shared/api/types'
 import { useAuth } from '../../shared/auth/AuthContext'
 import { useSite } from '../../shared/site/SiteContext'
 import { PageHeader } from '../../shared/ui/PageHeader'
+import { displayPhone } from '../../shared/ui/phone'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog'
 import { useDebounced } from '../../shared/ui/useDebounced'
@@ -38,7 +39,7 @@ export function MembersPage() {
   const [selection, setSelection] = useState<GridRowSelectionModel>({ type: 'include', ids: new Set() })
   const selectedIds = [...selection.ids].map(String)
   const clearSelection = () => setSelection({ type: 'include', ids: new Set() })
-  const bulk = useBulkDelete({ url: '/api/members/bulk-delete', invalidate: ['members'], onDone: clearSelection })
+  const bulk = useBulkDelete({ url: '/api/members/bulk-delete', invalidate: ['members', 'residents'], onDone: clearSelection })
 
   const q = useQuery({
     queryKey: ['members', siteId, { debounced, role }],
@@ -56,7 +57,7 @@ export function MembersPage() {
 
   const del = useMutation({
     mutationFn: (id: string) => api.delete(`/api/members/${id}`),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['members'] }); setRemoving(null) },
+    onSuccess: () => { ['members', 'residents'].forEach((k) => void qc.invalidateQueries({ queryKey: [k] })); setRemoving(null) },
     onError: () => setRemoving(null),
   })
 
@@ -69,7 +70,7 @@ export function MembersPage() {
         </Stack>
       ) },
     { field: 'email', headerName: 'E-posta', flex: 1, minWidth: 170 },
-    { field: 'phoneNumber', headerName: 'Telefon', width: 125, valueFormatter: (v: string | null) => v ?? '—' },
+    { field: 'phoneNumber', headerName: 'Telefon', width: 140, valueFormatter: (v: string | null) => displayPhone(v) },
     { field: 'role', headerName: 'Rol', width: 120, renderCell: (p) => <Chip size="small" color="primary" variant="outlined" label={roleLabels[p.value as SiteRole]} /> },
     { field: 'units', headerName: 'Bağımsız bölüm', flex: 1, minWidth: 150, sortable: false,
       valueGetter: (_v, m) => (unitsByUser.get(m.userId) ?? []).map((r) => `${r.blockName} / ${r.unitNumber} (${residencyLabels[r.type]})`).join(', ') || '—' },
@@ -105,7 +106,7 @@ export function MembersPage() {
       {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
       {del.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(del.error)}</Alert>}
       {canManage && <BulkBar count={selectedIds.length} noun="üye" confirmLabel="Siteden çıkar" loading={bulk.isPending} error={bulk.error} onClear={clearSelection}
-        confirmText={`${selectedIds.length} üye bu siteden çıkarılacak. Kullanıcı hesapları silinmez.`} onConfirm={() => bulk.mutate(selectedIds)} />}
+        confirmText={`${selectedIds.length} üye bu siteden çıkarılacak. Güncel sakinlik kayıtları bugünün tarihiyle kapatılır (geçmiş korunur). Kullanıcı hesapları silinmez.`} onConfirm={() => bulk.mutate(selectedIds)} />}
       <Box sx={{ bgcolor: 'background.paper', borderRadius: 3 }}>
         <DataGrid checkboxSelection={canManage} rowSelectionModel={selection} onRowSelectionModelChange={setSelection}
           isRowSelectable={(p) => p.row.userId !== user?.id} rows={q.data ?? []} getRowId={(r) => r.membershipId} columns={columns} loading={q.isLoading} autoHeight rowHeight={56}
@@ -117,7 +118,7 @@ export function MembersPage() {
       <ResidentsDialog target={residentsOf} onClose={() => setResidentsOf(null)} />
       <MemberFormDialog open={formOpen} member={editing} onClose={() => setFormOpen(false)} />
       <ConfirmDialog open={!!removing} title="Üyeyi çıkar" confirmLabel="Çıkar" loading={del.isPending}
-        text={`${removing?.fullName} bu siteden çıkarılacak. Kullanıcı hesabı silinmez.`}
+        text={`${removing?.fullName} bu siteden çıkarılacak.${removing && unitsByUser.has(removing.userId) ? ' Oturduğu bölümlerdeki sakinlik kaydı bugünün tarihiyle kapatılır (geçmiş korunur).' : ''} Kullanıcı hesabı silinmez.`}
         onConfirm={() => removing && del.mutate(removing.membershipId)} onClose={() => setRemoving(null)} />
     </>
   )
