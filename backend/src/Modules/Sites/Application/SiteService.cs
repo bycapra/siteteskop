@@ -4,6 +4,7 @@ using Siteteskop.Shared.Errors;
 using Siteteskop.Shared.Identity;
 using Siteteskop.Shared.MultiTenancy;
 using Siteteskop.Shared.Persistence;
+using Siteteskop.Shared.SiteStructure;
 using Siteteskop.Shared.Security;
 
 namespace Siteteskop.Modules.Sites.Application;
@@ -155,5 +156,35 @@ internal sealed class SiteDirectory(AppDbContext db) : ISiteDirectory
         return await db.Set<Site>().AsNoTracking()
             .Where(s => ids.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id, s => s.Name, ct);
+    }
+}
+
+/// <summary><see cref="IUnitDirectory"/> uygulaması: diğer modüllerin bağımsız bölüm bilgisine erişimi (site filtreli).</summary>
+internal sealed class UnitDirectory(AppDbContext db) : IUnitDirectory
+{
+    public IReadOnlyList<string> UnitTypes { get; } = Enum.GetNames<UnitType>();
+
+    public async Task<IReadOnlyList<UnitInfo>> ListAsync(IReadOnlyCollection<Guid>? ids = null, CancellationToken ct = default)
+    {
+        var q = db.Set<Unit>().AsNoTracking();
+        if (ids is not null) q = q.Where(u => ids.Contains(u.Id));
+
+        var rows = await q
+            .Select(u => new
+            {
+                u.Id, u.BlockId, BlockName = u.Block.Name, u.Number, u.Floor, u.Type,
+                u.GrossArea, u.NetArea, u.LandShareNumerator, u.LandShareDenominator,
+            })
+            .ToListAsync(ct);
+
+        // Numara doğal sırayla (2 < 10) sıralanır; SQL'de metin sıralaması bunu yapamaz.
+        return rows
+            .OrderBy(u => u.BlockName, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(u => u.Floor)
+            .ThenBy(u => int.TryParse(u.Number, out var n) ? n : int.MaxValue)
+            .ThenBy(u => u.Number, StringComparer.OrdinalIgnoreCase)
+            .Select(u => new UnitInfo(u.Id, u.BlockId, u.BlockName, u.Number, u.Floor, u.Type.ToString(),
+                u.GrossArea, u.NetArea, u.LandShareNumerator, u.LandShareDenominator))
+            .ToList();
     }
 }

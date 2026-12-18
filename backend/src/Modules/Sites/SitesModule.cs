@@ -8,6 +8,7 @@ using Siteteskop.Modules.Sites.Application;
 using Siteteskop.Shared.Modules;
 using Siteteskop.Shared.MultiTenancy;
 using Siteteskop.Shared.Security;
+using Siteteskop.Shared.SiteStructure;
 using Siteteskop.Shared.Web;
 
 namespace Siteteskop.Modules.Sites;
@@ -25,6 +26,7 @@ public sealed class SitesModule : IModule
         services.AddScoped<ResidentService>();
         services.AddScoped<ISiteDirectory, SiteDirectory>();
         services.AddScoped<ISiteResidency, SiteResidency>();
+        services.AddScoped<IUnitDirectory, UnitDirectory>();
         services.AddValidatorsFromAssembly(typeof(SitesModule).Assembly, includeInternalTypes: true);
     }
 

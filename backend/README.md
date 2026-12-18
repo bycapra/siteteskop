@@ -107,9 +107,15 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 | `POST /api/blocks/{id}/units/bulk`    | Toplu bağımsız bölüm oluşturma            | ✔            |
 | `/api/units`, `GET /api/units/summary`| Bağımsız bölümler, arsa payı özeti        | ✔            |
 | `/api/residents`                      | Sakin ↔ bağımsız bölüm (malik/kiracı) bağı; varsayılan yalnızca güncel sakinler (`includePast=true` geçmişi de getirir) | ✔ |
+| `/api/accruals` (+ `preview`, `{id}/reverse`, `by-unit/{unitId}`) | Aidat/tahakkuk: değiştirilemez kayıtlar, iptal ters kayıtla | ✔ (SiteFinance) |
 | `POST /api/{units,blocks,members,residents}/bulk-delete` | Toplu silme `{ "ids": [...] }` (en fazla 500, hep-ya-da-hiç) | ✔ (SiteManagement) |
 
 **Telefon:** Kullanıcı/üye telefonu isteğe bağlıdır; doluysa `(999) 999 99 99` biçiminde olmalıdır (aksi hâlde 400, alan `phoneNumber`). Boş değer null saklanır.
+
+**Tahakkuk kuralları:** Borç bağımsız bölüme yazılır. Dağıtım eşit, brüt/net m² veya arsa payına göre; tutar toplam
+(kuruşu kuruşuna paylaştırılır) ya da birim (bölüm/m² başına) olabilir. Aidatta aynı dönem için iptal edilmemiş ikinci
+tahakkuk oluşturulamaz (409); birden çok ay tek istekte oluşturulabilir. Kayıtlar düzenlenemez ve silinemez; iptal,
+ters işaretli yeni bir kayıttır ve gerekçe ister. Tahakkuku olan bölüm silinemez (409).
 
 **Sakin kuralları:** Üye siteden çıkarıldığında (tekli veya toplu) güncel sakin kayıtları silinmez; aynı işlemde
 bugünün tarihiyle (Türkiye saati) kapatılır ve geçmiş korunur. Kapalı bir kayıt, kullanıcı artık üye değilse

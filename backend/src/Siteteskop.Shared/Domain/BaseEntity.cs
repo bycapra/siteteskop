@@ -23,3 +23,9 @@ public interface ITenantEntity
 {
     Guid SiteId { get; set; }
 }
+
+/// <summary>
+/// Değiştirilemez defter kaydı (tahakkuk, tahsilat vb.). Yalnızca eklenebilir; güncelleme veya silme
+/// <see cref="Persistence.AppDbContext"/> tarafından reddedilir. Düzeltme ters kayıtla yapılır.
+/// </summary>
+public interface IImmutableEntity;

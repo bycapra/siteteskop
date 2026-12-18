@@ -1,0 +1,144 @@
+using FluentValidation;
+using Siteteskop.Modules.Dues.Domain;
+
+namespace Siteteskop.Modules.Dues.Application;
+
+public enum AccrualStatus
+{
+    /// <summary>Geçerli</summary>
+    Active = 1,
+    /// <summary>İptal edildi (ters kaydı var)</summary>
+    Reversed = 2,
+    /// <summary>Bu kayıt bir iptal (ters) kaydı</summary>
+    Reversal = 3,
+}
+
+/// <summary>
+/// Tahakkuk oluşturma / önizleme isteği. <see cref="MonthCount"/> &gt; 1 ise (yalnızca aidat) dönemden başlayarak
+/// ardışık aylar için ayrı tahakkuklar oluşturulur; tarihler her ay bir ay ileri kayar.
+/// </summary>
+public sealed record AccrualRequest(
+    AccrualKind Kind,
+    string? Title,
+    string? Description,
+    int? PeriodYear,
+    int? PeriodMonth,
+    DateOnly AccrualDate,
+    DateOnly DueDate,
+    DistributionMethod Method,
+    AmountBasis Basis,
+    decimal Amount,
+    IReadOnlyList<string>? UnitTypes = null,
+    IReadOnlyList<Guid>? BlockIds = null,
+    int MonthCount = 1);
+
+public sealed record ReverseAccrualRequest(string Reason);
+
+public sealed record AccrualLineDto(
+    Guid UnitId,
+    Guid BlockId,
+    string BlockName,
+    string UnitNumber,
+    int Floor,
+    string UnitType,
+    decimal Weight,
+    decimal Amount);
+
+public sealed record AccrualPreviewDto(
+    IReadOnlyList<string> Titles,
+    int MonthCount,
+    int UnitCount,
+    decimal AmountPerPeriod,
+    decimal GrandTotal,
+    IReadOnlyList<AccrualLineDto> Lines);
+
+public sealed record AccrualDto(
+    Guid Id,
+    AccrualKind Kind,
+    string Title,
+    string? Description,
+    int? PeriodYear,
+    int? PeriodMonth,
+    DateOnly AccrualDate,
+    DateOnly DueDate,
+    DistributionMethod Method,
+    AmountBasis Basis,
+    decimal InputAmount,
+    decimal TotalAmount,
+    int UnitCount,
+    IReadOnlyList<string> UnitTypes,
+    IReadOnlyList<Guid> BlockIds,
+    AccrualStatus Status,
+    Guid? ReversalOfId,
+    Guid? ReversedById,
+    string? ReversalReason,
+    DateTimeOffset CreatedAt,
+    string? CreatedByName);
+
+public sealed record AccrualDetailDto(AccrualDto Accrual, IReadOnlyList<AccrualLineDto> Lines);
+
+/// <summary>Bir bağımsız bölüme yazılmış tahakkuk satırı (cari ekstrenin borç tarafı).</summary>
+public sealed record UnitAccrualDto(
+    Guid AccrualId,
+    AccrualKind Kind,
+    string Title,
+    int? PeriodYear,
+    int? PeriodMonth,
+    DateOnly AccrualDate,
+    DateOnly DueDate,
+    decimal Amount,
+    AccrualStatus Status);
+
+public sealed record AccrualListQuery(
+    AccrualKind? Kind = null,
+    int? Year = null,
+    AccrualStatus? Status = null,
+    string? Search = null,
+    int Page = 1,
+    int PageSize = 25);
+
+// ---------- Validators ----------
+internal sealed class AccrualRequestValidator : AbstractValidator<AccrualRequest>
+{
+    public const int MaxMonths = 12;
+    public const decimal MaxAmount = 1_000_000_000m;
+
+    public AccrualRequestValidator()
+    {
+        RuleFor(x => x.Kind).IsInEnum().WithMessage("Geçersiz tahakkuk türü.");
+        RuleFor(x => x.Method).IsInEnum().WithMessage("Geçersiz dağıtım yöntemi.");
+        RuleFor(x => x.Basis).IsInEnum().WithMessage("Geçersiz tutar türü.");
+
+        RuleFor(x => x.Title).NotEmpty().When(x => x.Kind != AccrualKind.Dues)
+            .WithMessage("Başlık zorunludur.");
+        RuleFor(x => x.Title).MaximumLength(200).WithMessage("Başlık en fazla 200 karakter olabilir.");
+        RuleFor(x => x.Description).MaximumLength(1000).WithMessage("Açıklama en fazla 1000 karakter olabilir.");
+
+        RuleFor(x => x.PeriodYear).NotNull().When(x => x.Kind == AccrualKind.Dues).WithMessage("Aidat için dönem (yıl) zorunludur.");
+        RuleFor(x => x.PeriodMonth).NotNull().When(x => x.Kind == AccrualKind.Dues).WithMessage("Aidat için dönem (ay) zorunludur.");
+        RuleFor(x => x.PeriodYear).InclusiveBetween(2000, 2100).When(x => x.PeriodYear is not null).WithMessage("Geçersiz yıl.");
+        RuleFor(x => x.PeriodMonth).InclusiveBetween(1, 12).When(x => x.PeriodMonth is not null).WithMessage("Ay 1 ile 12 arasında olmalıdır.");
+        RuleFor(x => x.PeriodMonth).NotNull().When(x => x.PeriodYear is not null).WithMessage("Dönem için ay da seçilmelidir.");
+        RuleFor(x => x.PeriodYear).NotNull().When(x => x.PeriodMonth is not null).WithMessage("Dönem için yıl da seçilmelidir.");
+
+        RuleFor(x => x.MonthCount).InclusiveBetween(1, MaxMonths).WithMessage($"Ay sayısı 1 ile {MaxMonths} arasında olmalıdır.");
+        RuleFor(x => x.MonthCount).Equal(1).When(x => x.Kind != AccrualKind.Dues)
+            .WithMessage("Birden fazla ay yalnızca aidat tahakkukunda oluşturulabilir.");
+
+        RuleFor(x => x.DueDate).GreaterThanOrEqualTo(x => x.AccrualDate).WithMessage("Son ödeme tarihi tahakkuk tarihinden önce olamaz.");
+
+        RuleFor(x => x.Amount).GreaterThan(0).WithMessage("Tutar sıfırdan büyük olmalıdır.")
+            .LessThanOrEqualTo(MaxAmount).WithMessage("Tutar çok büyük.")
+            .Must(a => decimal.Round(a, 2) == a).WithMessage("Tutar en fazla 2 ondalık basamak içerebilir.");
+
+        RuleFor(x => x.Basis).NotEqual(AmountBasis.PerUnit).When(x => x.Method == DistributionMethod.LandShare)
+            .WithMessage("Arsa payına göre dağıtımda yalnızca toplam tutar girilebilir.");
+    }
+}
+
+internal sealed class ReverseAccrualRequestValidator : AbstractValidator<ReverseAccrualRequest>
+{
+    public ReverseAccrualRequestValidator() =>
+        RuleFor(x => x.Reason).NotEmpty().WithMessage("İptal gerekçesi zorunludur.")
+            .MaximumLength(500).WithMessage("Gerekçe en fazla 500 karakter olabilir.");
+}

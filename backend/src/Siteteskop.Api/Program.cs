@@ -9,6 +9,7 @@ using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using Serilog;
 using Siteteskop.Api.Infrastructure;
+using Siteteskop.Modules.Dues;
 using Siteteskop.Modules.Identity;
 using Siteteskop.Modules.Identity.Infrastructure;
 using Siteteskop.Modules.Sites;
@@ -25,6 +26,7 @@ IModule[] modules =
 [
     new IdentityModule(),
     new SitesModule(),
+    new DuesModule(),
 ];
 
 var builder = WebApplication.CreateBuilder(args);

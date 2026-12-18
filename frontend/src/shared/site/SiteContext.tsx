@@ -14,6 +14,8 @@ interface SiteState {
   isSuperAdmin: boolean
   canManage: boolean
   isStaff: boolean
+  /** Mali işler (tahakkuk, tahsilat): yönetici veya muhasebeci. */
+  isFinance: boolean
   setActiveSiteId: (id: string) => void
   loading: boolean
 }
@@ -66,6 +68,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
       sites, activeSite, role, isSuperAdmin, loading, setActiveSiteId,
       canManage: isSuperAdmin || role === 'SiteManager',
       isStaff: isSuperAdmin || (role !== null && STAFF.includes(role)),
+      isFinance: isSuperAdmin || role === 'SiteManager' || role === 'Accountant',
     }
   }, [sites, activeId, user, loading, setActiveSiteId])
 

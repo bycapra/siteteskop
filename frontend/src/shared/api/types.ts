@@ -135,3 +135,71 @@ export interface Resident {
   moveInDate: string | null
   moveOutDate: string | null
 }
+
+// ---------- Aidat / tahakkuk ----------
+export type AccrualKind = 'Dues' | 'Extra' | 'Other'
+export type DistributionMethod = 'Equal' | 'GrossArea' | 'NetArea' | 'LandShare'
+export type AmountBasis = 'Total' | 'PerUnit'
+export type AccrualStatus = 'Active' | 'Reversed' | 'Reversal'
+
+export interface AccrualRequest {
+  kind: AccrualKind
+  title: string | null
+  description: string | null
+  periodYear: number | null
+  periodMonth: number | null
+  accrualDate: string
+  dueDate: string
+  method: DistributionMethod
+  basis: AmountBasis
+  amount: number
+  unitTypes: UnitType[]
+  blockIds: string[]
+  monthCount: number
+}
+
+export interface AccrualLine {
+  unitId: string
+  blockId: string
+  blockName: string
+  unitNumber: string
+  floor: number
+  unitType: UnitType
+  weight: number
+  amount: number
+}
+
+export interface AccrualPreview {
+  titles: string[]
+  monthCount: number
+  unitCount: number
+  amountPerPeriod: number
+  grandTotal: number
+  lines: AccrualLine[]
+}
+
+export interface Accrual {
+  id: string
+  kind: AccrualKind
+  title: string
+  description: string | null
+  periodYear: number | null
+  periodMonth: number | null
+  accrualDate: string
+  dueDate: string
+  method: DistributionMethod
+  basis: AmountBasis
+  inputAmount: number
+  totalAmount: number
+  unitCount: number
+  unitTypes: UnitType[]
+  blockIds: string[]
+  status: AccrualStatus
+  reversalOfId: string | null
+  reversedById: string | null
+  reversalReason: string | null
+  createdAt: string
+  createdByName: string | null
+}
+
+export interface AccrualDetail { accrual: Accrual; lines: AccrualLine[] }

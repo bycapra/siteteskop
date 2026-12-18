@@ -67,13 +67,15 @@ backend/
       Identity/                AppUser, AppRole, SystemRoles, SiteRole enum
       MultiTenancy/            ITenantContext, TenantMiddleware, ISiteMembershipResolver, ISiteDirectory
       Security/                ICurrentUser, AppClaims, Policies + SiteRoleHandler
+      SiteStructure/           IUnitDirectory, IUnitDeletionGuard (cross-module unit access)
       Persistence/             AppDbContext (single context), IDataSeeder
       Errors/                  AppException family, GlobalExceptionHandler (ProblemDetails)
       Web/                     ValidationFilter / .Validate<T>(), PagedResult, PageQuery
       Modules/                 IModule, ModuleCatalog
     Modules/
       Identity/                auth, tokens, users, site memberships
-      Sites/                   sites, blocks, units (bağımsız bölüm)
+      Sites/                   sites, blocks, units (bağımsız bölüm), residents
+      Dues/                    accruals (aidat/tahakkuk), immutable ledger
   tests/Siteteskop.IntegrationTests/
 ```
 
@@ -81,7 +83,8 @@ Each module is a class library with `Domain/ Application/ Infrastructure/ Endpoi
 `<Name>Module : IModule` class that registers services (`AddServices`) and Minimal API endpoints
 (`MapEndpoints`). Modules reference **only `Siteteskop.Shared`, never each other.** Cross-module needs go
 through interfaces declared in Shared and implemented by the owning module (examples:
-`ISiteMembershipResolver` is implemented by Identity, `ISiteDirectory` and `ISiteResidency` by Sites).
+`ISiteMembershipResolver` is implemented by Identity, `ISiteDirectory`, `ISiteResidency` and `IUnitDirectory` by Sites,
+`IUnitDeletionGuard` by Dues).
 
 ### Adding a module
 
@@ -103,8 +106,11 @@ through interfaces declared in Shared and implemented by the owning module (exam
   `UpdatedAt/By`, `IsDeleted/DeletedAt/DeletedBy`. Audit fields are filled in `SaveChanges`; do not set them manually.
 - **Soft delete only.** `db.Remove(entity)` is converted to `IsDeleted = true`. A global query filter
   hides deleted rows. Unique indexes must be filtered: `.HasFilter("is_deleted = false")`.
-- Money/financial modules (upcoming): records must be immutable ledger entries; corrections are
-  reversing entries, never edits or deletes.
+- Money/financial records are immutable ledger entries: mark them `IImmutableEntity` (Shared/Domain). `AppDbContext`
+  throws on update/delete of such entities. Corrections are reversing entries, never edits or deletes.
+- A table may need a FK to another module's table (e.g. `accrual_lines.unit_id` → `units`). Do not reference the other
+  module's entity; add the FK by hand in the migration (EF does not know it, so later migrations leave it alone) and
+  guard deletes through a Shared interface (`IUnitDeletionGuard`).
 
 ### Multi-tenancy (critical: read before touching queries)
 
@@ -140,6 +146,7 @@ through interfaces declared in Shared and implemented by the owning module (exam
 | `SuperAdmin`     | system admin                                               |
 | `SiteManagement` | `SiteManager` of active site, or SuperAdmin                |
 | `SiteStaff`      | `SiteManager`, `Accountant`, `Staff`, or SuperAdmin        |
+| `SiteFinance`    | `SiteManager` or `Accountant` of active site, or SuperAdmin |
 | `SiteMember`     | any member of active site (residents included)             |
 
   Site policies fail when no site is selected.
@@ -204,6 +211,20 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 - `POST /api/{units|blocks|members|residents}/bulk-delete` take `{ ids }` (`BulkDeleteRequest` in Shared, max 500) and are
   all-or-nothing: any unknown/other-site id → 404; blocks with units → 409; members: self and last manager are protected. Requires `SiteManagement`.
 
+## Dues / accruals (aidat, tahakkuk)
+
+- `Accrual` (header) + `AccrualLine` (one per unit), both `ITenantEntity` + `IImmutableEntity`. Debt is written to the
+  **unit**, not the person. Endpoints `/api/accruals` (policy `SiteFinance`): list (paged; `kind`, `year`, `status`, `search`),
+  `GET {id}` (with lines), `POST preview`, `POST` (201, returns an array), `POST {id}/reverse` (`{ reason }`), `GET by-unit/{unitId}`.
+- Kinds: `Dues` (period year/month required, `monthCount` 1–12 creates one accrual per month, dates shift by month,
+  title defaults to "Aidat - Ocak 2027"), `Extra`, `Other` (title required, single).
+- Distribution `Equal | GrossArea | NetArea | LandShare` × basis `Total` (split with largest-remainder, lines sum to the
+  kuruş) or `PerUnit` (per unit / per m²; not allowed with LandShare). Scope filters: `unitTypes`, `blockIds`.
+  Units missing the needed data → 400 listing them.
+- Status is derived: `Reversal` (has `ReversalOfId`), `Reversed` (a reversal points to it), else `Active`. One reversal per
+  accrual (filtered unique index). Only one non-reversed `Dues` accrual per period → 409.
+- Units with accrual lines cannot be deleted (409). Late fees (gecikme tazminatı, KMK md. 20) belong to the collections module.
+
 ## Domain notes (Turkish property management)
 
 - **Bağımsız bölüm (Unit):** an independent unit (daire/apartment, dükkan/shop, ofis, depo, otopark).
@@ -221,7 +242,7 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 
 ## Roadmap
 
-- **Phase 1:** ✅ Auth + site structure · ✅ Residents (sakinler) · Dues/accrual (aidat/tahakkuk) ·
+- **Phase 1:** ✅ Auth + site structure · ✅ Residents (sakinler) · ✅ Dues/accrual (aidat/tahakkuk) ·
   Collections & unit ledger (tahsilat/cari) · Expenses & cash/bank (gider, kasa/banka) ·
   Announcements · Dashboard
 - **Phase 2:** Maintenance requests (arıza/talep) · Common-area reservations · Staff/tasks ·
@@ -235,7 +256,8 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 - Commands: `npm run dev` (port 5173, proxies `/api` to `http://localhost:5080`), `npm run build`, `npm run lint`.
 - Structure: `src/app` (theme, router), `src/shared` (api client, auth, site context, layout, ui), `src/modules/<feature>` mirroring backend modules.
 - axios client attaches the token; on 401 it refreshes once, else logs out. `X-Site-Id` comes from the selected site (localStorage).
-- Done: Login, Dashboard (unit summary), Sites, Blocks (+bulk units), Units, Members (unit link + resident dialog with edit of type/move-in/move-out), Users; bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+- Done: Login, Dashboard (unit summary), Sites, Blocks (+bulk units), Units, Members (unit link + resident dialog with edit of type/move-in/move-out), Users,
+  Accruals (`/tahakkuklar`, finance roles: list, create with live preview, detail + reverse); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
 - Design: blue palette (primary `#2563EB`, navy sidebar), Inter + Plus Jakarta Sans. Turkish UI; enum labels in `shared/i18n/tr.ts`.
 - New backend modules (dues, collections, ...) get a matching `src/modules/<feature>` folder + nav item in `AppLayout.tsx`.
 

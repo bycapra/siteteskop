@@ -3,12 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using Siteteskop.Modules.Sites.Domain;
 using Siteteskop.Shared.Errors;
 using Siteteskop.Shared.Persistence;
+using Siteteskop.Shared.SiteStructure;
 using Siteteskop.Shared.Web;
 
 namespace Siteteskop.Modules.Sites.Application;
 
 /// <summary>Aktif sitenin bağımsız bölümleri (site filtresi otomatik uygulanır).</summary>
-public sealed class UnitService(AppDbContext db)
+public sealed class UnitService(AppDbContext db, IEnumerable<IUnitDeletionGuard> deletionGuards)
 {
     public async Task<PagedResult<UnitDto>> ListAsync(UnitListQuery query, CancellationToken ct)
     {
@@ -67,6 +68,7 @@ public sealed class UnitService(AppDbContext db)
     {
         var unit = await db.Set<Unit>().FirstOrDefaultAsync(u => u.Id == id, ct)
             ?? throw new NotFoundException("Bağımsız bölüm bulunamadı.");
+        await EnsureCanDeleteAsync([id], ct);
         db.RemoveRange(await db.Set<UnitResident>().Where(r => r.UnitId == id).ToListAsync(ct));
         db.Remove(unit);
         await db.SaveChangesAsync(ct);
@@ -79,11 +81,19 @@ public sealed class UnitService(AppDbContext db)
         var units = await db.Set<Unit>().Where(u => ids.Contains(u.Id)).ToListAsync(ct);
         if (units.Count != ids.Count)
             throw new NotFoundException("Seçilen bağımsız bölümlerden bazıları bulunamadı.");
+        await EnsureCanDeleteAsync(ids, ct);
 
         db.RemoveRange(await db.Set<UnitResident>().Where(r => ids.Contains(r.UnitId)).ToListAsync(ct));
         db.RemoveRange(units);
         await db.SaveChangesAsync(ct);
         return new BulkDeleteResult(units.Count);
+    }
+
+    /// <summary>Bölüme bağlı kayıt tutan modüllere (ör. tahakkuk) silmeden önce sorar.</summary>
+    private async Task EnsureCanDeleteAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct)
+    {
+        foreach (var guard in deletionGuards)
+            await guard.EnsureCanDeleteAsync(ids, ct);
     }
 
     /// <summary>Bir blokta kat aralığı × kat başına birim kadar bağımsız bölüm oluşturur.</summary>

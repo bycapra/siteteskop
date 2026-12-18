@@ -13,6 +13,7 @@ import { BlocksPage } from '../modules/blocks/BlocksPage'
 import { UnitsPage } from '../modules/units/UnitsPage'
 import { MembersPage } from '../modules/members/MembersPage'
 import { UsersPage } from '../modules/users/UsersPage'
+import { AccrualsPage } from '../modules/accruals/AccrualsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30_000 } },
@@ -41,6 +42,9 @@ export function App() {
                     <Route path="bloklar" element={<BlocksPage />} />
                     <Route path="birimler" element={<UnitsPage />} />
                     <Route path="uyeler" element={<MembersPage />} />
+                  </Route>
+                  <Route element={<RequireRole allow={(s) => s.isFinance} />}>
+                    <Route path="tahakkuklar" element={<AccrualsPage />} />
                   </Route>
                   <Route element={<RequireRole allow={(s) => s.isSuperAdmin || s.canManage} />}>
                     <Route path="siteler" element={<SitesPage />} />

@@ -17,6 +17,9 @@ public static class Policies
     /// <summary>Aktif sitede yönetim kadrosu: yönetici, muhasebe, görevli.</summary>
     public const string SiteStaff = nameof(SiteStaff);
 
+    /// <summary>Aktif sitede mali işler: yönetici veya muhasebe (veya SuperAdmin).</summary>
+    public const string SiteFinance = nameof(SiteFinance);
+
     /// <summary>Aktif sitenin herhangi bir üyesi (sakinler dahil).</summary>
     public const string SiteMember = nameof(SiteMember);
 
@@ -28,6 +31,7 @@ public static class Policies
             .AddPolicy(SiteManagement, p => p.AddRequirements(new SiteRoleRequirement(SiteRole.SiteManager)))
             .AddPolicy(SiteStaff, p => p.AddRequirements(
                 new SiteRoleRequirement(SiteRole.SiteManager, SiteRole.Accountant, SiteRole.Staff)))
+            .AddPolicy(SiteFinance, p => p.AddRequirements(new SiteRoleRequirement(SiteRole.SiteManager, SiteRole.Accountant)))
             .AddPolicy(SiteMember, p => p.AddRequirements(new SiteRoleRequirement(Enum.GetValues<SiteRole>())));
         return services;
     }

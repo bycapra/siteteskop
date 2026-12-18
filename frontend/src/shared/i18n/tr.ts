@@ -1,4 +1,4 @@
-import type { ManagementType, ResidencyType, SiteRole, UnitType } from '../api/types'
+import type { AccrualKind, AccrualStatus, AmountBasis, DistributionMethod, ManagementType, ResidencyType, SiteRole, UnitType } from '../api/types'
 
 export const roleLabels: Record<SiteRole | 'SuperAdmin', string> = {
   SuperAdmin: 'Sistem Yöneticisi',
@@ -47,3 +47,21 @@ export const todayIso = () => {
   const n = new Date()
   return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
 }
+
+// ---------- Aidat / tahakkuk ----------
+
+export const accrualKindLabels: Record<AccrualKind, string> = { Dues: 'Aidat', Extra: 'Ek ödeme', Other: 'Diğer' }
+export const accrualKinds: AccrualKind[] = ['Dues', 'Extra', 'Other']
+export const methodLabels: Record<DistributionMethod, string> = {
+  Equal: 'Eşit', GrossArea: 'Brüt m²', NetArea: 'Net m²', LandShare: 'Arsa payı',
+}
+export const methods: DistributionMethod[] = ['Equal', 'GrossArea', 'NetArea', 'LandShare']
+export const basisLabels: Record<AmountBasis, string> = { Total: 'Toplam tutar', PerUnit: 'Birim tutar' }
+export const accrualStatusLabels: Record<AccrualStatus, string> = { Active: 'Geçerli', Reversed: 'İptal edildi', Reversal: 'İptal kaydı' }
+export const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık']
+
+/** Para: 1.234,56 ₺ */
+export const fmtMoney = (n: number) =>
+  n.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2, maximumFractionDigits: 2 })
+export const fmtPeriod = (year: number | null, month: number | null) =>
+  year && month ? `${monthNames[month - 1]} ${year}` : '—'

@@ -93,6 +93,10 @@ public class AppDbContext(
 
         foreach (var entry in ChangeTracker.Entries<BaseEntity>())
         {
+            if (entry.Entity is IImmutableEntity && entry.State is EntityState.Modified or EntityState.Deleted)
+                throw new InvalidOperationException(
+                    $"{entry.Metadata.ClrType.Name} değiştirilemez bir defter kaydıdır; düzeltme ters kayıtla yapılmalıdır.");
+
             switch (entry.State)
             {
                 case EntityState.Added:

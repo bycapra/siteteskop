@@ -9,6 +9,7 @@ COPY Directory.Build.props Directory.Packages.props ./
 COPY src/Siteteskop.Shared/Siteteskop.Shared.csproj src/Siteteskop.Shared/
 COPY src/Modules/Identity/Siteteskop.Modules.Identity.csproj src/Modules/Identity/
 COPY src/Modules/Sites/Siteteskop.Modules.Sites.csproj src/Modules/Sites/
+COPY src/Modules/Dues/Siteteskop.Modules.Dues.csproj src/Modules/Dues/
 COPY src/Siteteskop.Api/Siteteskop.Api.csproj src/Siteteskop.Api/
 RUN dotnet restore src/Siteteskop.Api/Siteteskop.Api.csproj
 

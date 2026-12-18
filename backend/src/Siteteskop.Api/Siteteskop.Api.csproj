@@ -19,6 +19,7 @@
     <ProjectReference Include="..\Siteteskop.Shared\Siteteskop.Shared.csproj" />
     <ProjectReference Include="..\Modules\Identity\Siteteskop.Modules.Identity.csproj" />
     <ProjectReference Include="..\Modules\Sites\Siteteskop.Modules.Sites.csproj" />
+    <ProjectReference Include="..\Modules\Dues\Siteteskop.Modules.Dues.csproj" />
   </ItemGroup>
 
 </Project>
