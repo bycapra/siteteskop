@@ -13,6 +13,8 @@ import GroupsIcon from '@mui/icons-material/GroupsOutlined'
 import ManageAccountsIcon from '@mui/icons-material/ManageAccountsOutlined'
 import LogoutIcon from '@mui/icons-material/LogoutOutlined'
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLongOutlined'
+import PaymentsIcon from '@mui/icons-material/PaymentsOutlined'
+import WalletIcon from '@mui/icons-material/AccountBalanceWalletOutlined'
 import { NAVY } from '../../app/theme'
 import { useAuth } from '../auth/AuthContext'
 import { useSite } from '../site/SiteContext'
@@ -28,6 +30,8 @@ const mainNav: NavItem[] = [
   { to: '/birimler', label: 'Bağımsız Bölümler', icon: <MeetingRoomIcon />, show: (s) => s.isStaff },
   { to: '/uyeler', label: 'Sakinler & Üyeler', icon: <GroupsIcon />, show: (s) => s.isStaff },
   { to: '/tahakkuklar', label: 'Aidat & Tahakkuk', icon: <ReceiptLongIcon />, show: (s) => s.isFinance },
+  { to: '/tahsilatlar', label: 'Tahsilatlar', icon: <PaymentsIcon />, show: (s) => s.isFinance },
+  { to: '/cari', label: 'Daire Carileri', icon: <WalletIcon />, show: (s) => s.isFinance },
 ]
 const adminNav: NavItem[] = [
   { to: '/siteler', label: 'Siteler', icon: <ApartmentIcon />, show: (s) => s.isSuperAdmin || s.canManage },

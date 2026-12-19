@@ -142,3 +142,189 @@ internal sealed class ReverseAccrualRequestValidator : AbstractValidator<Reverse
         RuleFor(x => x.Reason).NotEmpty().WithMessage("İptal gerekçesi zorunludur.")
             .MaximumLength(500).WithMessage("Gerekçe en fazla 500 karakter olabilir.");
 }
+
+// ---------- Tahsilat ----------
+public enum PaymentStatus
+{
+    /// <summary>Geçerli</summary>
+    Active = 1,
+    /// <summary>İptal edildi (ters kaydı var)</summary>
+    Reversed = 2,
+    /// <summary>Bu kayıt bir iptal (ters) kaydı</summary>
+    Reversal = 3,
+}
+
+/// <summary>
+/// Tahsilat isteği. Tutar önce işlemiş gecikme tazminatına, sonra en eski vadeli borca mahsup edilir; artan avans olur.
+/// <see cref="WaiveLateFee"/> ise ödeme tarihine kadar işlemiş tazminattan vazgeçilir.
+/// </summary>
+public sealed record PaymentRequest(
+    Guid UnitId,
+    DateOnly PaymentDate,
+    decimal Amount,
+    PaymentMethod Method,
+    string? PayerName = null,
+    string? Reference = null,
+    string? Description = null,
+    bool WaiveLateFee = false);
+
+public sealed record ReversePaymentRequest(string Reason);
+
+public sealed record AllocationDto(
+    Guid AccrualLineId,
+    Guid AccrualId,
+    string Title,
+    DateOnly DueDate,
+    AllocationKind Kind,
+    decimal Amount);
+
+public sealed record PaymentPreviewDto(
+    Guid UnitId,
+    decimal Amount,
+    decimal OpenPrincipalBefore,
+    decimal LateFeeDueBefore,
+    decimal PrincipalAmount,
+    decimal LateFeeAmount,
+    decimal WaivedAmount,
+    decimal AdvanceAmount,
+    decimal OpenPrincipalAfter,
+    IReadOnlyList<AllocationDto> Allocations);
+
+public sealed record PaymentDto(
+    Guid Id,
+    int? ReceiptNo,
+    Guid UnitId,
+    string BlockName,
+    string UnitNumber,
+    DateOnly PaymentDate,
+    decimal Amount,
+    PaymentMethod Method,
+    string? PayerName,
+    string? Reference,
+    string? Description,
+    // Anaparaya mahsup edilen (sonradan avanstan yapılan mahsuplar dahil).
+    decimal PrincipalAmount,
+    decimal LateFeeAmount,
+    decimal WaivedAmount,
+    // Henüz mahsup edilmemiş kısım.
+    decimal AdvanceAmount,
+    PaymentStatus Status,
+    Guid? ReversalOfId,
+    Guid? ReversedById,
+    string? ReversalReason,
+    DateTimeOffset CreatedAt,
+    string? CreatedByName);
+
+public sealed record PaymentDetailDto(PaymentDto Payment, IReadOnlyList<AllocationDto> Allocations);
+
+public sealed record PaymentListQuery(
+    Guid? UnitId = null,
+    DateOnly? From = null,
+    DateOnly? To = null,
+    PaymentMethod? Method = null,
+    PaymentStatus? Status = null,
+    string? Search = null,
+    int Page = 1,
+    int PageSize = 25);
+
+// ---------- Cari (daire hesabı) ----------
+public sealed record UnitBalanceDto(
+    Guid UnitId,
+    Guid BlockId,
+    string BlockName,
+    string UnitNumber,
+    int Floor,
+    string UnitType,
+    // Artı: borç, eksi: alacak (avans).
+    decimal Balance,
+    decimal OpenPrincipal,
+    decimal OverduePrincipal,
+    decimal LateFeeDue,
+    decimal Advance,
+    DateOnly? LastPaymentDate);
+
+public sealed record LedgerSummaryDto(
+    int UnitCount,
+    int DebtorCount,
+    decimal OpenPrincipal,
+    decimal OverduePrincipal,
+    decimal LateFeeDue,
+    decimal Advance,
+    decimal CollectedThisMonth);
+
+public enum LedgerEntryType
+{
+    /// <summary>Tahakkuk (borç)</summary>
+    Accrual = 1,
+    /// <summary>Tahakkuk iptali</summary>
+    AccrualReversal = 2,
+    /// <summary>Tahsil edilen gecikme tazminatı (borç)</summary>
+    LateFee = 3,
+    /// <summary>Tahsilat (alacak)</summary>
+    Payment = 4,
+    /// <summary>Tahsilat iptali</summary>
+    PaymentReversal = 5,
+}
+
+public sealed record LedgerEntryDto(
+    DateOnly Date,
+    LedgerEntryType Type,
+    string Description,
+    decimal Debit,
+    decimal Credit,
+    decimal Balance,
+    Guid? AccrualId,
+    Guid? PaymentId);
+
+public sealed record OpenItemDto(
+    Guid AccrualLineId,
+    Guid AccrualId,
+    string Title,
+    AccrualKind Kind,
+    DateOnly AccrualDate,
+    DateOnly DueDate,
+    decimal Amount,
+    decimal Paid,
+    decimal Remaining,
+    int DaysOverdue,
+    decimal LateFeeDue);
+
+public sealed record UnitLedgerDto(
+    UnitBalanceDto Unit,
+    DateOnly AsOf,
+    // Bugün ödenmesi gereken: vadesi geçmiş anapara + işlemiş tazminat - avans (en az 0).
+    decimal DueNow,
+    IReadOnlyList<OpenItemDto> OpenItems,
+    IReadOnlyList<LedgerEntryDto> Entries);
+
+public sealed record LedgerListQuery(
+    string? Search = null,
+    Guid? BlockId = null,
+    bool OnlyDebtors = false,
+    // "unit" (blok/kat/numara, varsayılan) veya "debt" (en çok borçlu önce).
+    string? Sort = null,
+    int Page = 1,
+    int PageSize = 50);
+
+internal sealed class PaymentRequestValidator : AbstractValidator<PaymentRequest>
+{
+    public PaymentRequestValidator()
+    {
+        RuleFor(x => x.UnitId).NotEmpty().WithMessage("Bağımsız bölüm seçilmelidir.");
+        RuleFor(x => x.Method).IsInEnum().WithMessage("Geçersiz tahsilat yöntemi.");
+        RuleFor(x => x.PaymentDate).GreaterThanOrEqualTo(new DateOnly(2000, 1, 1)).WithMessage("Geçersiz ödeme tarihi.");
+        RuleFor(x => x.Amount).GreaterThan(0).WithMessage("Tutar sıfırdan büyük olmalıdır.")
+            .LessThanOrEqualTo(AccrualRequestValidator.MaxAmount).WithMessage("Tutar çok büyük.")
+            .Must(a => decimal.Round(a, 2) == a).WithMessage("Tutar en fazla 2 ondalık basamak içerebilir.");
+        RuleFor(x => x.PayerName).MaximumLength(200).WithMessage("Ödeyen adı en fazla 200 karakter olabilir.");
+        RuleFor(x => x.Reference).MaximumLength(100).WithMessage("Referans en fazla 100 karakter olabilir.");
+        RuleFor(x => x.Description).MaximumLength(1000).WithMessage("Açıklama en fazla 1000 karakter olabilir.");
+    }
+}
+
+internal sealed class ReversePaymentRequestValidator : AbstractValidator<ReversePaymentRequest>
+{
+    public ReversePaymentRequestValidator() =>
+        RuleFor(x => x.Reason).NotEmpty().WithMessage("İptal gerekçesi zorunludur.")
+            .MaximumLength(500).WithMessage("Gerekçe en fazla 500 karakter olabilir.");
+}

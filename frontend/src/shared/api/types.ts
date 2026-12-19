@@ -203,3 +203,128 @@ export interface Accrual {
 }
 
 export interface AccrualDetail { accrual: Accrual; lines: AccrualLine[] }
+
+// ---------- Tahsilat / cari ----------
+export type PaymentMethod = 'Cash' | 'BankTransfer' | 'CreditCard' | 'Other'
+export type PaymentStatus = 'Active' | 'Reversed' | 'Reversal'
+export type AllocationKind = 'Principal' | 'LateFee' | 'LateFeeWaiver'
+
+export interface PaymentRequest {
+  unitId: string
+  paymentDate: string
+  amount: number
+  method: PaymentMethod
+  payerName: string | null
+  reference: string | null
+  description: string | null
+  waiveLateFee: boolean
+}
+
+export interface Allocation {
+  accrualLineId: string
+  accrualId: string
+  title: string
+  dueDate: string
+  kind: AllocationKind
+  amount: number
+}
+
+export interface PaymentPreview {
+  unitId: string
+  amount: number
+  openPrincipalBefore: number
+  lateFeeDueBefore: number
+  principalAmount: number
+  lateFeeAmount: number
+  waivedAmount: number
+  advanceAmount: number
+  openPrincipalAfter: number
+  allocations: Allocation[]
+}
+
+export interface Payment {
+  id: string
+  receiptNo: number | null
+  unitId: string
+  blockName: string
+  unitNumber: string
+  paymentDate: string
+  amount: number
+  method: PaymentMethod
+  payerName: string | null
+  reference: string | null
+  description: string | null
+  principalAmount: number
+  lateFeeAmount: number
+  waivedAmount: number
+  advanceAmount: number
+  status: PaymentStatus
+  reversalOfId: string | null
+  reversedById: string | null
+  reversalReason: string | null
+  createdAt: string
+  createdByName: string | null
+}
+
+export interface PaymentDetail { payment: Payment; allocations: Allocation[] }
+
+export interface UnitBalance {
+  unitId: string
+  blockId: string
+  blockName: string
+  unitNumber: string
+  floor: number
+  unitType: UnitType
+  /** Artı: borç, eksi: alacak (avans). */
+  balance: number
+  openPrincipal: number
+  overduePrincipal: number
+  lateFeeDue: number
+  advance: number
+  lastPaymentDate: string | null
+}
+
+export interface LedgerSummary {
+  unitCount: number
+  debtorCount: number
+  openPrincipal: number
+  overduePrincipal: number
+  lateFeeDue: number
+  advance: number
+  collectedThisMonth: number
+}
+
+export type LedgerEntryType = 'Accrual' | 'AccrualReversal' | 'LateFee' | 'Payment' | 'PaymentReversal'
+
+export interface LedgerEntry {
+  date: string
+  type: LedgerEntryType
+  description: string
+  debit: number
+  credit: number
+  balance: number
+  accrualId: string | null
+  paymentId: string | null
+}
+
+export interface OpenItem {
+  accrualLineId: string
+  accrualId: string
+  title: string
+  kind: AccrualKind
+  accrualDate: string
+  dueDate: string
+  amount: number
+  paid: number
+  remaining: number
+  daysOverdue: number
+  lateFeeDue: number
+}
+
+export interface UnitLedger {
+  unit: UnitBalance
+  asOf: string
+  dueNow: number
+  openItems: OpenItem[]
+  entries: LedgerEntry[]
+}

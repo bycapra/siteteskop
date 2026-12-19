@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Siteteskop.Modules.Dues.Domain;
 using Siteteskop.Shared.Errors;
 using Siteteskop.Shared.Identity;
+using Siteteskop.Shared.MultiTenancy;
 using Siteteskop.Shared.Persistence;
 using Siteteskop.Shared.SiteStructure;
 using Siteteskop.Shared.Web;
@@ -13,7 +14,7 @@ namespace Siteteskop.Modules.Dues.Application;
 /// Tahakkuk (aidat ve ek ödeme borçlandırması). Kayıtlar değiştirilemez; düzeltme <see cref="ReverseAsync"/> ile
 /// ters kayıt oluşturularak yapılır. Site filtresi otomatik uygulanır.
 /// </summary>
-public sealed class AccrualService(AppDbContext db, IUnitDirectory units)
+public sealed class AccrualService(AppDbContext db, IUnitDirectory units, ITenantContext tenant)
 {
     private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
 
@@ -28,6 +29,9 @@ public sealed class AccrualService(AppDbContext db, IUnitDirectory units)
 
     public async Task<IReadOnlyList<AccrualDto>> CreateAsync(AccrualRequest request, CancellationToken ct)
     {
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await LedgerLoader.LockSiteAsync(db, RequireSite(), ct);
+
         var plan = await PlanAsync(request, ct);
         var created = new List<Accrual>();
 
@@ -56,6 +60,9 @@ public sealed class AccrualService(AppDbContext db, IUnitDirectory units)
         }
 
         await db.SaveChangesAsync(ct);
+        await ApplyAdvancesAsync(plan.Shares.Select(s => s.Unit.Id).ToList(), ct);
+        await tx.CommitAsync(ct);
+
         var ids = created.Select(a => a.Id).ToList();
         return await ProjectAsync(db.Set<Accrual>().Where(a => ids.Contains(a.Id)), ct);
     }
@@ -107,6 +114,9 @@ public sealed class AccrualService(AppDbContext db, IUnitDirectory units)
     /// <summary>Tahakkuku iptal eder: aynı bölümlere ters işaretli tutarlarla yeni bir kayıt yazar.</summary>
     public async Task<AccrualDto> ReverseAsync(Guid id, ReverseAccrualRequest request, CancellationToken ct)
     {
+        await using var tx = await db.Database.BeginTransactionAsync(ct);
+        await LedgerLoader.LockSiteAsync(db, RequireSite(), ct);
+
         var original = await db.Set<Accrual>().AsNoTracking().Include(a => a.Lines).FirstOrDefaultAsync(a => a.Id == id, ct)
             ?? throw new NotFoundException("Tahakkuk bulunamadı.");
         if (original.ReversalOfId is not null)
@@ -145,6 +155,21 @@ public sealed class AccrualService(AppDbContext db, IUnitDirectory units)
             throw new ConflictException("Bu tahakkuk zaten iptal edilmiş.");
         }
 
+        // Bu tahakkuka yapılmış mahsuplar karşı kayıtla geri alınır: tahsilatlar avansa döner ve
+        // bölümün diğer açık borçlarına (en eski vadeden) yeniden mahsup edilir.
+        var lineIds = original.Lines.Select(l => l.Id).ToList();
+        var released = await db.Set<PaymentAllocation>().AsNoTracking()
+            .Where(a => lineIds.Contains(a.AccrualLineId))
+            .GroupBy(a => new { a.PaymentId, a.AccrualLineId, a.Kind })
+            .Select(g => new { g.Key.PaymentId, g.Key.AccrualLineId, g.Key.Kind, Amount = g.Sum(a => a.Amount) })
+            .ToListAsync(ct);
+        foreach (var r in released.Where(r => r.Amount != 0))
+            db.Add(new PaymentAllocation { PaymentId = r.PaymentId, AccrualLineId = r.AccrualLineId, Kind = r.Kind, Amount = -r.Amount });
+        await db.SaveChangesAsync(ct);
+
+        await ApplyAdvancesAsync(original.Lines.Select(l => l.UnitId).Distinct().ToList(), ct);
+        await tx.CommitAsync(ct);
+
         return (await ProjectAsync(db.Set<Accrual>().Where(a => a.Id == reversal.Id), ct)).Single();
     }
 
@@ -165,6 +190,20 @@ public sealed class AccrualService(AppDbContext db, IUnitDirectory units)
                 : AccrualStatus.Active))
             .ToListAsync(ct);
     }
+
+    /// <summary>Bölümlerin avanslarını açık borçlarına mahsup eder ve kaydeder.</summary>
+    private async Task ApplyAdvancesAsync(IReadOnlyCollection<Guid> unitIds, CancellationToken ct)
+    {
+        var withAdvance = await db.Set<Payment>().AsNoTracking()
+            .Where(p => unitIds.Contains(p.UnitId)).Select(p => p.UnitId).Distinct().ToListAsync(ct);
+        if (withAdvance.Count == 0) return;
+
+        foreach (var state in (await LedgerLoader.LoadAsync(db, withAdvance, ct)).Values)
+            Allocator.ApplyAdvances(db, state);
+        await db.SaveChangesAsync(ct);
+    }
+
+    private Guid RequireSite() => tenant.SiteId ?? throw new ForbiddenException("Önce bir site seçin.");
 
     // ---------- Plan: kapsam, dağıtım, dönemler ----------
     private sealed record Period(int? Year, int? Month, DateOnly AccrualDate, DateOnly DueDate, string Title);
@@ -282,5 +321,7 @@ internal sealed class AccrualUnitDeletionGuard(AppDbContext db) : IUnitDeletionG
     {
         if (await db.Set<AccrualLine>().AnyAsync(l => unitIds.Contains(l.UnitId), ct))
             throw new ConflictException("Tahakkuk kaydı bulunan bağımsız bölüm silinemez.");
+        if (await db.Set<Payment>().AnyAsync(p => unitIds.Contains(p.UnitId), ct))
+            throw new ConflictException("Tahsilat kaydı bulunan bağımsız bölüm silinemez.");
     }
 }

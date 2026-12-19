@@ -108,6 +108,8 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 | `/api/units`, `GET /api/units/summary`| Bağımsız bölümler, arsa payı özeti        | ✔            |
 | `/api/residents`                      | Sakin ↔ bağımsız bölüm (malik/kiracı) bağı; varsayılan yalnızca güncel sakinler (`includePast=true` geçmişi de getirir) | ✔ |
 | `/api/accruals` (+ `preview`, `{id}/reverse`, `by-unit/{unitId}`) | Aidat/tahakkuk: değiştirilemez kayıtlar, iptal ters kayıtla | ✔ (SiteFinance) |
+| `/api/payments` (+ `preview`, `{id}/reverse`) | Tahsilat: borçlara otomatik mahsup, gecikme tazminatı, avans; iptal ters kayıtla | ✔ (SiteFinance) |
+| `GET /api/ledger/summary`, `/api/ledger/units` (+ `/{unitId}`) | Daire carisi: bakiye, açık borçlar, işleyen tazminat, hesap ekstresi | ✔ (SiteFinance) |
 | `POST /api/{units,blocks,members,residents}/bulk-delete` | Toplu silme `{ "ids": [...] }` (en fazla 500, hep-ya-da-hiç) | ✔ (SiteManagement) |
 
 **Telefon:** Kullanıcı/üye telefonu ve site telefonu isteğe bağlıdır; doluysa `(999) 999 99 99` biçiminde olmalıdır (aksi hâlde 400; alan `phoneNumber`, sitede `phone`). Boş değer null saklanır.
@@ -116,6 +118,15 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 (kuruşu kuruşuna paylaştırılır) ya da birim (bölüm/m² başına) olabilir. Aidatta aynı dönem için iptal edilmemiş ikinci
 tahakkuk oluşturulamaz (409); birden çok ay tek istekte oluşturulabilir. Kayıtlar düzenlenemez ve silinemez; iptal,
 ters işaretli yeni bir kayıttır ve gerekçe ister. Tahakkuku olan bölüm silinemez (409).
+
+**Tahsilat ve cari kuralları:** Tahsilat bağımsız bölüme kaydedilir; ödeme tarihi ileri olamaz. Tutar önce işlemiş
+gecikme tazminatına, sonra en eski vadeli borca mahsup edilir (TBK md. 100); artan kısım avanstır ve sonraki
+tahakkuklara (o tahsilatın tarihi itibarıyla) otomatik mahsup edilir. Gecikme tazminatı (KMK md. 20) vadesi geçen
+anaparaya aylık %5, gün bazında (ay = 30 gün) basit oranla anlık hesaplanır; tahsil edilen kısım kayda geçer.
+`waiveLateFee: true` ödeme tarihine kadar işlemiş tazminattan vazgeçer. Makbuz numarası site içinde artar. Kayıtlar
+değiştirilemez; tahsilat iptali eksi tutarlı, aynı tarihli ters kayıt ve mahsupların karşı kayıtlarını yazar (borçlar
+yeniden açılır). Tahakkuk iptali o tahakkuka yapılmış mahsupları geri alır, para avansa döner. Cari bakiye =
+tahakkuklar + tahsil edilen tazminat − tahsilatlar (artı: borç, eksi: avans). Tahsilatı olan bölüm silinemez (409).
 
 **Sakin kuralları:** Üye siteden çıkarıldığında (tekli veya toplu) güncel sakin kayıtları silinmez; aynı işlemde
 bugünün tarihiyle (Türkiye saati) kapatılır ve geçmiş korunur. Kapalı bir kayıt, kullanıcı artık üye değilse

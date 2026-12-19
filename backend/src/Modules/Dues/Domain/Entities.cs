@@ -83,3 +83,67 @@ public class AccrualLine : BaseEntity, ITenantEntity, IImmutableEntity
     public decimal Weight { get; set; }
     public decimal Amount { get; set; }
 }
+
+/// <summary>Tahsilat yöntemi.</summary>
+public enum PaymentMethod
+{
+    /// <summary>Nakit</summary>
+    Cash = 1,
+    /// <summary>Banka havalesi / EFT</summary>
+    BankTransfer = 2,
+    /// <summary>Kredi kartı</summary>
+    CreditCard = 3,
+    /// <summary>Diğer</summary>
+    Other = 99,
+}
+
+/// <summary>Tahsilatın bir tahakkuk satırına mahsup edilen kısmının türü.</summary>
+public enum AllocationKind
+{
+    /// <summary>Anapara (tahakkuk tutarı)</summary>
+    Principal = 1,
+    /// <summary>Tahsil edilen gecikme tazminatı (KMK md. 20)</summary>
+    LateFee = 2,
+    /// <summary>Vazgeçilen gecikme tazminatı (nakit değildir, yalnızca tazminatı kapatır)</summary>
+    LateFeeWaiver = 3,
+}
+
+/// <summary>
+/// Tahsilat: bir bağımsız bölüm için alınan ödeme. Değiştirilemez; iptal ters kayıtla (<see cref="ReversalOfId"/>,
+/// eksi tutar, aynı ödeme tarihi) yapılır. Mahsup edilmeyen kısım bölümün avansıdır.
+/// </summary>
+public class Payment : BaseEntity, ITenantEntity, IImmutableEntity
+{
+    public Guid SiteId { get; set; }
+    public Guid UnitId { get; set; }
+    /// <summary>Site içinde artan makbuz numarası (iptal kayıtlarında boş).</summary>
+    public int? ReceiptNo { get; set; }
+    public DateOnly PaymentDate { get; set; }
+    /// <summary>Tahsil edilen tutar (iptal kaydında eksi).</summary>
+    public decimal Amount { get; set; }
+    public PaymentMethod Method { get; set; }
+    public string? PayerName { get; set; }
+    /// <summary>Dekont / işlem numarası vb.</summary>
+    public string? Reference { get; set; }
+    public string? Description { get; set; }
+
+    public Guid? ReversalOfId { get; set; }
+    public string? ReversalReason { get; set; }
+
+    public ICollection<PaymentAllocation> Allocations { get; set; } = [];
+}
+
+/// <summary>
+/// Tahsilatın bir tahakkuk satırına mahsubu. Değiştirilemez: tahakkuk veya tahsilat iptalinde eksi tutarlı
+/// karşı kayıt yazılır. Bir tahsilatın mahsupları sonradan da eklenebilir (avansın yeni tahakkuka mahsubu).
+/// </summary>
+public class PaymentAllocation : BaseEntity, ITenantEntity, IImmutableEntity
+{
+    public Guid SiteId { get; set; }
+    public Guid PaymentId { get; set; }
+    public Payment Payment { get; set; } = null!;
+    public Guid AccrualLineId { get; set; }
+    public AccrualLine AccrualLine { get; set; } = null!;
+    public AllocationKind Kind { get; set; }
+    public decimal Amount { get; set; }
+}

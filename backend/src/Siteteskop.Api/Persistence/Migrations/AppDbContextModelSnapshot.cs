@@ -18,7 +18,7 @@ namespace Siteteskop.Api.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -353,6 +353,184 @@ namespace Siteteskop.Api.Persistence.Migrations
                         .HasDatabaseName("ix_accrual_lines_site_id_unit_id");
 
                     b.ToTable("accrual_lines", (string)null);
+                });
+
+            modelBuilder.Entity("Siteteskop.Modules.Dues.Domain.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("description");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("method");
+
+                    b.Property<string>("PayerName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("payer_name");
+
+                    b.Property<DateOnly>("PaymentDate")
+                        .HasColumnType("date")
+                        .HasColumnName("payment_date");
+
+                    b.Property<int?>("ReceiptNo")
+                        .HasColumnType("integer")
+                        .HasColumnName("receipt_no");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("reference");
+
+                    b.Property<Guid?>("ReversalOfId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reversal_of_id");
+
+                    b.Property<string>("ReversalReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reversal_reason");
+
+                    b.Property<Guid>("SiteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("site_id");
+
+                    b.Property<Guid>("UnitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("unit_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payments");
+
+                    b.HasIndex("ReversalOfId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payments_reversal_of_id")
+                        .HasFilter("reversal_of_id IS NOT NULL AND is_deleted = false");
+
+                    b.HasIndex("SiteId", "ReceiptNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payments_site_id_receipt_no")
+                        .HasFilter("receipt_no IS NOT NULL AND is_deleted = false");
+
+                    b.HasIndex("SiteId", "UnitId", "PaymentDate")
+                        .HasDatabaseName("ix_payments_site_id_unit_id_payment_date");
+
+                    b.ToTable("payments", (string)null);
+                });
+
+            modelBuilder.Entity("Siteteskop.Modules.Dues.Domain.PaymentAllocation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccrualLineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("accrual_line_id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<Guid>("SiteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("site_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payment_allocations");
+
+                    b.HasIndex("AccrualLineId")
+                        .HasDatabaseName("ix_payment_allocations_accrual_line_id");
+
+                    b.HasIndex("PaymentId")
+                        .HasDatabaseName("ix_payment_allocations_payment_id");
+
+                    b.HasIndex("SiteId", "PaymentId")
+                        .HasDatabaseName("ix_payment_allocations_site_id_payment_id");
+
+                    b.ToTable("payment_allocations", (string)null);
                 });
 
             modelBuilder.Entity("Siteteskop.Modules.Identity.Domain.RefreshToken", b =>
@@ -1023,6 +1201,36 @@ namespace Siteteskop.Api.Persistence.Migrations
                     b.Navigation("Accrual");
                 });
 
+            modelBuilder.Entity("Siteteskop.Modules.Dues.Domain.Payment", b =>
+                {
+                    b.HasOne("Siteteskop.Modules.Dues.Domain.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("ReversalOfId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_payments_payments_reversal_of_id");
+                });
+
+            modelBuilder.Entity("Siteteskop.Modules.Dues.Domain.PaymentAllocation", b =>
+                {
+                    b.HasOne("Siteteskop.Modules.Dues.Domain.AccrualLine", "AccrualLine")
+                        .WithMany()
+                        .HasForeignKey("AccrualLineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_allocations_accrual_lines_accrual_line_id");
+
+                    b.HasOne("Siteteskop.Modules.Dues.Domain.Payment", "Payment")
+                        .WithMany("Allocations")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_allocations_payment_payment_id");
+
+                    b.Navigation("AccrualLine");
+
+                    b.Navigation("Payment");
+                });
+
             modelBuilder.Entity("Siteteskop.Modules.Identity.Domain.RefreshToken", b =>
                 {
                     b.HasOne("Siteteskop.Shared.Identity.AppUser", null)
@@ -1103,6 +1311,11 @@ namespace Siteteskop.Api.Persistence.Migrations
             modelBuilder.Entity("Siteteskop.Modules.Dues.Domain.Accrual", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("Siteteskop.Modules.Dues.Domain.Payment", b =>
+                {
+                    b.Navigation("Allocations");
                 });
 
             modelBuilder.Entity("Siteteskop.Modules.Sites.Domain.Block", b =>

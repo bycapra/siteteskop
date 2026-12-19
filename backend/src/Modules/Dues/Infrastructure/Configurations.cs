@@ -39,3 +39,37 @@ internal sealed class AccrualLineConfiguration : IEntityTypeConfiguration<Accrua
         // migration'da tanımlanır (bkz. AddAccruals); silme IUnitDeletionGuard ile engellenir.
     }
 }
+
+internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
+{
+    public void Configure(EntityTypeBuilder<Payment> b)
+    {
+        b.ToTable("payments");
+        b.Property(x => x.Method).HasConversion<string>().HasMaxLength(32);
+        b.Property(x => x.Amount).HasPrecision(18, 2);
+        b.Property(x => x.PayerName).HasMaxLength(200);
+        b.Property(x => x.Reference).HasMaxLength(100);
+        b.Property(x => x.Description).HasMaxLength(1000);
+        b.Property(x => x.ReversalReason).HasMaxLength(500);
+
+        b.HasIndex(x => new { x.SiteId, x.ReceiptNo }).IsUnique().HasFilter("receipt_no IS NOT NULL AND is_deleted = false");
+        b.HasIndex(x => new { x.SiteId, x.UnitId, x.PaymentDate });
+        b.HasIndex(x => x.ReversalOfId).IsUnique().HasFilter("reversal_of_id IS NOT NULL AND is_deleted = false");
+        b.HasOne<Payment>().WithMany().HasForeignKey(x => x.ReversalOfId).OnDelete(DeleteBehavior.Restrict);
+        b.HasMany(x => x.Allocations).WithOne(x => x.Payment).HasForeignKey(x => x.PaymentId).OnDelete(DeleteBehavior.Restrict);
+        // unit_id → units ve site_id → sites FK'ları migration'da elle tanımlanır (bkz. AddPayments).
+    }
+}
+
+internal sealed class PaymentAllocationConfiguration : IEntityTypeConfiguration<PaymentAllocation>
+{
+    public void Configure(EntityTypeBuilder<PaymentAllocation> b)
+    {
+        b.ToTable("payment_allocations");
+        b.Property(x => x.Kind).HasConversion<string>().HasMaxLength(32);
+        b.Property(x => x.Amount).HasPrecision(18, 2);
+        b.HasIndex(x => x.AccrualLineId);
+        b.HasIndex(x => new { x.SiteId, x.PaymentId });
+        b.HasOne(x => x.AccrualLine).WithMany().HasForeignKey(x => x.AccrualLineId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

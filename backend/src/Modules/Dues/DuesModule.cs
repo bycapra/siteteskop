@@ -12,7 +12,10 @@ using Siteteskop.Shared.Web;
 
 namespace Siteteskop.Modules.Dues;
 
-/// <summary>Aidat ve tahakkuk: bağımsız bölümlere borç yazma (değiştirilemez defter kayıtları).</summary>
+/// <summary>
+/// Aidat, tahakkuk, tahsilat ve daire carisi: bağımsız bölümlere borç yazma, ödemeleri borçlara mahsup etme,
+/// gecikme tazminatı (değiştirilemez defter kayıtları).
+/// </summary>
 public sealed class DuesModule : IModule
 {
     public string Name => "Dues";
@@ -20,6 +23,8 @@ public sealed class DuesModule : IModule
     public void AddServices(IServiceCollection services, IConfiguration configuration)
     {
         services.AddScoped<AccrualService>();
+        services.AddScoped<PaymentService>();
+        services.AddScoped<LedgerService>();
         services.AddScoped<IUnitDeletionGuard, AccrualUnitDeletionGuard>();
         services.AddValidatorsFromAssembly(typeof(DuesModule).Assembly, includeInternalTypes: true);
     }
@@ -56,5 +61,44 @@ public sealed class DuesModule : IModule
 
         g.MapGet("/by-unit/{unitId:guid}", (Guid unitId, AccrualService svc, CancellationToken ct) => svc.ListForUnitAsync(unitId, ct))
             .WithSummary("Bir bağımsız bölüme yazılmış tahakkuk satırları.");
+
+        var p = app.MapGroup("/api/payments").WithTags("Payments")
+            .RequireAuthorization(Policies.SiteFinance)
+            .WithDescription("Aktif sitenin tahsilatları. Kayıtlar değiştirilemez; iptal ters kayıtla yapılır.");
+
+        p.MapGet("/", ([AsParameters] PaymentListQuery query, PaymentService svc, CancellationToken ct) => svc.ListAsync(query, ct));
+
+        p.MapGet("/{id:guid}", (Guid id, PaymentService svc, CancellationToken ct) => svc.GetAsync(id, ct));
+
+        p.MapPost("/preview", (PaymentRequest req, PaymentService svc, CancellationToken ct) => svc.PreviewAsync(req, ct))
+            .Validate<PaymentRequest>()
+            .WithSummary("Kaydetmeden mahsup planını ve gecikme tazminatını hesapla.");
+
+        p.MapPost("/", async (PaymentRequest req, PaymentService svc, CancellationToken ct) =>
+            {
+                var created = await svc.CreateAsync(req, ct);
+                return Results.Created($"/api/payments/{created.Payment.Id}", created);
+            })
+            .Validate<PaymentRequest>()
+            .WithSummary("Tahsilat kaydet (önce gecikme tazminatı, sonra en eski vadeli borç; artan avans olur).");
+
+        p.MapPost("/{id:guid}/reverse", async (Guid id, ReversePaymentRequest req, PaymentService svc, CancellationToken ct) =>
+            {
+                var reversal = await svc.ReverseAsync(id, req, ct);
+                return Results.Created($"/api/payments/{reversal.Payment.Id}", reversal);
+            })
+            .Validate<ReversePaymentRequest>()
+            .WithSummary("Tahsilatı iptal et (ters kayıt).");
+
+        var l = app.MapGroup("/api/ledger").WithTags("Ledger")
+            .RequireAuthorization(Policies.SiteFinance)
+            .WithDescription("Bağımsız bölüm carileri: bakiye, gecikme tazminatı, hesap ekstresi.");
+
+        l.MapGet("/summary", (LedgerService svc, CancellationToken ct) => svc.SummaryAsync(ct));
+
+        l.MapGet("/units", ([AsParameters] LedgerListQuery query, LedgerService svc, CancellationToken ct) => svc.ListAsync(query, ct));
+
+        l.MapGet("/units/{unitId:guid}", (Guid unitId, LedgerService svc, CancellationToken ct) => svc.GetUnitAsync(unitId, ct))
+            .WithSummary("Bölümün açık borçları ve hesap ekstresi.");
     }
 }

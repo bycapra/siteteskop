@@ -9,11 +9,12 @@ import { api } from '../../shared/api/client'
 import { getErrorMessage, getFieldErrors } from '../../shared/api/errors'
 import type { AccrualKind, AccrualPreview, AccrualRequest, AmountBasis, Block, DistributionMethod, UnitType } from '../../shared/api/types'
 import { useSite } from '../../shared/site/SiteContext'
+import { invalidateLedger } from '../../shared/api/invalidate'
 import { useDebounced } from '../../shared/ui/useDebounced'
 import {
   accrualKindLabels, accrualKinds, fmtMoney, fmtNumber, methodLabels, methods, monthNames, unitTypeLabels, unitTypes,
 } from '../../shared/i18n/tr'
-import { isoDate, nextPeriod, parseMoney } from './money'
+import { isoDate, nextPeriod, parseMoney } from '../../shared/ui/money'
 
 const amountLabel = (method: DistributionMethod, basis: AmountBasis) =>
   basis === 'Total' ? 'Toplam tutar' : method === 'Equal' ? 'Bölüm başına tutar' : 'm² başına tutar'
@@ -78,7 +79,7 @@ export function AccrualFormDialog({ open, onClose }: { open: boolean; onClose: (
 
   const save = useMutation({
     mutationFn: async () => (await api.post('/api/accruals', request)).data,
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['accruals'] }); close() },
+    onSuccess: () => { invalidateLedger(qc); close() },
   })
 
   const close = () => {

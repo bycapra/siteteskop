@@ -1,4 +1,7 @@
-import type { AccrualKind, AccrualStatus, AmountBasis, DistributionMethod, ManagementType, ResidencyType, SiteRole, UnitType } from '../api/types'
+import type {
+  AccrualKind, AccrualStatus, AllocationKind, AmountBasis, DistributionMethod, LedgerEntryType, ManagementType, PaymentMethod,
+  PaymentStatus, ResidencyType, SiteRole, UnitType,
+} from '../api/types'
 
 export const roleLabels: Record<SiteRole | 'SuperAdmin', string> = {
   SuperAdmin: 'Sistem Yöneticisi',
@@ -65,3 +68,17 @@ export const fmtMoney = (n: number) =>
   n.toLocaleString('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2, maximumFractionDigits: 2 })
 export const fmtPeriod = (year: number | null, month: number | null) =>
   year && month ? `${monthNames[month - 1]} ${year}` : '—'
+
+// ---------- Tahsilat / cari ----------
+
+export const paymentMethodLabels: Record<PaymentMethod, string> = {
+  Cash: 'Nakit', BankTransfer: 'Havale/EFT', CreditCard: 'Kredi kartı', Other: 'Diğer',
+}
+export const paymentMethods: PaymentMethod[] = ['Cash', 'BankTransfer', 'CreditCard', 'Other']
+export const paymentStatusLabels: Record<PaymentStatus, string> = { Active: 'Geçerli', Reversed: 'İptal edildi', Reversal: 'İptal kaydı' }
+export const allocationKindLabels: Record<AllocationKind, string> = {
+  Principal: 'Anapara', LateFee: 'Gecikme tazminatı', LateFeeWaiver: 'Vazgeçilen tazminat',
+}
+export const ledgerEntryTypeLabels: Record<LedgerEntryType, string> = {
+  Accrual: 'Tahakkuk', AccrualReversal: 'Tahakkuk iptali', LateFee: 'Gecikme tazminatı', Payment: 'Tahsilat', PaymentReversal: 'Tahsilat iptali',
+}

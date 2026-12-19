@@ -8,6 +8,7 @@ import { api } from '../../shared/api/client'
 import { getErrorMessage } from '../../shared/api/errors'
 import type { Accrual, AccrualDetail } from '../../shared/api/types'
 import { useSite } from '../../shared/site/SiteContext'
+import { invalidateLedger } from '../../shared/api/invalidate'
 import {
   accrualKindLabels, basisLabels, fmtDate, fmtDay, fmtMoney, fmtNumber, fmtPeriod, methodLabels, unitTypeLabels,
 } from '../../shared/i18n/tr'
@@ -36,7 +37,7 @@ export function AccrualDetailDialog({ id, onClose, onOpen }: { id: string | null
   })
   const reverse = useMutation({
     mutationFn: async () => (await api.post<Accrual>(`/api/accruals/${id}/reverse`, { reason: reason.trim() })).data,
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['accruals'] }); setReversing(false); setReason('') },
+    onSuccess: () => { invalidateLedger(qc); setReversing(false); setReason('') },
   })
   const close = () => { setReversing(false); setReason(''); reverse.reset(); onClose() }
 

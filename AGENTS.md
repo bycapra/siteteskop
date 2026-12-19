@@ -75,7 +75,7 @@ backend/
     Modules/
       Identity/                auth, tokens, users, site memberships
       Sites/                   sites, blocks, units (bağımsız bölüm), residents
-      Dues/                    accruals (aidat/tahakkuk), immutable ledger
+      Dues/                    accruals (aidat/tahakkuk), payments (tahsilat), unit ledger (cari), late fees
   tests/Siteteskop.IntegrationTests/
 ```
 
@@ -225,7 +225,28 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
   Units missing the needed data → 400 listing them.
 - Status is derived: `Reversal` (has `ReversalOfId`), `Reversed` (a reversal points to it), else `Active`. One reversal per
   accrual (filtered unique index). Only one non-reversed `Dues` accrual per period → 409.
-- Units with accrual lines cannot be deleted (409). Late fees (gecikme tazminatı, KMK md. 20) belong to the collections module.
+- Units with accrual lines or payments cannot be deleted (409).
+
+## Collections & unit ledger (tahsilat, cari) — also in the Dues module
+
+- Lives in Dues on purpose: accruals, payments and allocations form one ledger and are matched in one module.
+- `Payment` (per unit, `ReceiptNo` increasing per site, `PaymentDate` not in the future) + `PaymentAllocation`
+  (payment → accrual line, kind `Principal | LateFee | LateFeeWaiver`), both `ITenantEntity` + `IImmutableEntity`.
+  Policy `SiteFinance`. Endpoints `/api/payments` (list: `unitId`, `from`, `to`, `method`, `status`, `search`; `GET {id}`;
+  `POST preview`; `POST` → 201 `{ payment, allocations }`; `POST {id}/reverse`) and `/api/ledger` (`summary`, `units`
+  with `search`/`blockId`/`onlyDebtors`/`sort=debt`, `units/{unitId}` with open items + statement).
+- Allocation (`Application/Ledger.cs`, `Allocator`): accrued late fees first, then principal, both oldest due date first
+  (TBK md. 100). The remainder is **advance**; `Allocator.ApplyAdvances` applies it to open debt, dated at the payment's
+  date. It runs after accrual create, accrual reverse and payment reverse.
+- Late fee (KMK md. 20): 5% per month on overdue principal, daily (month = 30 days), simple, computed on the fly
+  (`LineState.AccruedFee`); only collected/waived amounts are stored. Fee due = accrued − (collected + waived), min 0.
+- Reversals: a payment reversal is a negative payment with the **same date** + negated net allocations (debts reopen as if
+  never paid). An accrual reversal negates all allocations to its lines (the money becomes advance again, then re-applied).
+- Balance = Σ accrual lines + Σ collected fees − Σ payments (+ debt, − advance) = open principal − advance.
+- Ledger writes (payment create/reverse, accrual create/reverse) run in a transaction holding a per-site Postgres
+  advisory lock (`LedgerLoader.LockSiteAsync`) for receipt numbers and against double allocation.
+- Ledger reads load the site's lines/allocations into memory (`LedgerLoader`). Fine for hundreds of units; revisit
+  (snapshots/SQL aggregation) if sites get very large.
 
 ## Domain notes (Turkish property management)
 
@@ -245,7 +266,7 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 ## Roadmap
 
 - **Phase 1:** ✅ Auth + site structure · ✅ Residents (sakinler) · ✅ Dues/accrual (aidat/tahakkuk) ·
-  Collections & unit ledger (tahsilat/cari) · Expenses & cash/bank (gider, kasa/banka) ·
+  ✅ Collections & unit ledger (tahsilat/cari) · Expenses & cash/bank (gider, kasa/banka) ·
   Announcements · Dashboard
 - **Phase 2:** Maintenance requests (arıza/talep) · Common-area reservations · Staff/tasks ·
   Document archive · Reports (PDF/Excel)
@@ -259,7 +280,9 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 - Structure: `src/app` (theme, router), `src/shared` (api client, auth, site context, layout, ui), `src/modules/<feature>` mirroring backend modules.
 - axios client attaches the token; on 401 it refreshes once, else logs out. `X-Site-Id` comes from the selected site (localStorage).
 - Done: Login, Dashboard (unit summary), Sites, Blocks (+bulk units), Units, Members (unit link + resident dialog with edit of type/move-in/move-out), Users,
-  Accruals (`/tahakkuklar`, finance roles: list, create with live preview, detail + reverse); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+  Accruals (`/tahakkuklar`, finance roles: list, create with live preview, detail + reverse), Payments (`/tahsilatlar`: list,
+  create with live allocation preview, detail + reverse), Unit ledgers (`/cari` balances + summary, `/cari/:unitId` open items,
+  statement, "Tahsilat al"); after ledger changes call `invalidateLedger(qc)` (`shared/api/invalidate.ts`); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
 - Design: blue palette (primary `#2563EB`, navy sidebar), Inter + Plus Jakarta Sans. Turkish UI; enum labels in `shared/i18n/tr.ts`.
 - New backend modules (dues, collections, ...) get a matching `src/modules/<feature>` folder + nav item in `AppLayout.tsx`.
 
