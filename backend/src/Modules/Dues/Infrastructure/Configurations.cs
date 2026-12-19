@@ -54,10 +54,12 @@ internal sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
 
         b.HasIndex(x => new { x.SiteId, x.ReceiptNo }).IsUnique().HasFilter("receipt_no IS NOT NULL AND is_deleted = false");
         b.HasIndex(x => new { x.SiteId, x.UnitId, x.PaymentDate });
+        b.HasIndex(x => x.AccountId);
         b.HasIndex(x => x.ReversalOfId).IsUnique().HasFilter("reversal_of_id IS NOT NULL AND is_deleted = false");
         b.HasOne<Payment>().WithMany().HasForeignKey(x => x.ReversalOfId).OnDelete(DeleteBehavior.Restrict);
         b.HasMany(x => x.Allocations).WithOne(x => x.Payment).HasForeignKey(x => x.PaymentId).OnDelete(DeleteBehavior.Restrict);
-        // unit_id → units ve site_id → sites FK'ları migration'da elle tanımlanır (bkz. AddPayments).
+        // unit_id → units, site_id → sites (AddPayments) ve account_id → cash_accounts (AddTreasury) FK'ları
+        // migration'da elle tanımlanır.
     }
 }
 

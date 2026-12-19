@@ -1,5 +1,5 @@
 import type {
-  AccrualKind, AccrualStatus, AllocationKind, AmountBasis, DistributionMethod, LedgerEntryType, ManagementType, PaymentMethod,
+  AccrualKind, AccrualStatus, AllocationKind, AmountBasis, CashAccountType, CashEntryKind, CashEntryStatus, DistributionMethod, LedgerEntryType, ManagementType, PaymentMethod,
   PaymentStatus, ResidencyType, SiteRole, UnitType,
 } from '../api/types'
 
@@ -82,3 +82,12 @@ export const allocationKindLabels: Record<AllocationKind, string> = {
 export const ledgerEntryTypeLabels: Record<LedgerEntryType, string> = {
   Accrual: 'Tahakkuk', AccrualReversal: 'Tahakkuk iptali', LateFee: 'Gecikme tazminatı', Payment: 'Tahsilat', PaymentReversal: 'Tahsilat iptali',
 }
+
+// ---------- Kasa / banka, gelir / gider ----------
+
+export const cashAccountTypeLabels: Record<CashAccountType, string> = { Cash: 'Kasa', Bank: 'Banka' }
+export const cashEntryKindLabels: Record<CashEntryKind, string> = { Expense: 'Gider', Income: 'Gelir' }
+export const cashEntryStatusLabels: Record<CashEntryStatus, string> = { Active: 'Geçerli', Reversed: 'İptal edildi', Reversal: 'İptal kaydı' }
+
+/** IBAN'ı 4'lü gruplar: TR33 0006 1005 ... */
+export const fmtIban = (iban: string | null) => (iban ? iban.replace(/(.{4})/g, '$1 ').trim() : '—')

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Siteteskop.Modules.Dues.Domain;
+using Siteteskop.Shared.Domain;
 using Siteteskop.Shared.Errors;
 using Siteteskop.Shared.Identity;
 using Siteteskop.Shared.MultiTenancy;
@@ -306,12 +307,6 @@ public sealed class AccrualService(AppDbContext db, IUnitDirectory units, ITenan
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
     private static string Truncate(string s, int max) => s.Length <= max ? s : s[..max];
-}
-
-/// <summary>Site işlemlerinde "bugün": Türkiye sabit UTC+3.</summary>
-internal static class SiteClock
-{
-    public static DateOnly Today() => DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(3)).DateTime);
 }
 
 /// <summary>Tahakkuk satırı olan bağımsız bölümün silinmesini engeller (defter geçmişi korunur).</summary>

@@ -65,7 +65,7 @@ export function PaymentDetailDialog({ id, onClose, onOpen }: { id: string | null
             <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, mb: 2.5 }}>
               <Info label="Bağımsız bölüm" value={`${p.blockName} / ${p.unitNumber}`} />
               <Info label="Ödeme tarihi" value={fmtDay(p.paymentDate)} />
-              <Info label="Yöntem" value={paymentMethodLabels[p.method]} />
+              <Info label="Yöntem / hesap" value={`${paymentMethodLabels[p.method]} · ${p.accountName}`} />
               <Info label="Tutar" value={fmtMoney(p.amount)} />
               <Info label="Anapara" value={fmtMoney(p.principalAmount)} />
               <Info label="Gecikme tazminatı" value={fmtMoney(p.lateFeeAmount)} />

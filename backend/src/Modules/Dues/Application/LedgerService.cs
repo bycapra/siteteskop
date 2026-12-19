@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Siteteskop.Modules.Dues.Domain;
+using Siteteskop.Shared.Domain;
 using Siteteskop.Shared.Errors;
 using Siteteskop.Shared.Persistence;
 using Siteteskop.Shared.SiteStructure;

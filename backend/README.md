@@ -110,6 +110,8 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 | `/api/accruals` (+ `preview`, `{id}/reverse`, `by-unit/{unitId}`) | Aidat/tahakkuk: değiştirilemez kayıtlar, iptal ters kayıtla | ✔ (SiteFinance) |
 | `/api/payments` (+ `preview`, `{id}/reverse`) | Tahsilat: borçlara otomatik mahsup, gecikme tazminatı, avans; iptal ters kayıtla | ✔ (SiteFinance) |
 | `GET /api/ledger/summary`, `/api/ledger/units` (+ `/{unitId}`) | Daire carisi: bakiye, açık borçlar, işleyen tazminat, hesap ekstresi | ✔ (SiteFinance) |
+| `/api/cash-accounts`, `/api/cash-categories` | Kasa/banka hesapları (bakiyeli) ve gelir/gider kategorileri | ✔ (SiteFinance) |
+| `/api/cash-entries` (+ `{id}/reverse`) | Gider ve aidat dışı gelir; iptal ters kayıtla | ✔ (SiteFinance) |
 | `POST /api/{units,blocks,members,residents}/bulk-delete` | Toplu silme `{ "ids": [...] }` (en fazla 500, hep-ya-da-hiç) | ✔ (SiteManagement) |
 
 **Telefon:** Kullanıcı/üye telefonu ve site telefonu isteğe bağlıdır; doluysa `(999) 999 99 99` biçiminde olmalıdır (aksi hâlde 400; alan `phoneNumber`, sitede `phone`). Boş değer null saklanır.
@@ -127,6 +129,13 @@ anaparaya aylık %5, gün bazında (ay = 30 gün) basit oranla anlık hesaplanı
 değiştirilemez; tahsilat iptali eksi tutarlı, aynı tarihli ters kayıt ve mahsupların karşı kayıtlarını yazar (borçlar
 yeniden açılır). Tahakkuk iptali o tahakkuka yapılmış mahsupları geri alır, para avansa döner. Cari bakiye =
 tahakkuklar + tahsil edilen tazminat − tahsilatlar (artı: borç, eksi: avans). Tahsilatı olan bölüm silinemez (409).
+Her tahsilat bir kasa/banka hesabına girer (`accountId`; boşsa sitenin varsayılan hesabı).
+
+**Kasa/banka kuralları:** Site ilk kullanımda varsayılan "Kasa" hesabı ve hazır gelir/gider kategorileriyle başlar.
+Hesap bakiyesi = tahsilatlar + gelirler − giderler; sıfırdan başlar, eksiye düşebilir. Sitede tek varsayılan hesap
+vardır; varsayılan hesap pasife alınamaz ve silinemez. Hareketi olan hesap ve kullanılmış kategori silinemez (409),
+pasife alınır; pasif hesaba/kategoriye kayıt yapılamaz (400). Gelir/gider kayıtları değiştirilemez; iptal eksi
+tutarlı, aynı tarihli ters kayıttır.
 
 **Sakin kuralları:** Üye siteden çıkarıldığında (tekli veya toplu) güncel sakin kayıtları silinmez; aynı işlemde
 bugünün tarihiyle (Türkiye saati) kapatılır ve geçmiş korunur. Kapalı bir kayıt, kullanıcı artık üye değilse

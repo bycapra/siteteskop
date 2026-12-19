@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Siteteskop.Modules.Dues.Application;
+using Siteteskop.Shared.Finance;
 using Siteteskop.Shared.Modules;
 using Siteteskop.Shared.Security;
 using Siteteskop.Shared.SiteStructure;
@@ -25,6 +26,7 @@ public sealed class DuesModule : IModule
         services.AddScoped<AccrualService>();
         services.AddScoped<PaymentService>();
         services.AddScoped<LedgerService>();
+        services.AddScoped<ICashMovementSource, PaymentCashMovementSource>();
         services.AddScoped<IUnitDeletionGuard, AccrualUnitDeletionGuard>();
         services.AddValidatorsFromAssembly(typeof(DuesModule).Assembly, includeInternalTypes: true);
     }

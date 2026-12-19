@@ -15,6 +15,8 @@ import LogoutIcon from '@mui/icons-material/LogoutOutlined'
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLongOutlined'
 import PaymentsIcon from '@mui/icons-material/PaymentsOutlined'
 import WalletIcon from '@mui/icons-material/AccountBalanceWalletOutlined'
+import BankIcon from '@mui/icons-material/AccountBalanceOutlined'
+import SwapVertIcon from '@mui/icons-material/SwapVertOutlined'
 import { NAVY } from '../../app/theme'
 import { useAuth } from '../auth/AuthContext'
 import { useSite } from '../site/SiteContext'
@@ -32,6 +34,8 @@ const mainNav: NavItem[] = [
   { to: '/tahakkuklar', label: 'Aidat & Tahakkuk', icon: <ReceiptLongIcon />, show: (s) => s.isFinance },
   { to: '/tahsilatlar', label: 'Tahsilatlar', icon: <PaymentsIcon />, show: (s) => s.isFinance },
   { to: '/cari', label: 'Daire Carileri', icon: <WalletIcon />, show: (s) => s.isFinance },
+  { to: '/gelir-gider', label: 'Gelir & Gider', icon: <SwapVertIcon />, show: (s) => s.isFinance },
+  { to: '/kasa-banka', label: 'Kasa & Banka', icon: <BankIcon />, show: (s) => s.isFinance },
 ]
 const adminNav: NavItem[] = [
   { to: '/siteler', label: 'Siteler', icon: <ApartmentIcon />, show: (s) => s.isSuperAdmin || s.canManage },

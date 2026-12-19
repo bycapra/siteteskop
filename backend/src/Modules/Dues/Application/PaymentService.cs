@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Siteteskop.Modules.Dues.Domain;
+using Siteteskop.Shared.Domain;
 using Siteteskop.Shared.Errors;
+using Siteteskop.Shared.Finance;
 using Siteteskop.Shared.Identity;
 using Siteteskop.Shared.MultiTenancy;
 using Siteteskop.Shared.Persistence;
@@ -14,7 +16,7 @@ namespace Siteteskop.Modules.Dues.Application;
 /// gecikme tazminatına, sonra en eski vadeli borca mahsup edilir (TBK md. 100); artan kısım avans olarak kalır ve
 /// sonraki tahakkuklara otomatik mahsup edilir.
 /// </summary>
-public sealed class PaymentService(AppDbContext db, IUnitDirectory units, ITenantContext tenant)
+public sealed class PaymentService(AppDbContext db, IUnitDirectory units, ITenantContext tenant, ICashAccountDirectory accounts)
 {
     public async Task<PaymentPreviewDto> PreviewAsync(PaymentRequest request, CancellationToken ct)
     {
@@ -29,6 +31,7 @@ public sealed class PaymentService(AppDbContext db, IUnitDirectory units, ITenan
     {
         await EnsureUnitAsync(request.UnitId, ct);
         EnsureDate(request.PaymentDate);
+        var account = await accounts.ResolveForEntryAsync(request.AccountId, ct);
 
         await using var tx = await db.Database.BeginTransactionAsync(ct);
         await LedgerLoader.LockSiteAsync(db, RequireSite(), ct);
@@ -43,6 +46,7 @@ public sealed class PaymentService(AppDbContext db, IUnitDirectory units, ITenan
             PaymentDate = request.PaymentDate,
             Amount = request.Amount,
             Method = request.Method,
+            AccountId = account.Id,
             PayerName = Clean(request.PayerName),
             Reference = Clean(request.Reference),
             Description = Clean(request.Description),
@@ -85,6 +89,7 @@ public sealed class PaymentService(AppDbContext db, IUnitDirectory units, ITenan
             PaymentDate = original.PaymentDate,
             Amount = -original.Amount,
             Method = original.Method,
+            AccountId = original.AccountId,
             PayerName = original.PayerName,
             Reference = original.Reference,
             Description = original.Description,
@@ -116,6 +121,7 @@ public sealed class PaymentService(AppDbContext db, IUnitDirectory units, ITenan
         var page = new PageQuery(query.Page, query.PageSize);
         var q = db.Set<Payment>().AsQueryable();
         if (query.UnitId is { } unitId) q = q.Where(p => p.UnitId == unitId);
+        if (query.AccountId is { } accountId) q = q.Where(p => p.AccountId == accountId);
         if (query.From is { } from) q = q.Where(p => p.PaymentDate >= from);
         if (query.To is { } to) q = q.Where(p => p.PaymentDate <= to);
         if (query.Method is { } method) q = q.Where(p => p.Method == method);
@@ -194,6 +200,7 @@ public sealed class PaymentService(AppDbContext db, IUnitDirectory units, ITenan
             }).ToListAsync(ct);
 
         var info = (await units.ListAsync(rows.Select(r => r.p.UnitId).Distinct().ToList(), ct)).ToDictionary(u => u.Id);
+        var accountNames = await accounts.ListAsync(rows.Select(r => r.p.AccountId).Distinct().ToList(), ct);
         return rows
             .OrderByDescending(x => x.p.PaymentDate).ThenByDescending(x => x.p.CreatedAt)
             .Select(x =>
@@ -205,7 +212,8 @@ public sealed class PaymentService(AppDbContext db, IUnitDirectory units, ITenan
                 var advance = status == PaymentStatus.Active ? x.p.Amount - x.Principal - x.Fee : 0;
                 return new PaymentDto(
                     x.p.Id, x.p.ReceiptNo, x.p.UnitId, unit?.BlockName ?? "—", unit?.Number ?? "(silinmiş bölüm)",
-                    x.p.PaymentDate, x.p.Amount, x.p.Method, x.p.PayerName, x.p.Reference, x.p.Description,
+                    x.p.PaymentDate, x.p.Amount, x.p.Method, x.p.AccountId,
+                    accountNames.TryGetValue(x.p.AccountId, out var acc) ? acc.Name : "—", x.p.PayerName, x.p.Reference, x.p.Description,
                     x.Principal, x.Fee, x.Waived, advance, status, x.p.ReversalOfId, x.ReversedById, x.p.ReversalReason,
                     x.p.CreatedAt, x.CreatedByName);
             })
@@ -227,4 +235,17 @@ public sealed class PaymentService(AppDbContext db, IUnitDirectory units, ITenan
     private Guid RequireSite() => tenant.SiteId ?? throw new ForbiddenException("Önce bir site seçin.");
 
     private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+}
+
+/// <summary>Tahsilatların kasa/banka hesaplarına girişi (hesap bakiyeleri için).</summary>
+internal sealed class PaymentCashMovementSource(AppDbContext db) : ICashMovementSource
+{
+    public async Task<IReadOnlyDictionary<Guid, decimal>> SumByAccountAsync(CancellationToken ct = default) =>
+        await db.Set<Payment>().AsNoTracking()
+            .GroupBy(p => p.AccountId)
+            .Select(g => new { g.Key, Amount = g.Sum(p => p.Amount) })
+            .ToDictionaryAsync(x => x.Key, x => x.Amount, ct);
+
+    public Task<bool> AnyForAccountAsync(Guid accountId, CancellationToken ct = default) =>
+        db.Set<Payment>().AnyAsync(p => p.AccountId == accountId, ct);
 }

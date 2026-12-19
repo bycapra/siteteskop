@@ -25,6 +25,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Siteteskop.IntegrationTests
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Siteteskop.Modules.Dues", "src\Modules\Dues\Siteteskop.Modules.Dues.csproj", "{B1305F2A-9BDA-4A82-8AD6-5C804D81AC39}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Siteteskop.Modules.Treasury", "src\Modules\Treasury\Siteteskop.Modules.Treasury.csproj", "{89D4F655-D665-4002-9D71-ECC757625CFB}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -107,6 +109,18 @@ Global
 		{B1305F2A-9BDA-4A82-8AD6-5C804D81AC39}.Release|x64.Build.0 = Release|Any CPU
 		{B1305F2A-9BDA-4A82-8AD6-5C804D81AC39}.Release|x86.ActiveCfg = Release|Any CPU
 		{B1305F2A-9BDA-4A82-8AD6-5C804D81AC39}.Release|x86.Build.0 = Release|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Debug|x64.Build.0 = Debug|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Debug|x86.Build.0 = Debug|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Release|x64.ActiveCfg = Release|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Release|x64.Build.0 = Release|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Release|x86.ActiveCfg = Release|Any CPU
+		{89D4F655-D665-4002-9D71-ECC757625CFB}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -121,5 +135,6 @@ Global
 		{13B85F82-B104-47AB-BB84-F96830CA1EAD} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{5CFAFD05-BBC0-4452-981F-B312C4862CB1} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{B1305F2A-9BDA-4A82-8AD6-5C804D81AC39} = {EC447DCF-ABFA-6E24-52A5-D7FD48A5C558}
+		{89D4F655-D665-4002-9D71-ECC757625CFB} = {EC447DCF-ABFA-6E24-52A5-D7FD48A5C558}
 	EndGlobalSection
 EndGlobal

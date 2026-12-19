@@ -76,6 +76,7 @@ backend/
       Identity/                auth, tokens, users, site memberships
       Sites/                   sites, blocks, units (bağımsız bölüm), residents
       Dues/                    accruals (aidat/tahakkuk), payments (tahsilat), unit ledger (cari), late fees
+      Treasury/                cash/bank accounts (kasa/banka), expense & other-income entries (gider/gelir), categories
   tests/Siteteskop.IntegrationTests/
 ```
 
@@ -84,7 +85,8 @@ Each module is a class library with `Domain/ Application/ Infrastructure/ Endpoi
 (`MapEndpoints`). Modules reference **only `Siteteskop.Shared`, never each other.** Cross-module needs go
 through interfaces declared in Shared and implemented by the owning module (examples:
 `ISiteMembershipResolver` is implemented by Identity, `ISiteDirectory`, `ISiteResidency` and `IUnitDirectory` by Sites,
-`IUnitDeletionGuard` by Dues).
+`IUnitDeletionGuard` and `ICashMovementSource` by Dues, `ICashAccountDirectory` by Treasury).
+Shared also holds cross-cutting rules: `Shared/Validation` (`PhoneRules`, `IbanRules`) and `Shared/Domain/SiteClock` (today, UTC+3).
 
 ### Adding a module
 
@@ -247,6 +249,25 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
   advisory lock (`LedgerLoader.LockSiteAsync`) for receipt numbers and against double allocation.
 - Ledger reads load the site's lines/allocations into memory (`LedgerLoader`). Fine for hundreds of units; revisit
   (snapshots/SQL aggregation) if sites get very large.
+- Every payment has an `AccountId` (cash/bank account, Treasury). `PaymentRequest.accountId` is optional: empty →
+  the site's default account (`ICashAccountDirectory.ResolveForEntryAsync`). Inactive/unknown/other-site account → 400
+  (`accountId`). FK `payments.account_id → cash_accounts` is hand-written in `AddTreasury`.
+
+## Treasury (kasa/banka, gider/gelir)
+
+- Module `Treasury`. Policy `SiteFinance` for everything. `CashAccount` (Cash | Bank, optional bank name + IBAN, one
+  `IsDefault` per site — filtered unique index; default cannot be deactivated/deleted), `CashCategory` (Kind
+  Expense | Income, site-defined), `CashEntry` (expense or non-dues income; `ITenantEntity` + `IImmutableEntity`,
+  reversal = negative entry with the same date, one per entry).
+- Defaults are created lazily (`TreasuryDefaults.EnsureAsync`) the first time a site lists accounts/categories or posts a
+  payment: a "Kasa" default account + a ready-made category list (only if the site never had categories, deleted
+  included). Migration `AddTreasury` created "Kasa" for sites that already had payments and linked them.
+- Balance = payments (`ICashMovementSource`, from Dues) + income − expense. Starts at 0 (no opening balance, no transfers
+  between accounts yet: the user chose not to include them). Negative balances are allowed (the UI warns).
+- Accounts/categories with movements cannot be deleted (409) — deactivate instead. A used category's kind cannot change.
+- Endpoints: `/api/cash-accounts` (CRUD, list has balances), `/api/cash-categories` (`?kind=`, CRUD),
+  `/api/cash-entries` (list → `{ items, totalCount, page, pageSize, totals: { income, expense, net } }` with `kind`,
+  `accountId`, `categoryId`, `from`, `to`, `status`, `search`; `GET {id}`; `POST`; `POST {id}/reverse`).
 
 ## Domain notes (Turkish property management)
 
@@ -266,7 +287,7 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 ## Roadmap
 
 - **Phase 1:** ✅ Auth + site structure · ✅ Residents (sakinler) · ✅ Dues/accrual (aidat/tahakkuk) ·
-  ✅ Collections & unit ledger (tahsilat/cari) · Expenses & cash/bank (gider, kasa/banka) ·
+  ✅ Collections & unit ledger (tahsilat/cari) · ✅ Expenses & cash/bank (gider, kasa/banka) ·
   Announcements · Dashboard
 - **Phase 2:** Maintenance requests (arıza/talep) · Common-area reservations · Staff/tasks ·
   Document archive · Reports (PDF/Excel)
@@ -282,7 +303,9 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 - Done: Login, Dashboard (unit summary), Sites, Blocks (+bulk units), Units, Members (unit link + resident dialog with edit of type/move-in/move-out), Users,
   Accruals (`/tahakkuklar`, finance roles: list, create with live preview, detail + reverse), Payments (`/tahsilatlar`: list,
   create with live allocation preview, detail + reverse), Unit ledgers (`/cari` balances + summary, `/cari/:unitId` open items,
-  statement, "Tahsilat al"); after ledger changes call `invalidateLedger(qc)` (`shared/api/invalidate.ts`); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+  statement, "Tahsilat al"), Treasury (`/kasa-banka` account cards + form, `/gelir-gider` entries with totals, form,
+  detail + reverse, categories dialog; hooks in `modules/treasury/queries.ts`); after ledger changes call
+  `invalidateLedger(qc)` (`shared/api/invalidate.ts`); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
 - Design: blue palette (primary `#2563EB`, navy sidebar), Inter + Plus Jakarta Sans. Turkish UI; enum labels in `shared/i18n/tr.ts`.
 - New backend modules (dues, collections, ...) get a matching `src/modules/<feature>` folder + nav item in `AppLayout.tsx`.
 

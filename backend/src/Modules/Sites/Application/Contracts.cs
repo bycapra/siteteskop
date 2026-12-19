@@ -155,30 +155,10 @@ internal sealed class SiteRequestValidator : AbstractValidator<SiteRequest>
         RuleFor(x => x.TaxOffice).MaximumLength(100);
         RuleFor(x => x.TaxNumber).Matches(@"^\d{10,11}$").When(x => !string.IsNullOrWhiteSpace(x.TaxNumber))
             .WithMessage("Vergi/TC kimlik no 10 veya 11 haneli olmalı.");
-        RuleFor(x => x.Iban)
-            .Must(BeValidIban!).When(x => !string.IsNullOrWhiteSpace(x.Iban))
-            .WithMessage("Geçerli bir TR IBAN girin.");
+        RuleFor(x => x.Iban).TurkishIban();
         RuleFor(x => x.Phone).TurkishPhone();
         RuleFor(x => x.Email).EmailAddress().When(x => !string.IsNullOrWhiteSpace(x.Email))
             .WithMessage("Geçerli bir e-posta girin.");
-    }
-
-    /// <summary>TR IBAN: 26 karakter, mod-97 kontrolü.</summary>
-    internal static bool BeValidIban(string iban)
-    {
-        var s = iban.Replace(" ", "").ToUpperInvariant();
-        if (s.Length != 26 || !s.StartsWith("TR") || !s.Skip(2).All(char.IsDigit))
-            return false;
-
-        var rearranged = s[4..] + s[..4];
-        var remainder = 0;
-        foreach (var c in rearranged)
-        {
-            var value = char.IsDigit(c) ? (c - '0').ToString() : (c - 'A' + 10).ToString();
-            foreach (var d in value)
-                remainder = (remainder * 10 + (d - '0')) % 97;
-        }
-        return remainder == 1;
     }
 }
 

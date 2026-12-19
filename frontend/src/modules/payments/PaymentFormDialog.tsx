@@ -13,6 +13,7 @@ import { useDebounced } from '../../shared/ui/useDebounced'
 import { parseMoney } from '../../shared/ui/money'
 import { allocationKindLabels, fmtDay, fmtMoney, paymentMethodLabels, paymentMethods, todayIso } from '../../shared/i18n/tr'
 import { UnitPicker } from './UnitPicker'
+import { useCashAccounts } from '../treasury/queries'
 
 const toText = (n: number) => n.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
@@ -31,21 +32,25 @@ export function PaymentFormDialog({ open, unit: presetUnit, onClose, onCreated }
   const [paymentDate, setPaymentDate] = useState(todayIso())
   const [amountText, setAmountText] = useState('')
   const [method, setMethod] = useState<PaymentMethod>('Cash')
+  const [pickedAccount, setAccountId] = useState('')
   const [payerName, setPayerName] = useState('')
   const [reference, setReference] = useState('')
   const [description, setDescription] = useState('')
   const [waive, setWaive] = useState(false)
 
   const amount = parseMoney(amountText)
+  const accounts = useCashAccounts(open)
+  const activeAccounts = (accounts.data ?? []).filter((a) => a.isActive)
+  const accountId = pickedAccount || activeAccounts.find((a) => a.isDefault)?.id || ''
   const ledger = useQuery({
     queryKey: ['ledger', activeSite?.id, 'unit', unit?.unitId],
     queryFn: async () => (await api.get<UnitLedger>(`/api/ledger/units/${unit!.unitId}`)).data,
     enabled: open && !!unit,
   })
 
-  const request: PaymentRequest | null = !unit || amount === null || !paymentDate ? null : {
+  const request: PaymentRequest | null = !unit || amount === null || !paymentDate || !accountId ? null : {
     unitId: unit.unitId, paymentDate, amount, method, payerName: payerName.trim() || null, reference: reference.trim() || null,
-    description: description.trim() || null, waiveLateFee: waive,
+    description: description.trim() || null, waiveLateFee: waive, accountId,
   }
   const requestKey = JSON.stringify(request)
   const previewKey = useDebounced(requestKey, 350)
@@ -66,7 +71,7 @@ export function PaymentFormDialog({ open, unit: presetUnit, onClose, onCreated }
 
   const close = () => {
     save.reset()
-    setUnit(null); setPaymentDate(todayIso()); setAmountText(''); setMethod('Cash')
+    setUnit(null); setPaymentDate(todayIso()); setAmountText(''); setMethod('Cash'); setAccountId('')
     setPayerName(''); setReference(''); setDescription(''); setWaive(false)
     onClose()
   }
@@ -111,8 +116,12 @@ export function PaymentFormDialog({ open, unit: presetUnit, onClose, onCreated }
             error={(!!amountText && amount === null) || !!fieldErrors.amount}
             helperText={amountText && amount === null ? 'Geçerli bir tutar girin (ör. 1.500,00).' : fieldErrors.amount}
             slotProps={{ input: { endAdornment: <InputAdornment position="end">₺</InputAdornment> }, htmlInput: { inputMode: 'decimal' } }} />
-          <TextField select className="half" label="Yöntem" value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
+          <TextField select label="Yöntem" value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
             {paymentMethods.map((m) => <MenuItem key={m} value={m}>{paymentMethodLabels[m]}</MenuItem>)}
+          </TextField>
+          <TextField select required label="Hesap" value={accountId} onChange={(e) => setAccountId(e.target.value)}
+            error={!!fieldErrors.accountId} helperText={fieldErrors.accountId}>
+            {activeAccounts.map((a) => <MenuItem key={a.id} value={a.id}>{a.name}</MenuItem>)}
           </TextField>
           <TextField className="half" label="Ödeyen (isteğe bağlı)" value={payerName} onChange={(e) => setPayerName(e.target.value)}
             slotProps={{ htmlInput: { maxLength: 200 } }} />

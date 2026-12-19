@@ -122,6 +122,8 @@ public class Payment : BaseEntity, ITenantEntity, IImmutableEntity
     /// <summary>Tahsil edilen tutar (iptal kaydında eksi).</summary>
     public decimal Amount { get; set; }
     public PaymentMethod Method { get; set; }
+    /// <summary>Paranın girdiği kasa/banka hesabı (Treasury modülü; FK yalnızca migration'da).</summary>
+    public Guid AccountId { get; set; }
     public string? PayerName { get; set; }
     /// <summary>Dekont / işlem numarası vb.</summary>
     public string? Reference { get; set; }

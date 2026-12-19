@@ -166,7 +166,9 @@ public sealed record PaymentRequest(
     string? PayerName = null,
     string? Reference = null,
     string? Description = null,
-    bool WaiveLateFee = false);
+    bool WaiveLateFee = false,
+    // Paranın girdiği kasa/banka hesabı; boşsa sitenin varsayılan hesabı.
+    Guid? AccountId = null);
 
 public sealed record ReversePaymentRequest(string Reason);
 
@@ -199,6 +201,8 @@ public sealed record PaymentDto(
     DateOnly PaymentDate,
     decimal Amount,
     PaymentMethod Method,
+    Guid AccountId,
+    string AccountName,
     string? PayerName,
     string? Reference,
     string? Description,
@@ -219,6 +223,7 @@ public sealed record PaymentDetailDto(PaymentDto Payment, IReadOnlyList<Allocati
 
 public sealed record PaymentListQuery(
     Guid? UnitId = null,
+    Guid? AccountId = null,
     DateOnly? From = null,
     DateOnly? To = null,
     PaymentMethod? Method = null,

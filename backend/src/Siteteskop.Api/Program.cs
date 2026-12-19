@@ -10,6 +10,7 @@ using Scalar.AspNetCore;
 using Serilog;
 using Siteteskop.Api.Infrastructure;
 using Siteteskop.Modules.Dues;
+using Siteteskop.Modules.Treasury;
 using Siteteskop.Modules.Identity;
 using Siteteskop.Modules.Identity.Infrastructure;
 using Siteteskop.Modules.Sites;
@@ -27,6 +28,7 @@ IModule[] modules =
     new IdentityModule(),
     new SitesModule(),
     new DuesModule(),
+    new TreasuryModule(),
 ];
 
 var builder = WebApplication.CreateBuilder(args);

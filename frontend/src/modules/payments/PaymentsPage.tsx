@@ -70,7 +70,13 @@ export function PaymentsPage() {
           )}
         </Stack>
       ) },
-    { field: 'method', headerName: 'Yöntem', width: 115, valueFormatter: (v: PaymentMethod) => paymentMethodLabels[v] },
+    { field: 'method', headerName: 'Yöntem / hesap', width: 150, sortable: false,
+      renderCell: (p) => (
+        <Stack sx={{ justifyContent: 'center', height: '100%' }}>
+          <Typography variant="body2" noWrap>{paymentMethodLabels[p.row.method]}</Typography>
+          <Typography variant="caption" color="text.secondary" noWrap>{p.row.accountName}</Typography>
+        </Stack>
+      ) },
     money('amount', 'Tutar', 135),
     money('principalAmount', 'Anapara'),
     money('lateFeeAmount', 'Tazminat', 115),

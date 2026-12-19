@@ -111,7 +111,7 @@ public sealed class SiteService(
         site.District = r.District?.Trim();
         site.TaxOffice = r.TaxOffice?.Trim();
         site.TaxNumber = r.TaxNumber?.Trim();
-        site.Iban = r.Iban?.Replace(" ", "").ToUpperInvariant();
+        site.Iban = IbanRules.Normalize(r.Iban);
         site.Phone = PhoneRules.Normalize(r.Phone);
         site.Email = r.Email?.Trim();
         site.IsActive = r.IsActive;

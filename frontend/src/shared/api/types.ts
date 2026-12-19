@@ -218,6 +218,7 @@ export interface PaymentRequest {
   reference: string | null
   description: string | null
   waiveLateFee: boolean
+  accountId: string | null
 }
 
 export interface Allocation {
@@ -251,6 +252,8 @@ export interface Payment {
   paymentDate: string
   amount: number
   method: PaymentMethod
+  accountId: string
+  accountName: string
   payerName: string | null
   reference: string | null
   description: string | null
@@ -328,3 +331,69 @@ export interface UnitLedger {
   openItems: OpenItem[]
   entries: LedgerEntry[]
 }
+
+// ---------- Kasa / banka, gelir / gider ----------
+export type CashAccountType = 'Cash' | 'Bank'
+export type CashEntryKind = 'Expense' | 'Income'
+export type CashEntryStatus = 'Active' | 'Reversed' | 'Reversal'
+
+export interface CashAccountRequest {
+  name: string
+  type: CashAccountType
+  bankName: string | null
+  iban: string | null
+  isActive: boolean
+  isDefault: boolean
+}
+
+export interface CashAccount {
+  id: string
+  name: string
+  type: CashAccountType
+  bankName: string | null
+  iban: string | null
+  isActive: boolean
+  isDefault: boolean
+  /** Tahsilatlar + gelirler - giderler */
+  balance: number
+  paymentsTotal: number
+  incomeTotal: number
+  expenseTotal: number
+}
+
+export interface CashCategoryRequest { kind: CashEntryKind; name: string; isActive: boolean; sortOrder: number }
+export interface CashCategory { id: string; kind: CashEntryKind; name: string; isActive: boolean; sortOrder: number; inUse: boolean }
+
+export interface CashEntryRequest {
+  kind: CashEntryKind
+  date: string
+  accountId: string
+  categoryId: string
+  amount: number
+  description: string
+  counterparty: string | null
+  documentNo: string | null
+}
+
+export interface CashEntry {
+  id: string
+  kind: CashEntryKind
+  date: string
+  accountId: string
+  accountName: string
+  categoryId: string
+  categoryName: string
+  amount: number
+  description: string
+  counterparty: string | null
+  documentNo: string | null
+  status: CashEntryStatus
+  reversalOfId: string | null
+  reversedById: string | null
+  reversalReason: string | null
+  createdAt: string
+  createdByName: string | null
+}
+
+export interface CashEntryTotals { income: number; expense: number; net: number }
+export interface CashEntryPage extends PagedResult<CashEntry> { totals: CashEntryTotals }
