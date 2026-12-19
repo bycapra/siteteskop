@@ -6,6 +6,7 @@ using Siteteskop.Shared.MultiTenancy;
 using Siteteskop.Shared.Persistence;
 using Siteteskop.Shared.SiteStructure;
 using Siteteskop.Shared.Security;
+using Siteteskop.Shared.Validation;
 
 namespace Siteteskop.Modules.Sites.Application;
 
@@ -111,7 +112,7 @@ public sealed class SiteService(
         site.TaxOffice = r.TaxOffice?.Trim();
         site.TaxNumber = r.TaxNumber?.Trim();
         site.Iban = r.Iban?.Replace(" ", "").ToUpperInvariant();
-        site.Phone = r.Phone?.Trim();
+        site.Phone = PhoneRules.Normalize(r.Phone);
         site.Email = r.Email?.Trim();
         site.IsActive = r.IsActive;
     }

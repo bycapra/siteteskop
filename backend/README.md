@@ -110,7 +110,7 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 | `/api/accruals` (+ `preview`, `{id}/reverse`, `by-unit/{unitId}`) | Aidat/tahakkuk: değiştirilemez kayıtlar, iptal ters kayıtla | ✔ (SiteFinance) |
 | `POST /api/{units,blocks,members,residents}/bulk-delete` | Toplu silme `{ "ids": [...] }` (en fazla 500, hep-ya-da-hiç) | ✔ (SiteManagement) |
 
-**Telefon:** Kullanıcı/üye telefonu isteğe bağlıdır; doluysa `(999) 999 99 99` biçiminde olmalıdır (aksi hâlde 400, alan `phoneNumber`). Boş değer null saklanır.
+**Telefon:** Kullanıcı/üye telefonu ve site telefonu isteğe bağlıdır; doluysa `(999) 999 99 99` biçiminde olmalıdır (aksi hâlde 400; alan `phoneNumber`, sitede `phone`). Boş değer null saklanır.
 
 **Tahakkuk kuralları:** Borç bağımsız bölüme yazılır. Dağıtım eşit, brüt/net m² veya arsa payına göre; tutar toplam
 (kuruşu kuruşuna paylaştırılır) ya da birim (bölüm/m² başına) olabilir. Aidatta aynı dönem için iptal edilmemiş ikinci

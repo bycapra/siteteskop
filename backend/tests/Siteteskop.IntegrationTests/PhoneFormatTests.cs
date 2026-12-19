@@ -57,4 +57,23 @@ public sealed class PhoneFormatTests(ApiFixture api)
             new { fullName = "Tel Kişi", phoneNumber = "5377989318", isActive = true, isSuperAdmin = false }, ApiFixture.Json);
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
     }
+
+    [Fact]
+    public async Task Site_phone_must_be_formatted_and_empty_phone_becomes_null()
+    {
+        var admin = await api.LoginAsAdminAsync();
+
+        var bad = await admin.PostAsJsonAsync("/api/sites",
+            new { name = $"Tel Site {Guid.NewGuid():N}", managementType = "Complex", phone = "0212 555 44 33", isActive = true }, ApiFixture.Json);
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+        Assert.True((await bad.ReadJsonAsync()).GetProperty("errors").TryGetProperty("phone", out _));
+
+        var ok = await admin.PostOkAsync("/api/sites",
+            new { name = $"Tel Site {Guid.NewGuid():N}", managementType = "Complex", phone = "(212) 555 44 33", isActive = true });
+        Assert.Equal("(212) 555 44 33", ok.GetProperty("phone").GetString());
+
+        var empty = await admin.PostOkAsync("/api/sites",
+            new { name = $"Tel Site {Guid.NewGuid():N}", managementType = "Complex", phone = " ", isActive = true });
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, empty.GetProperty("phone").ValueKind);
+    }
 }

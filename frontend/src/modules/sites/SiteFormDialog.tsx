@@ -7,6 +7,8 @@ import { FormControlLabel, MenuItem, Switch, TextField } from '@mui/material'
 import { api } from '../../shared/api/client'
 import type { ManagementType, Site, SiteRequest } from '../../shared/api/types'
 import { FormDialog, FormGrid } from '../../shared/ui/FormDialog'
+import { PhoneField } from '../../shared/ui/PhoneField'
+import { formatPhone, phoneSchema } from '../../shared/ui/phone'
 import { toStr, useServerErrors } from '../../shared/ui/useFormErrors'
 import { managementTypeLabels, managementTypes } from '../../shared/i18n/tr'
 
@@ -19,7 +21,7 @@ const schema = z.object({
   taxOffice: z.string().max(100),
   taxNumber: z.string().refine((v) => v === '' || /^\d{10,11}$/.test(v), 'Vergi/TC kimlik no 10 veya 11 haneli olmalı.'),
   iban: z.string(),
-  phone: z.string().max(32),
+  phone: phoneSchema,
   email: z.string().refine((v) => v === '' || /^\S+@\S+\.\S+$/.test(v), 'Geçerli bir e-posta girin.'),
   isActive: z.boolean(),
 })
@@ -29,7 +31,7 @@ const empty: Values = { name: '', managementType: 'Complex', address: '', city: 
 
 const fromSite = (s: Site): Values => ({
   name: s.name, managementType: s.managementType, address: s.address ?? '', city: s.city ?? '', district: s.district ?? '',
-  taxOffice: s.taxOffice ?? '', taxNumber: s.taxNumber ?? '', iban: s.iban ?? '', phone: s.phone ?? '', email: s.email ?? '', isActive: s.isActive,
+  taxOffice: s.taxOffice ?? '', taxNumber: s.taxNumber ?? '', iban: s.iban ?? '', phone: formatPhone(s.phone ?? ''), email: s.email ?? '', isActive: s.isActive,
 })
 
 interface Props { open: boolean; site: Site | null; canDeactivate: boolean; onClose: () => void }
@@ -69,7 +71,9 @@ export function SiteFormDialog({ open, site, canDeactivate, onClose }: Props) {
             {managementTypes.map((t) => <MenuItem key={t} value={t}>{managementTypeLabels[t]}</MenuItem>)}
           </TextField>
         )} />
-        <TextField label="Telefon" {...register('phone')} {...f('phone')} />
+        <Controller name="phone" control={control} render={({ field }) => (
+          <PhoneField label="Telefon" name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} {...f('phone')} />
+        )} />
         <TextField className="full" label="Adres" multiline minRows={2} {...register('address')} {...f('address')} />
         <TextField label="İl" {...register('city')} {...f('city')} />
         <TextField label="İlçe" {...register('district')} {...f('district')} />

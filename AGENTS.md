@@ -30,7 +30,7 @@ docker compose up -d                          # start PostgreSQL (repo root)
 cd backend
 dotnet build                                  # must stay at 0 warnings, 0 errors
 dotnet test                                   # integration tests (needs Docker running; uses Testcontainers)
-dotnet tool restore                           # installs local dotnet-ef (10.0.15)
+dotnet tool restore                           # installs local dotnet-ef (10.0.16)
 
 cd backend/src/Siteteskop.Api
 dotnet run                                    # http://localhost:5080 , docs at /scalar
@@ -187,8 +187,10 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 - Central Package Management: add `<PackageReference Include="X" />` **without a version** in the csproj
   and put the version in `backend/Directory.Packages.props`.
 - Stay on **.NET 10**. NuGet already offers 11.x packages that do not support net10.0, so pin 10.x
-  versions explicitly. Microsoft packages are pinned to `10.0.15` (10.0.16 was published with missing
-  dependencies); Npgsql EF `10.0.4`, EFCore.NamingConventions `10.0.1`, Serilog.AspNetCore `10.0.0`.
+  versions explicitly. Microsoft packages are pinned to `10.0.16` (security fixes; its dependencies were
+  published late, so 10.0.15 was used before). `CentralPackageTransitivePinningEnabled` is on: a `PackageVersion`
+  entry also pins that package when it comes in transitively (used for `Microsoft.Bcl.Cryptography`, pulled in by
+  `Microsoft.IdentityModel.Tokens`). Keep `dotnet build` free of NuGet audit warnings (NU190x). Npgsql EF `10.0.4`, EFCore.NamingConventions `10.0.1`, Serilog.AspNetCore `10.0.0`.
 
 ## Testing
 
@@ -236,9 +238,9 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
   sum to 1.
 - Aidat (dues) will be distributed equally, by m², or by arsa payı. Keep these fields accurate.
 - Site IBAN: Turkish IBAN (26 chars, mod-97 validated), stored without spaces, upper case.
-- User phone (`AppUser.PhoneNumber`, members/users): optional string, must be `(999) 999 99 99` (`PhoneRules` in Identity);
-  empty → null. Frontend uses `shared/ui/PhoneField` (input mask) + `phoneSchema`; grids show values via `displayPhone`.
-  Site phone (`Site.Phone`) is still free text.
+- Phones (`AppUser.PhoneNumber` for members/users, `Site.Phone`): optional string, must be `(999) 999 99 99`
+  (`PhoneRules` in `Shared/Validation`: `.TurkishPhone()` + `Normalize`); empty → null. Frontend uses `shared/ui/PhoneField`
+  (input mask) + `phoneSchema`; forms load existing values through `formatPhone`, grids show them via `displayPhone`.
 
 ## Roadmap
 

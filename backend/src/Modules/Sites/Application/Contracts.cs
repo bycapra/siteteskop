@@ -1,5 +1,6 @@
 using FluentValidation;
 using Siteteskop.Modules.Sites.Domain;
+using Siteteskop.Shared.Validation;
 
 namespace Siteteskop.Modules.Sites.Application;
 
@@ -157,7 +158,7 @@ internal sealed class SiteRequestValidator : AbstractValidator<SiteRequest>
         RuleFor(x => x.Iban)
             .Must(BeValidIban!).When(x => !string.IsNullOrWhiteSpace(x.Iban))
             .WithMessage("Geçerli bir TR IBAN girin.");
-        RuleFor(x => x.Phone).MaximumLength(32);
+        RuleFor(x => x.Phone).TurkishPhone();
         RuleFor(x => x.Email).EmailAddress().When(x => !string.IsNullOrWhiteSpace(x.Email))
             .WithMessage("Geçerli bir e-posta girin.");
     }
