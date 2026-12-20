@@ -82,6 +82,7 @@ backend/
       Dues/                    accruals (aidat/tahakkuk), payments (tahsilat), unit ledger (cari), late fees
       Treasury/                cash/bank accounts (kasa/banka), expense & other-income entries (gider/gelir), categories
       Announcements/           announcements (duyurular): audience, schedule, pin, importance, attachments, read tracking
+      Maintenance/             maintenance requests (arıza/talep): status flow, assignment, comments/internal notes, attachments, expense links
   tests/Siteteskop.IntegrationTests/
 ```
 
@@ -90,9 +91,11 @@ Each module is a class library with `Domain/ Application/ Infrastructure/ Endpoi
 (`MapEndpoints`). Modules reference **only `Siteteskop.Shared`, never each other.** Cross-module needs go
 through interfaces declared in Shared and implemented by the owning module (examples:
 `ISiteMembershipResolver` is implemented by Identity, `ISiteDirectory`, `ISiteResidency` and `IUnitDirectory` by Sites,
-`IUnitDeletionGuard` and `ICashMovementSource` by Dues, `ICashAccountDirectory` by Treasury).
+`IUnitDeletionGuard` and `ICashMovementSource` by Dues (Maintenance also implements `IUnitDeletionGuard`), `ICashAccountDirectory`
+and `ICashEntryDirectory` by Treasury).
 Shared also holds cross-cutting rules: `Shared/Validation` (`PhoneRules`, `IbanRules`) and `Shared/Domain/SiteClock` (today, UTC+3),
-and cross-cutting infrastructure: `Shared/Files/IFileStorage` (uploaded files; `LocalFileStorage` writes to `Storage:LocalPath`).
+and cross-cutting infrastructure: `Shared/Files/IFileStorage` (uploaded files; `LocalFileStorage` writes to `Storage:LocalPath`) and
+`Shared/Files/UploadRules` (extension whitelist, 10 MB limit, file name cleaning; used by Announcements and Maintenance).
 
 ### Adding a module
 
@@ -211,6 +214,8 @@ tests use a temp folder).
 - Tests must not depend on each other: each test creates its own site(s) via `TestData` helpers
   (`CreateSiteWithBlockAsync`, `CreateMemberAsync`, `CreateUnitAsync`).
 - Prefer end-to-end HTTP tests that cover authorization and tenant isolation, not only the happy path.
+- Time-based rules (e.g. the 3-day auto-close) are tested by moving a timestamp back with `ApiFixture.ExecuteSqlAsync`
+  (raw SQL against the test DB, positional `$1` parameters). Do not swap `TimeProvider`: JWT validation uses it too.
 
 ## Residents & bulk delete
 
@@ -302,6 +307,37 @@ tests use a temp folder).
 - Hand-written FKs in `AddAnnouncements`: `site_id → sites` on the three tables, `announcement_reads.user_id → users`.
 - nginx `client_max_body_size` is 12m for uploads; the UI uploads one file per request.
 
+## Maintenance requests (arıza/talep)
+
+- Module `Maintenance`. `MaintenanceRequest` (`ITenantEntity`, editable, never deleted, only cancelled): `Number` increasing per
+  site (filtered unique index; assigned under a per-site advisory lock `pg_advisory_xact_lock(class, key)` — two-int key space,
+  separate from the ledger lock), title, description (≤ 4000), `CategoryId`, `Priority` Low | Normal | High | Urgent,
+  `UnitId` (null = common area), `Location`, `ReporterUserId`, `Status`, `ResolvedAt/ClosedAt/CancelledAt`, `AssigneeUserId`,
+  `Contractor` (free text). `MaintenanceEvent` (timeline: Comment | InternalNote | StatusChange | Assignment | ExpenseLinked |
+  ExpenseUnlinked; `ByStaff` stored at write time), `MaintenanceAttachment` (request-level or on a comment via `EventId`;
+  ≤ 10 per request), `MaintenanceExpense` (request ↔ Treasury `CashEntry`; one request per cash entry, filtered unique
+  index; removable link), `MaintenanceCategory` (site-defined, lazy defaults like Treasury).
+- Status flow and permissions live in `MaintenanceService.Transitions` (single source; the detail returns `actions` so the UI
+  shows only allowed buttons). Staff (SiteManager/Accountant/Staff + SuperAdmin): Open ⇄ InProgress → Resolved; Resolved →
+  InProgress | Closed. Cancel: SiteManager/Accountant (Open/InProgress). Reporter: cancel own Open; Resolved → Closed
+  (confirm) or → Open (objection). Note required for cancel and objection. Not allowed for this user → 403, impossible → 409.
+- **Auto-close:** `Resolved` + `ResolvedAt` older than 3 days (`MaintenanceRequest.AutoCloseDays`) is reported as `Closed`
+  (derived on read, also in list filters/summary; no background job). The detail adds a synthetic `isAuto` timeline row.
+- Visibility: staff see all. Residents see requests they reported plus **all** common-area requests (user decision); the
+  reporter's name is hidden from other residents; anything else → 404. Only the reporter and staff comment/attach.
+  Internal notes, their attachments and expense events are hidden from non-staff / non-finance. Expenses and `totalCost`
+  (reversed cash entries excluded) are returned only to SiteManager/Accountant.
+- Residents open requests only for units they currently live in (`ISiteResidency`); staff may open for any unit and on
+  behalf of an active member (`reporterUserId`). Units with requests cannot be deleted (`MaintenanceUnitDeletionGuard`).
+- Endpoints `/api/maintenance-requests` (group `SiteMember`): list (paged; `search` incl. `#number`, `status`, `activeOnly`,
+  `categoryId`, `priority`, `scope` Unit|Common, `unitId`, `assigneeUserId`, `assignedToMe`, `mine`), `GET summary`,
+  `GET unit-options`, `GET reporters` + `GET assignees` (SiteStaff), `GET {id}`, `POST`, `PUT {id}`, `POST {id}/status`,
+  `PUT {id}/assignment` (SiteFinance), `POST {id}/comments`, `POST {id}/attachments` (multipart `files` + optional `eventId`),
+  `GET|DELETE {id}/attachments/{attId}`, `POST {id}/expenses` + `DELETE {id}/expenses/{cashEntryId}` (SiteFinance).
+  `/api/maintenance-categories` (list SiteMember — residents get active only; writes SiteFinance).
+- Hand-written FKs in `AddMaintenance`: `site_id → sites` (5 tables), `unit_id → units`, `reporter_user_id`/`assignee_user_id → users`,
+  `cash_entry_id → cash_entries`.
+
 ## Domain notes (Turkish property management)
 
 - **Bağımsız bölüm (Unit):** an independent unit (daire/apartment, dükkan/shop, ofis, depo, otopark).
@@ -322,7 +358,7 @@ tests use a temp folder).
 - **Phase 1:** ✅ Auth + site structure · ✅ Residents (sakinler) · ✅ Dues/accrual (aidat/tahakkuk) ·
   ✅ Collections & unit ledger (tahsilat/cari) · ✅ Expenses & cash/bank (gider, kasa/banka) ·
   ✅ Announcements (duyurular) · ✅ Dashboard (genel bakış)
-- **Phase 2:** Maintenance requests (arıza/talep) · Common-area reservations · Staff/tasks ·
+- **Phase 2:** ✅ Maintenance requests (arıza/talep) · Common-area reservations · Staff/tasks ·
   Document archive · Reports (PDF/Excel)
 - **Phase 3:** Online payment · SMS/e-mail/push · Polls & general assembly · Visitors/parcels ·
   Meter-based cost sharing · Resident mobile app
@@ -343,7 +379,11 @@ tests use a temp folder).
   detail + reverse, categories dialog; hooks in `modules/treasury/queries.ts`); after ledger changes call
   `invalidateLedger(qc)` (`shared/api/invalidate.ts`); Announcements (`/duyurular` for every member: cards, detail marks read,
   staff form with blocks/schedule/pin/importance/attachments, readers tab; unread badge in the nav and "Son duyurular" on the
-  dashboard; hooks in `modules/announcements/queries.ts`, call `invalidateAnnouncements(qc)` after changes); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+  dashboard; hooks in `modules/announcements/queries.ts`, call `invalidateAnnouncements(qc)` after changes); Maintenance (`/talepler` list with tabs Aktif/Tümü/Bana atananlar/Açtıklarım + filters, `/talepler/:id` detail: timeline,
+  composer with internal note + files, status buttons from `actions.transitions`, assignment dialog, image thumbnails,
+  finance-only "Masraf" card linking Gelir-Gider expenses (reuses `CashEntryFormDialog`), categories dialog; nav badge =
+  open count for staff / awaiting confirmation for residents; `MaintenanceWidget` on the dashboard; hooks in
+  `modules/maintenance/queries.ts`, call `invalidateMaintenance(qc)` after changes); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
   Help (`/yardim`, `/yardim/:slug`, `modules/help`): renders `kullanim_kilavuzu/*.md` (imported at build time through the
   `@kilavuz` Vite alias, `react-markdown` + `remark-gfm`), chapters filtered by the frontmatter `roller`, search, print view
   `/yardim/tumu` ("PDF olarak kaydet"), "Word olarak indir" when the docx exists (`npm run kilavuz:docx` makes it locally in
@@ -357,7 +397,8 @@ tests use a temp folder).
   bottom of `kullanim_kilavuzu/README.md`.
 - **Keep it in sync in the same change:** any user-visible feature that is added, changed or removed updates the manual.
   A new module gets a new `NN-<name>.md` file plus rows in the README's contents and module-status tables; update the
-  role table in `01-baslarken.md`, `10-sik-sorulan-sorular.md` and `sozluk.md` when relevant.
+  role table in `01-baslarken.md`, `11-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
+  chapter: renumber it when a new module chapter is added (it has no `help=` links).
 - Button/field names are written in **bold** exactly as on screen, so re-check labels in the frontend when they change.
 - Every chapter starts with frontmatter `baslik` (title in the Help menu) and `roller`
   (`herkes | yonetim | finans | site-yoneticisi | sistem`), which decides who sees it in the app. Renaming a heading breaks

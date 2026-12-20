@@ -24,6 +24,7 @@ public sealed class TreasuryModule : IModule
         services.AddScoped<CashCategoryService>();
         services.AddScoped<CashEntryService>();
         services.AddScoped<ICashAccountDirectory, CashAccountDirectory>();
+        services.AddScoped<ICashEntryDirectory, CashEntryDirectory>();
         services.AddValidatorsFromAssembly(typeof(TreasuryModule).Assembly, includeInternalTypes: true);
     }
 

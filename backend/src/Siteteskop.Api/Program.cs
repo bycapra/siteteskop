@@ -11,6 +11,7 @@ using Serilog;
 using Siteteskop.Api.Infrastructure;
 using Siteteskop.Modules.Announcements;
 using Siteteskop.Modules.Dues;
+using Siteteskop.Modules.Maintenance;
 using Siteteskop.Modules.Treasury;
 using Siteteskop.Modules.Identity;
 using Siteteskop.Modules.Identity.Infrastructure;
@@ -32,6 +33,7 @@ IModule[] modules =
     new DuesModule(),
     new TreasuryModule(),
     new AnnouncementsModule(),
+    new MaintenanceModule(),
 ];
 
 var builder = WebApplication.CreateBuilder(args);

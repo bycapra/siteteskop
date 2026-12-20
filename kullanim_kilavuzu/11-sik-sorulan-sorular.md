@@ -3,7 +3,7 @@ baslik: Sık sorulan sorular
 roller: herkes
 ---
 
-# 10. Sık sorulan sorular
+# 11. Sık sorulan sorular
 
 [← İçindekiler](README.md)
 
@@ -24,7 +24,7 @@ Bazı bölümlerin m² ya da arsa payı eksiktir. Hata mesajında eksik bölüml
 bunları tamamlayın. Arsa paylarının tutarlılığını **Genel Bakış › Arsa payı kontrolü** gösterir.
 
 ### Bir daireyi / bloğu silemiyorum.
-- Tahakkuku veya tahsilatı olan bağımsız bölüm silinemez. Mali geçmiş korunur.
+- Tahakkuku, tahsilatı veya arıza/talep kaydı olan bağımsız bölüm silinemez. Geçmiş korunur.
 - İçinde bağımsız bölüm olan blok silinemez.
 - Toplu silmede seçilenlerden biri bile silinemiyorsa hiçbiri silinmez.
 
@@ -50,9 +50,9 @@ bugünün tarihiyle kapatılır.
 ### Hesabım kilitlendi.
 Şifre 5 kez yanlış girilince hesap 10 dakika kilitlenir. Bekleyin ya da sistem yöneticisinden şifrenizi yenilemesini isteyin.
 
-### Kat maliki / kiracı olarak neden yalnızca Genel Bakış, Duyurular ve Kullanım Kılavuzu'nu görüyorum?
-Sakinler bu üç sayfayı görür. Bölümünüzün borcu ve açık borçlarınız **Genel Bakış** sayfasındadır. Talep açma gibi
-ekranlar sonraki modüllerle gelecek.
+### Kat maliki / kiracı olarak neden yalnızca birkaç sayfa görüyorum?
+Sakinler **Genel Bakış**, **Duyurular**, **Arıza & Talepler** ve **Kullanım Kılavuzu** sayfalarını görür. Bölümünüzün borcu ve
+açık borçlarınız **Genel Bakış** sayfasındadır. Diğer sayfalar site yönetimine aittir.
 
 ### Genel Bakış'ta borcumu göremiyorum ya da yanlış bölüm görünüyor.
 Kart, halen oturduğunuz olarak kayıtlı bölümler için açılır. Bağlantınız yoksa ya da çıkış tarihiniz girilmişse kart
@@ -72,3 +72,18 @@ Okuma bilgisi yalnızca duyurunun gittiği kat malikleri ve kiracılar için tut
 ### Duyuruya dosya ekleyemiyorum.
 Dosya başına en fazla 10 MB ve duyuru başına en fazla 5 dosya eklenebilir. Yalnızca PDF, görsel, Word, Excel, PowerPoint ve
 TXT dosyaları kabul edilir.
+
+### Talep açarken dairemi seçemiyorum.
+Sakinler yalnızca halen oturdukları olarak kayıtlı bölüm için talep açabilir. Bölüm bağlantınız yoksa yalnızca **Ortak alan**
+seçilebilir. Site yönetiminden **Sakinler & Üyeler** sayfasında bölüm bağlantınızı kurmasını isteyin.
+
+### Talebim kendiliğinden kapandı.
+**Çözüldü** olarak işaretlenen talep, 3 gün içinde onaylanmaz veya itiraz edilmezse kendiliğinden kapanır. Kapanan talep yeniden
+açılamaz; sorun sürüyorsa yeni bir talep açın. Bkz. [Talebin durumları](10-ariza-ve-talepler.md#talebin-durumları).
+
+### Başka bir sakinin açtığı talebi görüyorum, ama yazamıyorum.
+Ortak alan talepleri bütün sakinlere görünür, böylece aynı arıza için tekrar talep açılmaz. Bu taleplere yalnızca talebi açan
+kişi ve yönetim yazabilir. Talebi açanın adı diğer sakinlere gösterilmez.
+
+### Talebin masrafını göremiyorum.
+**Masraf** kartını yalnızca site yöneticisi ve muhasebeci görür. Personel ve sakinler masraf bilgisini görmez.

@@ -54,6 +54,10 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Yardım › Kullanım Kılavuzu | ✅ | ✅ | ✅ | ✅ | ✅ (kendisini ilgilendiren bölümler) |
 | Duyurular: **okuma** | ✅ | ✅ | ✅ | ✅ | ✅ (kendisine gidenler) |
 | Duyurular: **yayınlama, düzenleme, silme, kim okudu** | ✅ | ✅ | ✅ | ✅ | – |
+| Arıza & Talepler: **talep açma, yazışma** | ✅ | ✅ | ✅ | ✅ | ✅ (kendi bölümü ve ortak alan) |
+| Arıza & Talepler: **görüntüleme** | ✅ | ✅ | ✅ | ✅ | kendi talepleri ve ortak alan talepleri |
+| Arıza & Talepler: **işleme alma, çözüldü, iç not** | ✅ | ✅ | ✅ | ✅ | – |
+| Arıza & Talepler: **sorumlu atama, iptal, gider bağlama, kategoriler** | ✅ | ✅ | ✅ | – | – |
 | Bloklar, Bağımsız Bölümler, Sakinler & Üyeler: **görüntüleme** | ✅ | ✅ | ✅ | ✅ | – |
 | Bloklar, Bağımsız Bölümler, Sakinler & Üyeler: **ekleme, düzenleme, silme** | ✅ | ✅ | – | – | – |
 | Aidat & Tahakkuk, Tahsilatlar, Daire Carileri | ✅ | ✅ | ✅ | – | – |
@@ -62,8 +66,8 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Siteler: yeni site, silme, pasife alma | ✅ | – | – | – | – |
 | Kullanıcılar | ✅ | – | – | – | – |
 
-> Kat maliki ve kiracılar **Genel Bakış**, **Duyurular** ve **Kullanım Kılavuzu** sayfalarını görür. Genel Bakış'ta
-> oturdukları bölümün borcunu görürler. Talep açma sonraki modüllerle gelecek.
+> Kat maliki ve kiracılar **Genel Bakış**, **Duyurular**, **Arıza & Talepler** ve **Kullanım Kılavuzu** sayfalarını görür.
+> Genel Bakış'ta oturdukları bölümün borcunu ve aktif taleplerini görürler.
 
 ## İlk kurulum: adım adım
 

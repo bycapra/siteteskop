@@ -463,3 +463,118 @@ export interface MyUnitLedger {
   dueNow: number
   openItems: OpenItem[]
 }
+
+// ---------- Arıza / talep ----------
+
+export type MaintenancePriority = 'Low' | 'Normal' | 'High' | 'Urgent'
+export type MaintenanceStatus = 'Open' | 'InProgress' | 'Resolved' | 'Closed' | 'Cancelled'
+export type MaintenanceScope = 'Unit' | 'Common'
+export type MaintenanceEventKind = 'Comment' | 'InternalNote' | 'StatusChange' | 'Assignment' | 'ExpenseLinked' | 'ExpenseUnlinked'
+
+export interface MaintenanceRequestInput {
+  title: string
+  description: string
+  categoryId: string
+  priority: MaintenancePriority
+  /** Boş: ortak alan. */
+  unitId: string | null
+  location: string | null
+  /** Yalnızca yönetim, açarken: bir sakin adına. */
+  reporterUserId?: string | null
+}
+
+export interface MaintenanceUnitRef { id: string; blockName: string; number: string }
+
+export interface MaintenanceListItem {
+  id: string
+  number: number
+  title: string
+  categoryId: string
+  categoryName: string
+  priority: MaintenancePriority
+  /** Türetilmiş: "Çözüldü" 3 gün sonra "Kapandı" olur. */
+  status: MaintenanceStatus
+  unit: MaintenanceUnitRef | null
+  location: string | null
+  isMine: boolean
+  /** Yalnızca yönetim kadrosuna dolu gelir. */
+  reporterName: string | null
+  assigneeUserId: string | null
+  assigneeName: string | null
+  contractor: string | null
+  commentCount: number
+  attachmentCount: number
+  createdAt: string
+  updatedAt: string | null
+  resolvedAt: string | null
+  autoCloseAt: string | null
+  closedAt: string | null
+}
+
+export interface MaintenanceAttachment { id: string; fileName: string; contentType: string; size: number; eventId: string | null; isMine: boolean }
+
+export interface MaintenanceEvent {
+  id: string
+  kind: MaintenanceEventKind
+  body: string | null
+  fromStatus: MaintenanceStatus | null
+  toStatus: MaintenanceStatus | null
+  assigneeName: string | null
+  authorName: string | null
+  byStaff: boolean
+  isMine: boolean
+  /** Süre dolunca kendiliğinden kapanma. */
+  isAuto: boolean
+  at: string
+  attachments: MaintenanceAttachment[]
+}
+
+export interface MaintenanceExpense {
+  cashEntryId: string
+  date: string
+  amount: number
+  description: string
+  categoryName: string
+  accountName: string
+  counterparty: string | null
+  isReversed: boolean
+}
+
+export interface MaintenanceActions {
+  transitions: MaintenanceStatus[]
+  canEdit: boolean
+  canComment: boolean
+  canAddInternalNote: boolean
+  canAttach: boolean
+  canAssign: boolean
+  canLinkExpense: boolean
+}
+
+export interface MaintenanceDetail extends Omit<MaintenanceListItem, 'commentCount' | 'attachmentCount'> {
+  description: string
+  reporterUserId: string | null
+  cancelledAt: string | null
+  attachments: MaintenanceAttachment[]
+  events: MaintenanceEvent[]
+  /** Yalnızca yönetici/muhasebeciye dolu gelir. */
+  expenses: MaintenanceExpense[] | null
+  totalCost: number | null
+  actions: MaintenanceActions
+}
+
+export interface MaintenanceSummary {
+  open: number
+  inProgress: number
+  resolved: number
+  closed: number
+  cancelled: number
+  urgentActive: number
+  assignedToMe: number
+  unassigned: number
+  awaitingMyConfirmation: number
+}
+
+export interface MaintenanceAssignee { userId: string; fullName: string; role: SiteRole }
+export interface MaintenanceReporter { userId: string; fullName: string; role: SiteRole; unitIds: string[] }
+export interface MaintenanceUnitOption { id: string; blockName: string; number: string; isMine: boolean }
+export interface MaintenanceCategory { id: string; name: string; isActive: boolean; sortOrder: number; inUse: boolean }

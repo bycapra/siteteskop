@@ -20,6 +20,8 @@ import { UnitLedgerPage } from '../modules/ledger/UnitLedgerPage'
 import { CashAccountsPage } from '../modules/treasury/CashAccountsPage'
 import { CashEntriesPage } from '../modules/treasury/CashEntriesPage'
 import { AnnouncementsPage } from '../modules/announcements/AnnouncementsPage'
+import { MaintenancePage } from '../modules/maintenance/MaintenancePage'
+import { MaintenanceDetailPage } from '../modules/maintenance/MaintenanceDetailPage'
 import { HelpPage } from '../modules/help/HelpPage'
 
 const queryClient = new QueryClient({
@@ -46,6 +48,8 @@ export function App() {
                 <Route element={<SiteProvider><AppLayout /></SiteProvider>}>
                   <Route index element={<DashboardPage />} />
                   <Route path="duyurular" element={<AnnouncementsPage />} />
+                  <Route path="talepler" element={<MaintenancePage />} />
+                  <Route path="talepler/:id" element={<MaintenanceDetailPage />} />
                   <Route path="yardim" element={<HelpPage />} />
                   <Route path="yardim/:slug" element={<HelpPage />} />
                   <Route element={<RequireRole allow={(s) => s.isStaff} />}>

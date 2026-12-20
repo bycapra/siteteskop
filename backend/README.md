@@ -44,6 +44,7 @@ src/
     Dues/                  Aidat/tahakkuk, tahsilat, daire carisi
     Treasury/              Kasa/banka, gelir/gider
     Announcements/         Duyurular (hedef, zamanlama, ekler, okundu takibi)
+    Maintenance/           Arıza/talepler (durum akışı, atama, yazışma, ekler, gider bağlama)
 tests/
   Siteteskop.IntegrationTests/
 ```
@@ -119,6 +120,8 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 | `/api/cash-entries` (+ `{id}/reverse`) | Gider ve aidat dışı gelir; iptal ters kayıtla | ✔ (SiteFinance) |
 | `GET /api/cash-entries/monthly?months=12` | Son N ayın (1–24) aylık gelir ve gider toplamları | ✔ (SiteFinance) |
 | `/api/announcements` (+ `unread-count`, `{id}/read`, `{id}/readers`, `{id}/attachments`) | Duyurular: herkes kendisine gidenleri okur; yayınlama/düzenleme ve okuyan listesi yönetim kadrosuna | ✔ (SiteMember / SiteStaff) |
+| `/api/maintenance-requests` (+ `summary`, `unit-options`, `reporters`, `assignees`, `{id}/status`, `{id}/assignment`, `{id}/comments`, `{id}/attachments`, `{id}/expenses`) | Arıza/talepler: sakin kendi talepleri + ortak alan talepleri; yönetim kadrosu hepsi; atama, iptal ve gider bağlama yönetici/muhasebeci | ✔ (SiteMember / SiteStaff / SiteFinance) |
+| `/api/maintenance-categories` | Arıza/talep kategorileri (ilk kullanımda hazır liste); yazma yönetici/muhasebeci | ✔ (SiteMember / SiteFinance) |
 | `POST /api/{units,blocks,members,residents}/bulk-delete` | Toplu silme `{ "ids": [...] }` (en fazla 500, hep-ya-da-hiç) | ✔ (SiteManagement) |
 
 **Telefon:** Kullanıcı/üye telefonu ve site telefonu isteğe bağlıdır; doluysa `(999) 999 99 99` biçiminde olmalıdır (aksi hâlde 400; alan `phoneNumber`, sitede `phone`). Boş değer null saklanır.
@@ -149,6 +152,18 @@ sakinler görür. Yayın tarihi ileri ise zamanlanmış, bitiş tarihi geçmişs
 göremez (404). Sabit duyuru yayındayken en üstte durur. Ekler: duyuru başına en fazla 5, dosya başına 10 MB; PDF, görsel,
 Word, Excel, PowerPoint, TXT. Okundu bilgisi `POST /api/announcements/{id}/read` ile tutulur; okuma sayıları ve okuyan
 listesi yalnızca yönetim kadrosuna, kat maliki ve kiracılar üzerinden verilir.
+
+**Arıza/talep kuralları:** Talep bir bağımsız bölüme (`unitId`) ya da ortak alana (boş) açılır; sitede artan bir numarası
+olur. Sakin yalnızca halen oturduğu bölüm için açar (400 `unitId`); yönetim kadrosu herhangi bir bölüm için ve bir üye
+adına (`reporterUserId`) açabilir. Sakin kendi taleplerini ve bütün ortak alan taleplerini görür (talep sahibinin adı
+gizli); başkasının bölüm talebi 404. Durumlar Açık → İşlemde → Çözüldü → Kapandı, ayrıca İptal. Yönetim kadrosu
+yürütür (Açık ⇄ İşlemde → Çözüldü; Çözüldü → İşlemde/Kapandı); iptal yönetici/muhasebeci (Açık/İşlemde). Talep sahibi
+açık talebini geri çeker, çözülen talebi onaylar (Kapandı) ya da itiraz eder (Açık). İptal ve itirazda not zorunlu (400
+`note`); izin verilmeyen geçiş 403/409. Çözüldü durumundaki talep 3 gün içinde yanıt gelmezse okunurken Kapandı sayılır
+(arka plan işi yok). İzin verilen işlemler ayrıntıdaki `actions` alanındadır. İç not (`isInternal`) ve iç nota bağlı ekleri
+sakinler görmez. Ekler: talep başına 10, dosya başına 10 MB (duyurularla aynı tür listesi). Gelir-Gider'deki gider kayıtları
+talebe bağlanır (bir gider tek talebe; iptal kaydı bağlanamaz); masraf yalnızca yönetici/muhasebeciye gösterilir, iptal
+edilmiş gider toplama katılmaz. Talebi olan bölüm silinemez (409).
 
 **Sakin kuralları:** Üye siteden çıkarıldığında (tekli veya toplu) güncel sakin kayıtları silinmez; aynı işlemde
 bugünün tarihiyle (Türkiye saati) kapatılır ve geçmiş korunur. Kapalı bir kayıt, kullanıcı artık üye değilse

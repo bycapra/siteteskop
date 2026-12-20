@@ -28,3 +28,26 @@ public interface ICashMovementSource
 
     Task<bool> AnyForAccountAsync(Guid accountId, CancellationToken ct = default);
 }
+
+/// <summary>Diğer modüllerin ihtiyaç duyduğu gider/gelir kaydı bilgisi (ör. arıza talebine bağlanan gider).</summary>
+/// <param name="IsExpense">Gider mi (değilse aidat dışı gelir).</param>
+/// <param name="IsReversal">İptal (ters) kaydı mı.</param>
+/// <param name="IsReversed">İptal edilmiş mi (bir ters kayıt ona bağlı).</param>
+public sealed record CashEntryInfo(
+    Guid Id,
+    bool IsExpense,
+    DateOnly Date,
+    decimal Amount,
+    string Description,
+    string CategoryName,
+    string AccountName,
+    string? Counterparty,
+    bool IsReversal,
+    bool IsReversed);
+
+/// <summary>Aktif sitenin gider/gelir kayıtları. Treasury modülü uygular; site filtresi uygulanır.</summary>
+public interface ICashEntryDirectory
+{
+    /// <summary>Verilen kayıtlar (bulunamayanlar sözlükte yer almaz).</summary>
+    Task<IReadOnlyDictionary<Guid, CashEntryInfo>> ListAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
+}

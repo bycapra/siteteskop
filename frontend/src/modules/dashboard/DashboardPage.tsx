@@ -17,6 +17,7 @@ import { EmptyState } from '../../shared/ui/EmptyState'
 import { fmtNumber, unitTypeLabels } from '../../shared/i18n/tr'
 import type { UnitType } from '../../shared/api/types'
 import { LatestAnnouncements } from '../announcements/LatestAnnouncements'
+import { MaintenanceWidget } from '../maintenance/MaintenanceWidget'
 import { FinanceOverview } from './FinanceOverview'
 import { MyLedger } from './MyLedger'
 
@@ -61,11 +62,13 @@ export function DashboardPage() {
       {!isStaff ? (
         <Stack spacing={3}>
           <MyLedger />
+          <MaintenanceWidget />
           <LatestAnnouncements limit={6} />
         </Stack>
       ) : (
         <Stack spacing={3}>
           {isFinance && <FinanceOverview />}
+          <MaintenanceWidget />
           {isFinance && <Typography variant="h6" sx={{ pt: 1 }}>Site yapısı</Typography>}
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' } }}>
             <StatCard label="Bağımsız bölüm" value={fmtNumber(s?.totalUnits ?? 0)} icon={<MeetingRoomIcon />} loading={summary.isLoading} />

@@ -28,25 +28,7 @@ public sealed class AnnouncementService(
     TimeProvider clock)
 {
     public const int MaxAttachments = 5;
-    public const long MaxAttachmentBytes = 10 * 1024 * 1024;
-
-    /// <summary>İzin verilen ek uzantıları ve sunucunun döneceği içerik türleri (istemcinin bildirdiğine güvenilmez).</summary>
-    private static readonly Dictionary<string, string> AllowedTypes = new(StringComparer.OrdinalIgnoreCase)
-    {
-        [".pdf"] = "application/pdf",
-        [".jpg"] = "image/jpeg",
-        [".jpeg"] = "image/jpeg",
-        [".png"] = "image/png",
-        [".webp"] = "image/webp",
-        [".gif"] = "image/gif",
-        [".txt"] = "text/plain",
-        [".doc"] = "application/msword",
-        [".docx"] = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        [".xls"] = "application/vnd.ms-excel",
-        [".xlsx"] = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-        [".ppt"] = "application/vnd.ms-powerpoint",
-        [".pptx"] = "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-    };
+    public const long MaxAttachmentBytes = UploadRules.MaxBytes;
 
     private static readonly SiteRole[] StaffRoles = [SiteRole.SiteManager, SiteRole.Accountant, SiteRole.Staff];
 
@@ -215,26 +197,10 @@ public sealed class AnnouncementService(
     public async Task<IReadOnlyList<AttachmentDto>> AddAttachmentsAsync(Guid id, IFormFileCollection upload, CancellationToken ct)
     {
         var a = await FindAsync(id, ct);
-        if (upload.Count == 0)
-            throw new AppValidationException("files", "Dosya seçilmedi.");
-
+        var prepared = UploadRules.Prepare(upload);
         var existing = await db.Set<AnnouncementAttachment>().CountAsync(x => x.AnnouncementId == a.Id, ct);
-        if (existing + upload.Count > MaxAttachments)
+        if (existing + prepared.Count > MaxAttachments)
             throw new AppValidationException("files", $"Bir duyuruya en fazla {MaxAttachments} dosya eklenebilir.");
-
-        var prepared = new List<(IFormFile File, string Name, string Type)>();
-        foreach (var f in upload)
-        {
-            var name = CleanFileName(f.FileName);
-            if (!AllowedTypes.TryGetValue(Path.GetExtension(name), out var type))
-                throw new AppValidationException("files",
-                    $"\"{name}\" desteklenmeyen bir dosya türü. İzin verilenler: PDF, görsel (JPG, PNG, WEBP, GIF), Word, Excel, PowerPoint, TXT.");
-            if (f.Length == 0)
-                throw new AppValidationException("files", $"\"{name}\" boş bir dosya.");
-            if (f.Length > MaxAttachmentBytes)
-                throw new AppValidationException("files", $"\"{name}\" 10 MB sınırını aşıyor.");
-            prepared.Add((f, name, type));
-        }
 
         var saved = new List<AnnouncementAttachment>();
         try
@@ -382,18 +348,5 @@ public sealed class AnnouncementService(
     {
         var flat = string.Join(' ', body.Split((char[])['\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries)).Trim();
         return flat.Length <= 200 ? flat : flat[..200].TrimEnd() + "…";
-    }
-
-    private static string CleanFileName(string? raw)
-    {
-        var name = Path.GetFileName((raw ?? "").Replace('\\', '/')).Trim();
-        name = new string(name.Where(c => !char.IsControl(c) && !Path.GetInvalidFileNameChars().Contains(c)).ToArray());
-        if (name.Length == 0) name = "dosya";
-        if (name.Length > 255)
-        {
-            var ext = Path.GetExtension(name);
-            name = name[..(255 - ext.Length)] + ext;
-        }
-        return name;
     }
 }

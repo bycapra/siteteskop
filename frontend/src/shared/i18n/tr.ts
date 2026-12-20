@@ -1,5 +1,5 @@
 import type {
-  AccrualKind, AccrualStatus, AllocationKind, AmountBasis, AnnouncementImportance, AnnouncementStatus, CashAccountType, CashEntryKind, CashEntryStatus, DistributionMethod, LedgerEntryType, ManagementType, PaymentMethod,
+  AccrualKind, AccrualStatus, AllocationKind, AmountBasis, AnnouncementImportance, AnnouncementStatus, CashAccountType, MaintenanceEventKind, MaintenancePriority, MaintenanceStatus, CashEntryKind, CashEntryStatus, DistributionMethod, LedgerEntryType, ManagementType, PaymentMethod,
   PaymentStatus, ResidencyType, SiteRole, UnitType,
 } from '../api/types'
 
@@ -107,3 +107,16 @@ export const fmtDateTime = (iso: string | null) =>
 /** Dosya boyutu: 1,2 MB */
 export const fmtSize = (bytes: number) =>
   bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${fmtNumber(bytes / 1024, 0)} KB` : `${fmtNumber(bytes / 1024 / 1024, 1)} MB`
+
+// ---------- Arıza / talep ----------
+
+export const maintenanceStatusLabels: Record<MaintenanceStatus, string> = {
+  Open: 'Açık', InProgress: 'İşlemde', Resolved: 'Çözüldü', Closed: 'Kapandı', Cancelled: 'İptal edildi',
+}
+export const maintenanceStatuses: MaintenanceStatus[] = ['Open', 'InProgress', 'Resolved', 'Closed', 'Cancelled']
+export const maintenancePriorityLabels: Record<MaintenancePriority, string> = { Low: 'Düşük', Normal: 'Normal', High: 'Yüksek', Urgent: 'Acil' }
+export const maintenancePriorities: MaintenancePriority[] = ['Low', 'Normal', 'High', 'Urgent']
+export const maintenanceEventKindLabels: Record<MaintenanceEventKind, string> = {
+  Comment: 'Yorum', InternalNote: 'İç not', StatusChange: 'Durum değişikliği', Assignment: 'Atama',
+  ExpenseLinked: 'Gider bağlandı', ExpenseUnlinked: 'Gider bağlantısı kaldırıldı',
+}

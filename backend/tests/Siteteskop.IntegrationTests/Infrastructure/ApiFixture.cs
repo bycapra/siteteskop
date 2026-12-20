@@ -56,6 +56,19 @@ public sealed class ApiFixture : IAsyncLifetime
 
     public HttpClient CreateClient() => _factory.CreateClient();
 
+    /// <summary>
+    /// Test veritabanında doğrudan SQL çalıştırır (ör. zamana bağlı kuralları sınamak için bir tarihi geriye çekmek).
+    /// Yalnızca testin kendi oluşturduğu kayıtlara dokunun.
+    /// </summary>
+    public async Task ExecuteSqlAsync(string sql, params object[] args)
+    {
+        await using var conn = new Npgsql.NpgsqlConnection(_db.GetConnectionString());
+        await conn.OpenAsync();
+        await using var cmd = new Npgsql.NpgsqlCommand(sql, conn);
+        foreach (var a in args) cmd.Parameters.Add(new Npgsql.NpgsqlParameter { Value = a });
+        await cmd.ExecuteNonQueryAsync();
+    }
+
     /// <summary>Giriş yapmış istemci döndürür; isteğe bağlı olarak aktif site başlığını ayarlar.</summary>
     public async Task<HttpClient> LoginAsync(string email, string password, Guid? siteId = null)
     {

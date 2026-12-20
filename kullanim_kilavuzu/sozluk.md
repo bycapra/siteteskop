@@ -17,14 +17,17 @@ roller: herkes
 | **Cari (daire carisi)** | Bir bölümün borç-alacak hesabı ve hareket dökümü (ekstre). |
 | **Duyuru hedefi** | Duyurunun kimlere gittiği: *Tüm site* ya da seçilen bloklarda halen oturan sakinler. |
 | **Gecikme tazminatı** | Vadesi geçen aidat anaparasına işleyen aylık %5 tazminat (KMK md. 20). Günlük ve basit hesaplanır. |
+| **İç not** | Arıza/talep yazışmasında yalnızca yönetim kadrosunun gördüğü not. Sakin göremez. |
 | **İptal kaydı (ters kayıt)** | Hatalı bir mali kaydı düzeltmek için yazılan, aynı tutarın eksisini içeren kayıt. Asıl kayıt silinmez. |
 | **Kasa / Banka hesabı** | Sitenin parasının bulunduğu yer. Tahsilatlar ve gelirler bakiyeyi artırır, giderler azaltır. |
 | **Kat maliki (malik)** | Bölümün sahibi. |
 | **Kiracı** | Bölümde kira ile oturan kişi. |
 | **Makbuz no** | Her tahsilata site içinde sırayla verilen numara (#1, #2…). |
 | **Mahsup** | Ödenen tutarın açık borçlara dağıtılması. Önce tazminat, sonra anapara, her ikisinde de en eski vadeden başlayarak yapılır. |
+| **Ortak alan talebi** | Bir bölüme değil sitenin ortak alanına (asansör, otopark, bahçe…) ait arıza/talep. Bütün sakinlere görünür. |
 | **Sabit duyuru** | Yayında olduğu sürece listenin en üstünde kalan duyuru. |
 | **Son ödeme tarihi (vade)** | Bu tarihten sonra ödenmeyen anaparaya gecikme tazminatı işlemeye başlar. |
+| **Talep sahibi** | Arıza/talebi açan ya da adına açılan sakin. Çözülen talebi o onaylar veya itiraz eder. |
 | **Tahakkuk** | Bölümlere borç yazma işlemi (aidat, ek ödeme vb.). |
 | **Tahsilat** | Bir bölüm için alınan ödemenin kaydı. |
 | **Üye** | Siteye erişimi olan kullanıcı. Her sitede ayrı rolü olur. |
