@@ -302,6 +302,18 @@ public sealed record UnitLedgerDto(
     IReadOnlyList<OpenItemDto> OpenItems,
     IReadOnlyList<LedgerEntryDto> Entries);
 
+/// <summary>Bir ayın tahakkuk ve tahsilat toplamı (iptaller düşülmüş, net). <c>Month</c> ayın ilk günüdür.</summary>
+public sealed record LedgerMonthDto(DateOnly Month, decimal Accrued, decimal Collected);
+
+/// <summary>Sakinin (giriş yapan kullanıcının) halen oturduğu bir bölümün carisi.</summary>
+public sealed record MyUnitLedgerDto(
+    UnitBalanceDto Unit,
+    // Malik ya da kiracı.
+    string Relation,
+    DateOnly AsOf,
+    decimal DueNow,
+    IReadOnlyList<OpenItemDto> OpenItems);
+
 public sealed record LedgerListQuery(
     string? Search = null,
     Guid? BlockId = null,

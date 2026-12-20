@@ -257,6 +257,10 @@ tests use a temp folder).
   advisory lock (`LedgerLoader.LockSiteAsync`) for receipt numbers and against double allocation.
 - Ledger reads load the site's lines/allocations into memory (`LedgerLoader`). Fine for hundreds of units; revisit
   (snapshots/SQL aggregation) if sites get very large.
+- Dashboard reads: `GET /api/ledger/monthly?months=` (SiteFinance; accrued by `AccrualDate`, collected by `PaymentDate`,
+  net of reversals, one row per month, `SiteClock.LastMonths` validates 1–24) and `GET /api/ledger/mine` (SiteMember; the
+  caller's current residencies via `ISiteResidency.ListCurrentAsync`, one row per unit, owner relation preferred —
+  `CurrentResidentInfo.IsOwner`; balance, `dueNow` = open principal + fee due, open items; empty list if none).
 - Every payment has an `AccountId` (cash/bank account, Treasury). `PaymentRequest.accountId` is optional: empty →
   the site's default account (`ICashAccountDirectory.ResolveForEntryAsync`). Inactive/unknown/other-site account → 400
   (`accountId`). FK `payments.account_id → cash_accounts` is hand-written in `AddTreasury`.
@@ -275,7 +279,8 @@ tests use a temp folder).
 - Accounts/categories with movements cannot be deleted (409) — deactivate instead. A used category's kind cannot change.
 - Endpoints: `/api/cash-accounts` (CRUD, list has balances), `/api/cash-categories` (`?kind=`, CRUD),
   `/api/cash-entries` (list → `{ items, totalCount, page, pageSize, totals: { income, expense, net } }` with `kind`,
-  `accountId`, `categoryId`, `from`, `to`, `status`, `search`; `GET {id}`; `POST`; `POST {id}/reverse`).
+  `accountId`, `categoryId`, `from`, `to`, `status`, `search`; `GET {id}`; `POST`; `POST {id}/reverse`;
+  `GET monthly?months=` → income/expense per month, net of reversals).
 
 ## Announcements (duyurular)
 
@@ -316,7 +321,7 @@ tests use a temp folder).
 
 - **Phase 1:** ✅ Auth + site structure · ✅ Residents (sakinler) · ✅ Dues/accrual (aidat/tahakkuk) ·
   ✅ Collections & unit ledger (tahsilat/cari) · ✅ Expenses & cash/bank (gider, kasa/banka) ·
-  ✅ Announcements (duyurular) · Dashboard
+  ✅ Announcements (duyurular) · ✅ Dashboard (genel bakış)
 - **Phase 2:** Maintenance requests (arıza/talep) · Common-area reservations · Staff/tasks ·
   Document archive · Reports (PDF/Excel)
 - **Phase 3:** Online payment · SMS/e-mail/push · Polls & general assembly · Visitors/parcels ·
@@ -328,7 +333,10 @@ tests use a temp folder).
 - Commands: `npm run dev` (port 5173, proxies `/api` to `http://localhost:5080`), `npm run build`, `npm run lint`.
 - Structure: `src/app` (theme, router), `src/shared` (api client, auth, site context, layout, ui), `src/modules/<feature>` mirroring backend modules.
 - axios client attaches the token; on 401 it refreshes once, else logs out. `X-Site-Id` comes from the selected site (localStorage).
-- Done: Login, Dashboard (unit summary), Sites, Blocks (+bulk units), Units, Members (unit link + resident dialog with edit of type/move-in/move-out), Users,
+- Done: Login, Dashboard (`modules/dashboard`: finance roles get `FinanceOverview` — stat cards, `MonthlyChart`
+  (`@mui/x-charts` BarChart, 3/6/9/12-month toggle saved in localStorage `siteteskop.dashboard.months`), top debtors,
+  recent payments + cash entries; residents get `MyLedger` from `/api/ledger/mine`; Staff sees only the structure cards;
+  query keys sit under `ledger`/`cash`/`payments` so `invalidateLedger(qc)` refreshes them), Sites, Blocks (+bulk units), Units, Members (unit link + resident dialog with edit of type/move-in/move-out), Users,
   Accruals (`/tahakkuklar`, finance roles: list, create with live preview, detail + reverse), Payments (`/tahsilatlar`: list,
   create with live allocation preview, detail + reverse), Unit ledgers (`/cari` balances + summary, `/cari/:unitId` open items,
   statement, "Tahsilat al"), Treasury (`/kasa-banka` account cards + form, `/gelir-gider` entries with totals, form,

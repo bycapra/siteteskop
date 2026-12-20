@@ -113,8 +113,11 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 | `/api/accruals` (+ `preview`, `{id}/reverse`, `by-unit/{unitId}`) | Aidat/tahakkuk: değiştirilemez kayıtlar, iptal ters kayıtla | ✔ (SiteFinance) |
 | `/api/payments` (+ `preview`, `{id}/reverse`) | Tahsilat: borçlara otomatik mahsup, gecikme tazminatı, avans; iptal ters kayıtla | ✔ (SiteFinance) |
 | `GET /api/ledger/summary`, `/api/ledger/units` (+ `/{unitId}`) | Daire carisi: bakiye, açık borçlar, işleyen tazminat, hesap ekstresi | ✔ (SiteFinance) |
+| `GET /api/ledger/monthly?months=12` | Son N ayın (1–24) aylık tahakkuk ve tahsilat toplamları (iptaller düşülmüş, boş aylar 0) | ✔ (SiteFinance) |
+| `GET /api/ledger/mine` | Giriş yapan sakinin halen oturduğu bölümlerin bakiyesi, bugün ödenecek tutar ve açık borçları | ✔ (SiteMember) |
 | `/api/cash-accounts`, `/api/cash-categories` | Kasa/banka hesapları (bakiyeli) ve gelir/gider kategorileri | ✔ (SiteFinance) |
 | `/api/cash-entries` (+ `{id}/reverse`) | Gider ve aidat dışı gelir; iptal ters kayıtla | ✔ (SiteFinance) |
+| `GET /api/cash-entries/monthly?months=12` | Son N ayın (1–24) aylık gelir ve gider toplamları | ✔ (SiteFinance) |
 | `/api/announcements` (+ `unread-count`, `{id}/read`, `{id}/readers`, `{id}/attachments`) | Duyurular: herkes kendisine gidenleri okur; yayınlama/düzenleme ve okuyan listesi yönetim kadrosuna | ✔ (SiteMember / SiteStaff) |
 | `POST /api/{units,blocks,members,residents}/bulk-delete` | Toplu silme `{ "ids": [...] }` (en fazla 500, hep-ya-da-hiç) | ✔ (SiteManagement) |
 

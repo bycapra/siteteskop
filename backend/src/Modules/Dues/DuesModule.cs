@@ -102,5 +102,14 @@ public sealed class DuesModule : IModule
 
         l.MapGet("/units/{unitId:guid}", (Guid unitId, LedgerService svc, CancellationToken ct) => svc.GetUnitAsync(unitId, ct))
             .WithSummary("Bölümün açık borçları ve hesap ekstresi.");
+
+        l.MapGet("/monthly", (int? months, LedgerService svc, CancellationToken ct) => svc.MonthlyAsync(months ?? 12, ct))
+            .WithSummary("Son N ayın (bu ay dahil, varsayılan 12, en fazla 24) tahakkuk ve tahsilat toplamları.");
+
+        // Sakinin kendi carisi: finans yetkisi gerekmez, yalnızca kendi oturduğu bölümler döner.
+        app.MapGet("/api/ledger/mine", (LedgerService svc, CancellationToken ct) => svc.MineAsync(ct))
+            .WithTags("Ledger")
+            .RequireAuthorization(Policies.SiteMember)
+            .WithSummary("Giriş yapan kullanıcının halen oturduğu bölümlerin bakiyesi ve açık borçları.");
     }
 }

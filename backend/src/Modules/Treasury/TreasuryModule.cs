@@ -73,6 +73,8 @@ public sealed class TreasuryModule : IModule
             .WithDescription("Gider ve aidat dışı gelir kayıtları. Değiştirilemez; iptal ters kayıtla yapılır.");
 
         e.MapGet("/", ([AsParameters] CashEntryListQuery query, CashEntryService svc, CancellationToken ct) => svc.ListAsync(query, ct));
+        e.MapGet("/monthly", (int? months, CashEntryService svc, CancellationToken ct) => svc.MonthlyAsync(months ?? 12, ct))
+            .WithSummary("Son N ayın (bu ay dahil, varsayılan 12, en fazla 24) gelir ve gider toplamları.");
         e.MapGet("/{id:guid}", (Guid id, CashEntryService svc, CancellationToken ct) => svc.GetAsync(id, ct));
         e.MapPost("/", async (CashEntryRequest req, CashEntryService svc, CancellationToken ct) =>
             {

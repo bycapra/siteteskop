@@ -51,7 +51,16 @@ bugünün tarihiyle kapatılır.
 Şifre 5 kez yanlış girilince hesap 10 dakika kilitlenir. Bekleyin ya da sistem yöneticisinden şifrenizi yenilemesini isteyin.
 
 ### Kat maliki / kiracı olarak neden yalnızca Genel Bakış, Duyurular ve Kullanım Kılavuzu'nu görüyorum?
-Sakinlere yönelik diğer ekranlar (kendi borcunu görme, talepler) sonraki modüllerle gelecek.
+Sakinler bu üç sayfayı görür. Bölümünüzün borcu ve açık borçlarınız **Genel Bakış** sayfasındadır. Talep açma gibi
+ekranlar sonraki modüllerle gelecek.
+
+### Genel Bakış'ta borcumu göremiyorum ya da yanlış bölüm görünüyor.
+Kart, halen oturduğunuz olarak kayıtlı bölümler için açılır. Bağlantınız yoksa ya da çıkış tarihiniz girilmişse kart
+görünmez. Site yönetiminden **Sakinler & Üyeler** sayfasında bölüm bağlantınızı düzeltmesini isteyin.
+
+### Genel Bakış'taki grafikte bir ay boş görünüyor.
+O ay tahakkuk, tahsilat ya da gider kaydı yoktur veya o ayın kayıtları iptal edilmiştir. İptal edilen kayıtlar grafikteki
+tutarlardan düşülür.
 
 ### Bir sakin bloğuna gönderilen duyuruyu göremiyor.
 Blok seçilerek gönderilen duyuruyu yalnızca o bloktaki bir bölümde halen oturan sakinler görür. Sakinin bölüm bağlantısını

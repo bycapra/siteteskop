@@ -17,10 +17,12 @@ import { EmptyState } from '../../shared/ui/EmptyState'
 import { fmtNumber, unitTypeLabels } from '../../shared/i18n/tr'
 import type { UnitType } from '../../shared/api/types'
 import { LatestAnnouncements } from '../announcements/LatestAnnouncements'
+import { FinanceOverview } from './FinanceOverview'
+import { MyLedger } from './MyLedger'
 
 export function DashboardPage() {
   const { user } = useAuth()
-  const { activeSite, isStaff, loading } = useSite()
+  const { activeSite, isStaff, isFinance, loading } = useSite()
   const siteId = activeSite?.id
 
   const summary = useQuery({
@@ -58,11 +60,13 @@ export function DashboardPage() {
 
       {!isStaff ? (
         <Stack spacing={3}>
+          <MyLedger />
           <LatestAnnouncements limit={6} />
-          <Card><EmptyState icon={<ApartmentIcon />} title={`${activeSite?.name} sitesine hoş geldiniz`} text="Aidat borcunuz ve talepleriniz yakında burada olacak." /></Card>
         </Stack>
       ) : (
         <Stack spacing={3}>
+          {isFinance && <FinanceOverview />}
+          {isFinance && <Typography variant="h6" sx={{ pt: 1 }}>Site yapısı</Typography>}
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' } }}>
             <StatCard label="Bağımsız bölüm" value={fmtNumber(s?.totalUnits ?? 0)} icon={<MeetingRoomIcon />} loading={summary.isLoading} />
             <StatCard label="Blok" value={fmtNumber(blocks.data?.length ?? 0)} icon={<DomainIcon />} loading={blocks.isLoading} />

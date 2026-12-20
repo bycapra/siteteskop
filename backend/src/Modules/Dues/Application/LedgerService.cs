@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Siteteskop.Modules.Dues.Domain;
 using Siteteskop.Shared.Domain;
 using Siteteskop.Shared.Errors;
+using Siteteskop.Shared.MultiTenancy;
+using Siteteskop.Shared.Security;
 using Siteteskop.Shared.Persistence;
 using Siteteskop.Shared.SiteStructure;
 using Siteteskop.Shared.Web;
@@ -9,7 +11,7 @@ using Siteteskop.Shared.Web;
 namespace Siteteskop.Modules.Dues.Application;
 
 /// <summary>Bağımsız bölüm carisi: bakiye, açık borçlar, işleyen gecikme tazminatı ve hesap ekstresi.</summary>
-public sealed class LedgerService(AppDbContext db, IUnitDirectory units)
+public sealed class LedgerService(AppDbContext db, IUnitDirectory units, ISiteResidency residency, ICurrentUser currentUser)
 {
     public async Task<PagedResult<UnitBalanceDto>> ListAsync(LedgerListQuery query, CancellationToken ct)
     {
@@ -66,16 +68,71 @@ public sealed class LedgerService(AppDbContext db, IUnitDirectory units)
         var state = (await LedgerLoader.LoadAsync(db, [unitId], ct))[unitId];
         var balance = ToBalance(unit, state, today);
 
-        var openItems = state.OrderedLines
-            .Where(l => l.Remaining > 0 || l.FeeDue(today) > 0)
-            .Select(l => new OpenItemDto(
-                l.LineId, l.AccrualId, l.Title, l.Kind, l.AccrualDate, l.DueDate, l.Amount, l.Paid, l.Remaining,
-                l.Remaining > 0 && today > l.DueDate ? today.DayNumber - l.DueDate.DayNumber : 0, l.FeeDue(today)))
-            .ToList();
-
-        var dueNow = Math.Max(0, balance.OverduePrincipal + balance.LateFeeDue - balance.Advance);
-        return new UnitLedgerDto(balance, today, dueNow, openItems, await EntriesAsync(unitId, ct));
+        return new UnitLedgerDto(balance, today, DueNow(balance), OpenItems(state, today), await EntriesAsync(unitId, ct));
     }
+
+    /// <summary>Son <paramref name="months"/> ayın (bu ay dahil) tahakkuk ve tahsilat toplamları. İptaller net düşülür.</summary>
+    public async Task<IReadOnlyList<LedgerMonthDto>> MonthlyAsync(int months, CancellationToken ct)
+    {
+        var window = SiteClock.LastMonths(months);
+        var from = window[0];
+
+        var accrued = await db.Set<AccrualLine>().AsNoTracking()
+            .Where(l => l.Accrual.AccrualDate >= from)
+            .GroupBy(l => new { l.Accrual.AccrualDate.Year, l.Accrual.AccrualDate.Month })
+            .Select(g => new { g.Key.Year, g.Key.Month, Total = g.Sum(l => l.Amount) })
+            .ToListAsync(ct);
+        var collected = await db.Set<Payment>().AsNoTracking()
+            .Where(p => p.PaymentDate >= from)
+            .GroupBy(p => new { p.PaymentDate.Year, p.PaymentDate.Month })
+            .Select(g => new { g.Key.Year, g.Key.Month, Total = g.Sum(p => p.Amount) })
+            .ToListAsync(ct);
+
+        return window.Select(m => new LedgerMonthDto(
+                m,
+                accrued.Where(a => a.Year == m.Year && a.Month == m.Month).Sum(a => a.Total),
+                collected.Where(c => c.Year == m.Year && c.Month == m.Month).Sum(c => c.Total)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Giriş yapan kullanıcının aktif sitede halen oturduğu bölümlerin carisi. Başka bölümler asla dönmez;
+    /// hiçbir bölümde oturmuyorsa boş liste.
+    /// </summary>
+    public async Task<IReadOnlyList<MyUnitLedgerDto>> MineAsync(CancellationToken ct)
+    {
+        if (currentUser.UserId is not { } userId) return [];
+        var residencies = (await residency.ListCurrentAsync(userId, ct))
+            .GroupBy(r => r.UnitId)
+            .Select(g => g.OrderByDescending(r => r.IsOwner).First())
+            .ToList();
+        if (residencies.Count == 0) return [];
+
+        var unitIds = residencies.Select(r => r.UnitId).ToList();
+        var infos = (await units.ListAsync(unitIds, ct)).ToDictionary(u => u.Id);
+        var states = await LedgerLoader.LoadAsync(db, unitIds, ct);
+        var today = SiteClock.Today();
+
+        return residencies
+            .Where(r => infos.ContainsKey(r.UnitId))
+            .Select(r =>
+            {
+                var state = states[r.UnitId];
+                var balance = ToBalance(infos[r.UnitId], state, today);
+                return new MyUnitLedgerDto(balance, r.IsOwner ? "Owner" : "Tenant", today, DueNow(balance), OpenItems(state, today));
+            })
+            .OrderBy(x => x.Unit.BlockName).ThenBy(x => x.Unit.UnitNumber)
+            .ToList();
+    }
+
+    private static decimal DueNow(UnitBalanceDto b) => Math.Max(0, b.OverduePrincipal + b.LateFeeDue - b.Advance);
+
+    private static List<OpenItemDto> OpenItems(UnitLedgerState state, DateOnly today) => state.OrderedLines
+        .Where(l => l.Remaining > 0 || l.FeeDue(today) > 0)
+        .Select(l => new OpenItemDto(
+            l.LineId, l.AccrualId, l.Title, l.Kind, l.AccrualDate, l.DueDate, l.Amount, l.Paid, l.Remaining,
+            l.Remaining > 0 && today > l.DueDate ? today.DayNumber - l.DueDate.DayNumber : 0, l.FeeDue(today)))
+        .ToList();
 
     /// <summary>Hesap ekstresi: tahakkuklar ve tahsil edilen tazminat borç, tahsilatlar alacak; yürüyen bakiye.</summary>
     private async Task<List<LedgerEntryDto>> EntriesAsync(Guid unitId, CancellationToken ct)

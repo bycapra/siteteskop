@@ -73,5 +73,5 @@ public interface ISiteResidency
     Task<IReadOnlyList<CurrentResidentInfo>> ListCurrentAsync(Guid? userId = null, CancellationToken ct = default);
 }
 
-/// <summary>Güncel bir sakinlik kaydı: kim, hangi bölümde, hangi blokta.</summary>
-public sealed record CurrentResidentInfo(Guid UserId, Guid UnitId, Guid BlockId, string BlockName, string UnitNumber);
+/// <summary>Güncel bir sakinlik kaydı: kim, hangi bölümde, hangi blokta; malik mi kiracı mı.</summary>
+public sealed record CurrentResidentInfo(Guid UserId, Guid UnitId, Guid BlockId, string BlockName, string UnitNumber, bool IsOwner);

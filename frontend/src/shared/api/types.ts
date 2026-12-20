@@ -449,3 +449,17 @@ export interface AnnouncementReader {
   units: string[]
   readAt: string | null
 }
+
+// ---------- Genel bakış ----------
+/** Bir ayın tahakkuk ve tahsilat toplamı (iptaller düşülmüş). month: ayın ilk günü (yyyy-MM-dd). */
+export interface LedgerMonth { month: string; accrued: number; collected: number }
+/** Bir ayın aidat dışı gelir ve gider toplamı (iptaller düşülmüş). */
+export interface CashMonth { month: string; income: number; expense: number }
+/** Sakinin halen oturduğu bir bölümün carisi. */
+export interface MyUnitLedger {
+  unit: UnitBalance
+  relation: ResidencyType
+  asOf: string
+  dueNow: number
+  openItems: OpenItem[]
+}

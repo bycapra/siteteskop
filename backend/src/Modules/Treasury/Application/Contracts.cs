@@ -147,3 +147,6 @@ internal sealed class ReverseCashEntryRequestValidator : AbstractValidator<Rever
         RuleFor(x => x.Reason).NotEmpty().WithMessage("İptal gerekçesi zorunludur.")
             .MaximumLength(500).WithMessage("Gerekçe en fazla 500 karakter olabilir.");
 }
+
+/// <summary>Bir ayın aidat dışı gelir ve gider toplamı (iptaller düşülmüş, net). <c>Month</c> ayın ilk günüdür.</summary>
+public sealed record CashMonthDto(DateOnly Month, decimal Income, decimal Expense);

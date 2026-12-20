@@ -14,6 +14,22 @@ namespace Siteteskop.Modules.Treasury.Application;
 /// </summary>
 public sealed class CashEntryService(AppDbContext db)
 {
+    /// <summary>Son <paramref name="months"/> ayın (bu ay dahil) gelir ve gider toplamları. İptaller net düşülür.</summary>
+    public async Task<IReadOnlyList<CashMonthDto>> MonthlyAsync(int months, CancellationToken ct)
+    {
+        var window = SiteClock.LastMonths(months);
+        var from = window[0];
+        var rows = await db.Set<CashEntry>().AsNoTracking()
+            .Where(e => e.Date >= from)
+            .GroupBy(e => new { e.Date.Year, e.Date.Month, e.Kind })
+            .Select(g => new { g.Key.Year, g.Key.Month, g.Key.Kind, Total = g.Sum(e => e.Amount) })
+            .ToListAsync(ct);
+
+        decimal Sum(DateOnly m, CashEntryKind kind) =>
+            rows.Where(r => r.Year == m.Year && r.Month == m.Month && r.Kind == kind).Sum(r => r.Total);
+        return window.Select(m => new CashMonthDto(m, Sum(m, CashEntryKind.Income), Sum(m, CashEntryKind.Expense))).ToList();
+    }
+
     public async Task<CashEntryPageDto> ListAsync(CashEntryListQuery query, CancellationToken ct)
     {
         var page = new PageQuery(query.Page, query.PageSize);

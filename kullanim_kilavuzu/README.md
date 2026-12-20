@@ -32,7 +32,7 @@ muhasebeciler, personel, sakinler ve sistem yöneticileri içindir. Her bölüm 
 | Tahsilat ve daire carileri | ✅ Kullanımda |
 | Kasa & banka, gelir & gider | ✅ Kullanımda |
 | Duyurular | ✅ Kullanımda |
-| Genel bakış (gelişmiş pano) | 🔜 Planlandı |
+| Genel bakış (mali özet, aylık grafik, sakinin kendi borcu) | ✅ Kullanımda |
 | Arıza/talep, rezervasyon, raporlar (PDF/Excel) | 🗓️ Sonraki aşama |
 | Online ödeme, SMS/e-posta bildirimi, sakin mobil uygulaması | 🗓️ Sonraki aşama |
 

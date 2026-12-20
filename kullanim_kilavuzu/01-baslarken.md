@@ -48,7 +48,9 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 
 | Sayfa / işlem | Sistem Yöneticisi | Site Yöneticisi | Muhasebeci | Personel | Kat Maliki / Kiracı |
 |---|:-:|:-:|:-:|:-:|:-:|
-| Genel Bakış | ✅ | ✅ | ✅ | ✅ | ✅ (son duyurular) |
+| Genel Bakış: site yapısı | ✅ | ✅ | ✅ | ✅ | – |
+| Genel Bakış: mali özet, aylık grafik | ✅ | ✅ | ✅ | – | – |
+| Genel Bakış: kendi bölümünün borcu, son duyurular | – | – | – | – | ✅ |
 | Yardım › Kullanım Kılavuzu | ✅ | ✅ | ✅ | ✅ | ✅ (kendisini ilgilendiren bölümler) |
 | Duyurular: **okuma** | ✅ | ✅ | ✅ | ✅ | ✅ (kendisine gidenler) |
 | Duyurular: **yayınlama, düzenleme, silme, kim okudu** | ✅ | ✅ | ✅ | ✅ | – |
@@ -60,8 +62,8 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Siteler: yeni site, silme, pasife alma | ✅ | – | – | – | – |
 | Kullanıcılar | ✅ | – | – | – | – |
 
-> Kat maliki ve kiracılar şimdilik **Genel Bakış**, **Duyurular** ve **Kullanım Kılavuzu** sayfalarını görür. Kendi aidat
-> borçlarını görmek ve talep açmak sonraki modüllerle gelecek.
+> Kat maliki ve kiracılar **Genel Bakış**, **Duyurular** ve **Kullanım Kılavuzu** sayfalarını görür. Genel Bakış'ta
+> oturdukları bölümün borcunu görürler. Talep açma sonraki modüllerle gelecek.
 
 ## İlk kurulum: adım adım
 
@@ -85,12 +87,47 @@ Yeni bir siteyi kullanıma almak için önerilen sıra:
 
 ## Genel Bakış sayfası
 
-Yönetici, muhasebeci ve personel bu sayfada seçili sitenin özetini görür:
+Sayfa, girişten sonra ilk açılan ekrandır. Ne gösterdiği rolünüze göre değişir.
+
+### Yönetici ve muhasebeci
+
+Site yöneticisi ve muhasebeci sayfanın üstünde sitenin mali durumunu görür:
+
+- **Açık borç:** bölümlerin ödenmemiş aidat ve diğer borçlarının toplamı. Altında kaç bölümün borçlu olduğu yazar.
+- **Vadesi geçmiş:** son ödeme tarihi geçmiş borç. Altında işleyen gecikme tazminatı yazar.
+- **Bu ay tahsilat:** bu ay kaydedilen tahsilatların toplamı.
+- **Kasa ve banka:** aktif kasa ve banka hesaplarındaki paranın toplamı.
+- **Aylık tahakkuk, tahsilat ve gider** grafiği: her ay bölümlere yazılan borç, alınan tahsilat ve yapılan gider yan yana
+  görünür. Sağ üstteki **Son 3 ay**, **Son 6 ay**, **Son 9 ay** ve **Son 12 ay** butonlarıyla dönemi seçin; seçiminiz
+  hatırlanır. İptal edilen kayıtlar tutarlardan düşülmüştür.
+- **En borçlu daireler:** borcu en yüksek beş bölüm (tazminat dahil). Bölüme tıklayınca carisi açılır, **Tümü** bütün
+  daire carilerini gösterir.
+- **Son hareketler:** son tahsilatlar ile gelir ve gider kayıtları, en yenisi üstte. Tahsilata tıklayınca bölümün carisi,
+  gelir ya da gidere tıklayınca **Gelir & Gider** sayfası açılır.
+
+Bunların altında **Site yapısı** başlığıyla aşağıdaki kartlar yer alır.
+
+### Site yapısı (yönetici, muhasebeci, personel)
 
 - **Bağımsız bölüm**, **Blok**, **Üye / sakin** sayıları ve **Toplam brüt alan** (altında net alan).
 - **Birim dağılımı:** daire, dükkan, ofis gibi türlerin sayısı ve oranı.
 - **Arsa payı kontrolü:** Bütün bölümlerin arsa payı girilmiş ve payların toplamı 1 ise yeşil *"Arsa payları tutarlı"*
   mesajı görünür. Değilse bir uyarı çıkar. Uyarıda payı girilmiş ve eksik bölümlerin sayısı ile payların toplamı yer alır.
 
-Sayfanın altında herkes için **Son duyurular** kartı bulunur. Kat malikleri ve kiracılar bu sayfada son duyuruları ve bir
-karşılama mesajı görür.
+Personel mali bilgileri görmez; sayfada yalnızca site yapısı ve son duyurular bulunur.
+
+### Kat maliki ve kiracı
+
+Sakinler halen oturdukları her bölüm için bir kart görür. Kartın başlığında blok ve bölüm numarası ile *Malik* ya da
+*Kiracı* etiketi bulunur. Kartta şunlar yazar:
+
+- **Borç** (fazla ödeme varsa **Avans**, hesap kapalıysa *Borç yok*).
+- **Bugün ödenecek:** bugün ödenmesi gereken toplam, gecikme tazminatı dahil.
+- **Vadesi geçmiş** ve **Gecikme tazminatı**.
+- Açık borçların listesi: her borcun adı, son ödeme tarihi, kalan tutarı, kaç gün geciktiği ve işleyen tazminatı.
+
+Tutarlar sayfanın açıldığı günün tarihiyle hesaplanır. Ödemeler yönetim tarafından tahsilat olarak kaydedildikçe karta
+yansır. Bölüm bağlantısı olmayan bir sakin *"Size bağlı bir bağımsız bölüm yok"* mesajını görür; bu durumda site
+yönetimine başvurmalıdır.
+
+Sayfanın altında herkes için **Son duyurular** kartı bulunur.
