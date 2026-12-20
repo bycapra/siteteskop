@@ -1,0 +1,10 @@
+# Build context depo kökü: yalnızca frontend/ ve kullanim_kilavuzu/ gerekir.
+*
+!frontend/
+!kullanim_kilavuzu/
+frontend/node_modules
+frontend/dist
+frontend/public/kilavuz
+frontend/.env
+frontend/.env.*
+!frontend/.env.example

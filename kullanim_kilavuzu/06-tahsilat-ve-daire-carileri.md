@@ -1,3 +1,8 @@
+---
+baslik: Tahsilat ve daire carileri
+roller: finans
+---
+
 # 6. Tahsilat ve daire carileri
 
 [← İçindekiler](README.md)
@@ -13,7 +18,7 @@ tahakkuklar borç, tahsilatlar alacak olarak yazılır.
 
 ## Tahsilat kaydetme
 
-Tahsilat iki yerden kaydedilir: **Tahsilatlar › Yeni tahsilat** ya da bir bölümün carisinde **Tahsilat al** (bu durumda
+Tahsilatı iki yerden kaydedebilirsiniz: **Tahsilatlar › Yeni tahsilat** ya da bir bölümün carisinde **Tahsilat al** (bu durumda
 bölüm önceden seçilidir).
 
 1. **Bağımsız bölüm**'ü seçin. Numara ya da blok adıyla arayabilirsiniz. Listede her bölümün bakiyesi görünür
@@ -26,7 +31,7 @@ bölüm önceden seçilidir).
 6. **Hesap** seçin: paranın girdiği kasa ya da banka hesabı. Varsayılan hesap seçili gelir.
 7. İsteğe bağlı alanlar: **Ödeyen**, **Dekont / referans no**, **Açıklama**.
 8. İsterseniz **Ödeme tarihine kadar işlemiş gecikme tazminatından vazgeç** kutusunu işaretleyin (aşağıya bakın).
-9. **Mahsup önizlemesi**'ni kontrol edin. Tutarın anaparaya, gecikme tazminatına ve avansa nasıl dağıldığını, hangi
+9. **Mahsup önizlemesi**'ni kontrol edin. Önizleme, tutarın anaparaya, gecikme tazminatına ve avansa nasıl dağıldığını, hangi
    borçların kapandığını ve kalan anaparayı gösterir.
 10. **Tahsilatı kaydet**'e basın. Her tahsilata site içinde sıra numaralı bir **makbuz no** verilir (#1, #2…).
 
@@ -44,7 +49,7 @@ Açık borç yoksa tutarın tamamı avans olur.
 
 - Kat Mülkiyeti Kanunu md. 20 gereği, son ödeme tarihi geçmiş **anaparaya aylık %5** gecikme tazminatı işler.
 - Hesap **günlüktür** (bir ay = 30 gün) ve basittir; tazminata yeniden tazminat işlemez.
-- Tazminat ayrı bir tahakkuk olarak yazılmaz, her an güncel olarak hesaplanır. Sistemde yalnızca **tahsil edilen** ve
+- Tazminat ayrı bir tahakkuk olarak yazılmaz. Sistem onu her an güncel olarak hesaplar. Sistemde yalnızca **tahsil edilen** ve
   **vazgeçilen** tazminat tutarları saklanır.
 
 **Örnek:** Son ödeme tarihi 10 Ocak olan 1.000 ₺ aidat 25 Ocak'ta ödeniyor. Gecikme 15 gündür.

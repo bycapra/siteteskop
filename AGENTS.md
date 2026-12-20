@@ -54,6 +54,9 @@ dotnet run                                    # http://localhost:5080 , docs at 
 `api:8080` (same origin, so no CORS). `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` keeps the real client IP for rate limiting.
 The first-start `ERR ... __EFMigrationsHistory` log line is EF probing before the first migration; it is harmless.
 Keep this compose's project name distinct from the dev `docker-compose.yml` (they would otherwise share the `pgdata` volume).
+The web image is built from the **repo root** context (`dockerfile: frontend/Dockerfile`) because it also needs `kullanim_kilavuzu/`;
+`frontend/Dockerfile.dockerignore` (BuildKit) limits the context to `frontend/` + `kullanim_kilavuzu/`. Its first stage
+(`pandoc/core`) renders the manual to `/kilavuz/Siteteskop-Kullanim-Kilavuzu.docx`, served by nginx.
 
 ## Backend architecture (modular monolith)
 
@@ -333,6 +336,10 @@ tests use a temp folder).
   `invalidateLedger(qc)` (`shared/api/invalidate.ts`); Announcements (`/duyurular` for every member: cards, detail marks read,
   staff form with blocks/schedule/pin/importance/attachments, readers tab; unread badge in the nav and "Son duyurular" on the
   dashboard; hooks in `modules/announcements/queries.ts`, call `invalidateAnnouncements(qc)` after changes); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+  Help (`/yardim`, `/yardim/:slug`, `modules/help`): renders `kullanim_kilavuzu/*.md` (imported at build time through the
+  `@kilavuz` Vite alias, `react-markdown` + `remark-gfm`), chapters filtered by the frontmatter `roller`, search, print view
+  `/yardim/tumu` ("PDF olarak kaydet"), "Word olarak indir" when the docx exists (`npm run kilavuz:docx` makes it locally in
+  `public/kilavuz/`, gitignored). `PageHeader`'s `help` prop adds the "?" link to a chapter/anchor (GitHub-style heading ids).
 - Design: blue palette (primary `#2563EB`, navy sidebar), Inter + Plus Jakarta Sans. Turkish UI; enum labels in `shared/i18n/tr.ts`.
 - New backend modules (dues, collections, ...) get a matching `src/modules/<feature>` folder + nav item in `AppLayout.tsx`.
 
@@ -344,6 +351,13 @@ tests use a temp folder).
   A new module gets a new `NN-<name>.md` file plus rows in the README's contents and module-status tables; update the
   role table in `01-baslarken.md`, `10-sik-sorulan-sorular.md` and `sozluk.md` when relevant.
 - Button/field names are written in **bold** exactly as on screen, so re-check labels in the frontend when they change.
+- Every chapter starts with frontmatter `baslik` (title in the Help menu) and `roller`
+  (`herkes | yonetim | finans | site-yoneticisi | sistem`), which decides who sees it in the app. Renaming a heading breaks
+  `help="file#anchor"` links in `PageHeader`; grep for them. The frontend reads this folder (the one exception to
+  "frontend only talks to the API"); it never reads backend files.
+- `araclar/docx.sh` builds the Word version (pandoc, or Docker `pandoc/core` if not installed); `araclar/baglantilar.lua` fixes links.
+- A project Stop hook (`.claude/hooks/kilavuz-hatirlat.sh`, in `.claude/settings.json`) reminds once when module code has
+  uncommitted changes but the manual does not.
 
 ## Working agreements
 

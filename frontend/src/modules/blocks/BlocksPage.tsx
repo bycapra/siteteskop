@@ -42,7 +42,7 @@ export function BlocksPage() {
 
   return (
     <>
-      <PageHeader title="Bloklar" subtitle={activeSite?.name}
+      <PageHeader help="03-bloklar-ve-bagimsiz-bolumler#bloklar" title="Bloklar" subtitle={activeSite?.name}
         actions={canManage && <Button variant="contained" startIcon={<AddIcon />} onClick={() => { setEditing(null); setFormOpen(true) }}>Yeni blok</Button>} />
       {canManage && (q.data?.length ?? 0) > 0 && (
         <FormControlLabel sx={{ mb: 1 }} label="Tümünü seç"

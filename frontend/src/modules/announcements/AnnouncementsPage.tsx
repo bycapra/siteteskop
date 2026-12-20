@@ -89,7 +89,7 @@ export function AnnouncementsPage() {
 
   return (
     <>
-      <PageHeader title="Duyurular" subtitle={activeSite?.name}
+      <PageHeader help="09-duyurular" title="Duyurular" subtitle={activeSite?.name}
         actions={isStaff && <Button variant="contained" startIcon={<AddIcon />} onClick={() => { setEditing(null); setFormOpen(true) }}>Yeni duyuru</Button>} />
 
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2, alignItems: { md: 'center' } }}>

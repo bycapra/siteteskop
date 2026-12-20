@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Kullanım kılavuzunun Word çıktısı (npm run kilavuz:docx / Docker derlemesi üretir)
+public/kilavuz/

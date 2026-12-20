@@ -1,3 +1,8 @@
+---
+baslik: Duyurular
+roller: herkes
+---
+
 # 9. Duyurular
 
 [← İçindekiler](README.md)
@@ -11,16 +16,16 @@
 
 ## Bu sayfa ne işe yarar
 
-Yönetimin sakinlere duyuru yayınladığı sayfadır: su kesintisi, genel kurul çağrısı, bakım çalışması gibi. Her duyuru bir kart
-olarak görünür. Kartta başlık, metnin başı, yayın tarihi, kimlere gittiği (*Tüm site* ya da blok adları), yazan kişi ve varsa
+Yönetim su kesintisi, genel kurul çağrısı veya bakım çalışması gibi haberleri sakinlere bu sayfadan duyurur. Her duyuru bir
+kart olarak görünür. Kartta başlık, metnin başı, yayın tarihi, kimlere gittiği (*Tüm site* ya da blok adları), yazan kişi ve varsa
 ek sayısı bulunur.
 
 - **Okunmamış** duyuruların başında mavi bir nokta olur ve başlıkları koyu yazılır.
-- Sol menüdeki **Duyurular** yazısının yanındaki sayı, okumadığınız yayındaki duyuru sayısıdır.
+- Sol menüdeki **Duyurular** yazısının yanındaki sayı, yayında olup henüz okumadığınız duyuruların sayısıdır.
 - **Önemli** duyurular turuncu, **Acil** duyurular kırmızı bir şerit ve etiketle gösterilir.
 - **Sabit** duyurular yayında oldukları sürece listenin en üstünde kalır.
 
-Bir karta tıklayınca duyurunun tamamı açılır. **Duyuru açıldığında okundu sayılır.**
+Bir karta tıklayınca duyurunun tamamı açılır ve duyuru okundu sayılır.
 **Genel Bakış** sayfasındaki **Son duyurular** kartı da yayındaki son duyuruları gösterir.
 
 ## Duyuru yayınlama
@@ -31,29 +36,29 @@ Bir karta tıklayınca duyurunun tamamı açılır. **Duyuru açıldığında ok
 4. İsterseniz **Sabitle**'yi açın.
 5. **Kimlere:**
    - **Tüm site:** sitenin bütün üyeleri görür.
-   - **Seçili bloklar:** bir veya birkaç blok seçin. Duyuruyu yalnızca **o bloklardaki bir bölümde halen oturan** sakinler görür.
+   - **Seçili bloklar:** bir veya birkaç blok seçin. Duyuruyu yalnızca o bloklardaki bir bölümde halen oturan sakinler görür.
      Bir sakinin bölüm bağlantısı yoksa yalnızca *Tüm site* duyurularını görür.
 6. **Yayın tarihi:** boş bırakılırsa duyuru hemen yayınlanır. İleri bir tarih ve saat seçerseniz duyuru o ana kadar
    **Zamanlanmış** olarak bekler ve sakinlere gösterilmez.
-7. **Bitiş tarihi (isteğe bağlı):** bu tarihten sonra duyuru sakinlerin listesinden kalkar. Yönetim listesinde **Süresi doldu**
-   olarak kalmaya devam eder. Bitiş tarihi yayın tarihinden sonra olmalıdır.
-8. **Ekler:** **Dosya ekle** ile en fazla **5 dosya** ekleyebilirsiniz. Her dosya en fazla **10 MB** olabilir. İzin verilen
+7. **Bitiş tarihi (isteğe bağlı):** bu tarihten sonra duyuru sakinlerin listesinden kalkar. Yönetim listesinde ise **Süresi doldu**
+   olarak görünür. Bitiş tarihi yayın tarihinden sonra olmalıdır.
+8. **Ekler:** **Dosya ekle** ile en fazla 5 dosya ekleyebilirsiniz. Her dosya en fazla 10 MB olabilir. İzin verilen
    türler: PDF, görsel (JPG, PNG, WEBP, GIF), Word, Excel, PowerPoint ve TXT.
 9. **Yayınla**'ya basın. Ekler duyuru kaydedildikten sonra yüklenir.
 
 ## Düzenleme ve silme
 
 Duyuruyu açıp **Düzenle** ile bütün alanlarını, hedefini ve eklerini değiştirebilirsiniz. Bir eki kaldırmak için dosyanın
-yanındaki çöp kutusu simgesine basın. Değişiklik **Kaydet** ile uygulanır. Düzenlenen duyurunun okundu bilgileri korunur.
+yanındaki çöp kutusu simgesine basın. Değişiklikleri uygulamak için **Kaydet**'e basın. Düzenlenen duyurunun okundu bilgileri korunur.
 
 **Sil** duyuruyu ve eklerini kaldırır. Silinen duyuruyu sakinler artık göremez.
 
 ## Kim okudu?
 
 Yönetim kadrosu kartlarda **X / Y okudu** bilgisini görür. Duyuruyu açıp **Okuyanlar** sekmesine geçince iki liste çıkar:
-**Okumayanlar** ve **Okuyanlar**. Her sakinin rolü, oturduğu bölüm ve okuma zamanı yazar.
+**Okumayanlar** ve **Okuyanlar**. Listede her sakinin rolü ve oturduğu bölüm, okuyanlarda ayrıca okuma zamanı görünür.
 
-- Okuma bilgisi, duyurunun gittiği **kat maliki ve kiracılar** için hesaplanır. Yönetici, muhasebeci ve personel bu sayıya katılmaz.
+- Okuma bilgisi, duyurunun gittiği kat malikleri ve kiracılar için hesaplanır. Yönetici, muhasebeci ve personel bu sayıya katılmaz.
 - *Seçili bloklar* duyurularında yalnızca o bloklarda oturan sakinler sayılır.
 
 ## Filtreler
@@ -65,6 +70,6 @@ Yönetim kadrosu kartlarda **X / Y okudu** bilgisini görür. Duyuruyu açıp **
 
 ## İpuçları
 
-- Acil bir kesinti için **Acil** önem seçip **Sabitle**'yi açın, kesinti bitince bitiş tarihi verin ya da sabitlemeyi kaldırın.
+- Acil bir kesintide **Acil** önemi seçip **Sabitle**'yi açın. Kesinti bitince bitiş tarihi verin ya da sabitlemeyi kaldırın.
 - Genel kurul gibi önceden duyurulacak bir konuda belgeyi (gündem, vekaletname) PDF olarak ekleyin.
 - Duyurular şimdilik yalnızca uygulamada görünür. SMS, e-posta ve anlık bildirim ileriki bir aşamada gelecek.

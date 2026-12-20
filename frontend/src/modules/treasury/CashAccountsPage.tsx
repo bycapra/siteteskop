@@ -76,7 +76,7 @@ export function CashAccountsPage() {
 
   return (
     <>
-      <PageHeader title="Kasa & Banka" subtitle={accounts.data ? `${activeSite?.name ?? ''} · toplam ${fmtMoney(total)}` : activeSite?.name}
+      <PageHeader help="07-kasa-banka-gelir-gider#kasa--banka" title="Kasa & Banka" subtitle={accounts.data ? `${activeSite?.name ?? ''} · toplam ${fmtMoney(total)}` : activeSite?.name}
         actions={<Button variant="contained" startIcon={<AddIcon />} onClick={() => { setEditing(null); setFormOpen(true) }}>Yeni hesap</Button>} />
 
       {accounts.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(accounts.error)}</Alert>}

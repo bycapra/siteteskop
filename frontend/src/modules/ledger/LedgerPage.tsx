@@ -76,7 +76,7 @@ export function LedgerPage() {
 
   return (
     <>
-      <PageHeader title="Daire Carileri" subtitle={activeSite?.name} />
+      <PageHeader help="06-tahsilat-ve-daire-carileri#daire-carileri" title="Daire Carileri" subtitle={activeSite?.name} />
 
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }, mb: 3 }}>
         <StatCard label="Açık borç" icon={<WalletIcon />} loading={summary.isLoading}

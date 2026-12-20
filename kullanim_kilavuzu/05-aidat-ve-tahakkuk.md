@@ -1,3 +1,8 @@
+---
+baslik: Aidat ve tahakkuk
+roller: finans
+---
+
 # 5. Aidat ve tahakkuk
 
 [← İçindekiler](README.md)
@@ -8,8 +13,8 @@
 
 ## Bu sayfa ne işe yarar
 
-**Tahakkuk**, bağımsız bölümlere borç yazmaktır. Aylık aidat, çatı onarımı gibi ek ödemeler ve diğer tek seferlik
-borçlar burada oluşturulur. Borç her zaman **bağımsız bölüme** yazılır, kişiye yazılmaz. Sitede bağımsız bölüm yoksa
+**Tahakkuk**, bağımsız bölümlere borç yazmaktır. Aylık aidatı, çatı onarımı gibi ek ödemeleri ve diğer tek seferlik
+borçları burada oluşturursunuz. Borç her zaman bağımsız bölüme yazılır, kişiye yazılmaz. Sitede bağımsız bölüm yoksa
 bu sayfa önce bölüm eklemenizi ister.
 
 ## Tahakkuk türleri
@@ -37,7 +42,7 @@ bu sayfa önce bölüm eklemenizi ister.
    - **Bloklar:** ör. yalnızca *A Blok* (boşsa tümü)
 8. **Açıklama** isteğe bağlıdır.
 9. Altta **Önizleme** kendiliğinden güncellenir: bölüm sayısı, dönem başına toplam, birden fazla ay seçildiyse genel toplam ve
-   **her bölüme düşen tutar**. Kontrol edin.
+   her bölüme düşen tutar. Kaydetmeden önce bu tutarları kontrol edin.
 10. **Tahakkuk et** (birden fazla ayda **N tahakkuk oluştur**) butonuna basın.
 
 ### Dağıtım yöntemleri
@@ -48,27 +53,27 @@ bu sayfa önce bölüm eklemenizi ister.
 | **Brüt m²** / **Net m²** | m² başına tutar × bölümün m²'si. *Örnek:* 12 ₺ × 120 m² = 1.440 ₺ | Toplam, m²'ler oranında paylaştırılır |
 | **Arsa payı** | Kullanılamaz | Toplam, arsa payları oranında paylaştırılır |
 
-- Toplam paylaştırıldığında satırların toplamı girilen tutara **kuruşu kuruşuna** eşit olur. Yuvarlamadan kalan kuruşlar
-  bölümler arasında adil biçimde dağıtılır.
+- Toplam paylaştırıldığında satırların toplamı girilen tutara kuruşu kuruşuna eşit olur. Yuvarlamadan kalan kuruşlar,
+  payı en çok aşağı yuvarlanan bölümlere birer kuruş eklenerek dağıtılır.
 - m² ya da arsa payı eksik olan bölüm varsa tahakkuk oluşturulmaz ve eksik bölümler listelenir. Önce bu bilgileri
   [Bağımsız Bölümler](03-bloklar-ve-bagimsiz-bolumler.md) sayfasından tamamlayın.
 
 ## Liste ve filtreler
 
 Sütunlar: **Başlık**, **Tür**, **Dönem**, **Son ödeme**, **Dağıtım**, **Bölüm** (sayısı), **Toplam**, **Durum**.
-**Başlık ara…** kutusu ile **Tür**, **Yıl** ve **Durum** filtreleri kullanılabilir. Detay için satırdaki göz simgesine
+Listeyi **Başlık ara…** kutusuyla ve **Tür**, **Yıl**, **Durum** filtreleriyle süzebilirsiniz. Detay için satırdaki göz simgesine
 basın ya da satıra çift tıklayın.
 
 **Durumlar**
 
 - **Geçerli:** normal tahakkuk.
-- **İptal edildi:** bu tahakkuk iptal edilmiştir. Tutarları ters kayıtla sıfırlanmıştır.
+- **İptal edildi:** bu tahakkuk iptal edildi ve tutarları ters kayıtla sıfırlandı.
 - **İptal kaydı:** başka bir tahakkuku iptal eden ters kayıttır. Tutarlar eksi görünür ve gerekçe başlığın altında yazar.
 
 ## Detay ve iptal
 
 Detay penceresinde tür, dönem, tarihler, dağıtım, girilen tutar, bölüm sayısı, toplam, kaydı oluşturan kişi ve
-**her bölümün satırı** görünür.
+her bölümün satırı görünür.
 
 **Tahakkuku iptal etmek için:**
 
@@ -77,7 +82,7 @@ Detay penceresinde tür, dönem, tarihler, dağıtım, girilen tutar, bölüm sa
 3. **İptal kaydı oluştur**'a basın.
 
 İptal, asıl kaydı silmez. Her bölüme eksi tutarlı bir ters kayıt yazar. Bu tahakkuka yapılmış ödemeler boşa çıkar ve
-**avans** olarak bölümde kalır; sistem bunları bölümün diğer açık borçlarına kendiliğinden mahsup eder. Bir tahakkuk
+**avans** olarak bölümde kalır. Sistem bu avansı bölümün diğer açık borçlarına kendiliğinden mahsup eder. Bir tahakkuk
 yalnızca **bir kez** iptal edilebilir. İptal kaydı da iptal edilemez. Detaydaki **Asıl kaydı aç** / **İptal kaydını aç**
 butonları birbirine bağlı kayıtlar arasında geçiş yapar.
 

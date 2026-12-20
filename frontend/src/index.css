@@ -4,3 +4,12 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Yazdırma (Kullanım Kılavuzu > PDF olarak kaydet): menü ve üst çubuk gizlenir, her bölüm yeni sayfada başlar. */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; }
+  main { padding: 0 !important; max-width: none !important; }
+  .print-break + .print-break { break-before: page; }
+  a { color: inherit !important; text-decoration: none !important; }
+}

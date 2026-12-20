@@ -44,7 +44,7 @@ export function DashboardPage() {
   if (!loading && !activeSite)
     return (
       <>
-        <PageHeader title={`Merhaba, ${firstName}`} />
+        <PageHeader help="01-baslarken#genel-bakış-sayfası" title={`Merhaba, ${firstName}`} />
         <Card><EmptyState icon={<ApartmentIcon />} title="Seçili site yok" text={user?.isSuperAdmin ? 'Başlamak için “Siteler” sayfasından bir site oluşturun.' : 'Bir siteye üye olduğunuzda burada özetini göreceksiniz.'} /></Card>
       </>
     )
@@ -54,7 +54,7 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title={`Merhaba, ${firstName}`} subtitle={activeSite ? `${activeSite.name} — genel durum` : undefined} />
+      <PageHeader help="01-baslarken#genel-bakış-sayfası" title={`Merhaba, ${firstName}`} subtitle={activeSite ? `${activeSite.name} — genel durum` : undefined} />
 
       {!isStaff ? (
         <Stack spacing={3}>

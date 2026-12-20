@@ -93,7 +93,7 @@ export function MembersPage() {
 
   return (
     <>
-      <PageHeader title="Sakinler & Üyeler" subtitle={activeSite?.name}
+      <PageHeader help="04-sakinler-ve-uyeler" title="Sakinler & Üyeler" subtitle={activeSite?.name}
         actions={canManage && <Button variant="contained" startIcon={<AddIcon />} onClick={() => { setEditing(null); setFormOpen(true) }}>Üye ekle</Button>} />
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2 }}>
         <TextField placeholder="Ad veya e-posta ara…" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ maxWidth: { md: 320 } }}

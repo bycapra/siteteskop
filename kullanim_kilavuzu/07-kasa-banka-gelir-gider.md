@@ -1,3 +1,8 @@
+---
+baslik: Kasa & banka, gelir & gider
+roller: finans
+---
+
 # 7. Kasa & banka, gelir & gider
 
 [← İçindekiler](README.md)
@@ -10,9 +15,9 @@
 
 ## Kasa & Banka
 
-Sitenin paralarının durduğu hesaplardır: elde tutulan nakit (**Kasa**) ve banka hesapları (**Banka**). Her hesap bir kart
-olarak görünür. Kartta **güncel bakiye** ve şu üç kalem yer alır: **Tahsilatlar**, **Diğer gelirler**, **Giderler**.
-Sayfa başlığının altında bütün hesapların **toplamı** yazar.
+Sitenin parası bu hesaplarda durur: elde tutulan nakit (**Kasa**) ve banka hesapları (**Banka**). Her hesap bir kart
+olarak görünür. Kartta güncel bakiye ve şu üç kalem yer alır: **Tahsilatlar**, **Diğer gelirler**, **Giderler**.
+Sayfa başlığının altında bütün hesapların toplamı yazar.
 
 **Bakiye = tahsilatlar + diğer gelirler − giderler.**
 
@@ -37,7 +42,7 @@ ve onu **varsayılan** hesap yapar. Tahsilat formunda varsayılan hesap seçili 
 
 ### Bilinmesi gerekenler
 
-- Bakiyeler **sıfırdan** başlar. Şu an açılış bakiyesi girme ve hesaplar arası virman (ör. kasadan bankaya para yatırma)
+- Bakiyeler sıfırdan başlar. Şu an açılış bakiyesi girme ve hesaplar arası virman (ör. kasadan bankaya para yatırma)
   özellikleri yoktur.
 - Bakiye eksiye düşebilir. Sistem gider girerken uyarır ama engellemez.
 
@@ -45,12 +50,12 @@ ve onu **varsayılan** hesap yapar. Tahsilat formunda varsayılan hesap seçili 
 
 ## Gelir & Gider
 
-Aidat dışındaki para hareketleri burada kaydedilir: **giderler** (elektrik, personel, bakım-onarım…) ve **aidat dışı
-gelirler** (mevduat faizi, ortak alan kirası…). Aidat ödemeleri buraya girilmez; onlar **Tahsilatlar**'dan kaydedilir.
+Aidat dışındaki para hareketlerini burada kaydedersiniz: **giderler** (elektrik, personel, bakım-onarım…) ve **aidat dışı
+gelirler** (mevduat faizi, ortak alan kirası…). Aidat ödemeleri buraya girilmez. Onları **Tahsilatlar** sayfasından kaydedin.
 
 ### Özet kartları
 
-- **Gelir (aidat dışı)**, **Gider**, **Net** (gelir − gider). Kartlar seçili filtrelere göre hesaplanır; tahsilatlar dahil değildir.
+- **Gelir (aidat dışı)**, **Gider**, **Net** (gelir − gider). Kartlar seçili filtrelere göre hesaplanır. Tahsilatlar bu kartlara dahil değildir.
 
 ### Gider veya gelir kaydetme
 
@@ -76,7 +81,7 @@ Kasa & Banka sayfasında bir hesap kartındaki **Gelir & gider kayıtları** but
 ### Kaydı iptal etme
 
 Detayda **Kaydı iptal et** → **İptal gerekçesi** → **İptal kaydı oluştur**. İptal, aynı tarihli ters bir kayıt yazar ve
-hesabın bakiyesi buna göre düzelir. Kayıt değiştirilemez ve silinemez, yalnızca bir kez iptal edilebilir.
+hesabın bakiyesi buna göre düzelir. Kayıtlar değiştirilemez ve silinemez. Bir kayıt yalnızca bir kez iptal edilebilir.
 
 ### Kategoriler
 
@@ -89,4 +94,4 @@ hesabın bakiyesi buna göre düzelir. Kayıt değiştirilemez ve silinemez, yal
 - **Ekle:** Adı yazıp **Ekle**'ye basın.
 - **Pasife al / Aktif et:** Anahtarla açıp kapatın. Pasif kategori yeni kayıtlarda seçilemez.
 - **Sil:** Yalnızca hiç kullanılmamış kategoriler silinebilir. Kullanılan kategorilerin yanında **Kullanılıyor** etiketi
-  vardır; bunları pasife alın.
+  vardır. Bunları silmek yerine pasife alın.

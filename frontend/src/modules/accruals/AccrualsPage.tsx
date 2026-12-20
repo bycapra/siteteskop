@@ -72,7 +72,7 @@ export function AccrualsPage() {
 
   return (
     <>
-      <PageHeader title="Aidat & Tahakkuk" subtitle={activeSite?.name}
+      <PageHeader help="05-aidat-ve-tahakkuk" title="Aidat & Tahakkuk" subtitle={activeSite?.name}
         actions={!noUnits && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setFormOpen(true)}>Yeni tahakkuk</Button>} />
 
       {noUnits ? (

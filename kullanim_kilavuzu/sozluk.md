@@ -1,3 +1,8 @@
+---
+baslik: Sözlük
+roller: herkes
+---
+
 # Sözlük
 
 [← İçindekiler](README.md)
@@ -7,7 +12,7 @@
 | **Arsa payı** | Bağımsız bölümün ortak arsadaki payı. Tapudaki gibi *pay / payda* olarak girilir (ör. 12/480). Bütün bölümlerin payları toplamı 1 olmalıdır. |
 | **Avans** | Bölümün borcundan fazla ödenmiş tutar. Sonraki tahakkuklara kendiliğinden mahsup edilir. Bakiyede eksi olarak görünür. |
 | **Bağımsız bölüm** | Tapuda ayrı kaydı olan birim: daire, dükkan, ofis, depo, otopark. Aidat borcu bölüme yazılır. |
-| **Bakiye** | Bölümün güncel hesabı. Artı ise borç, eksi ise avanstır. Hesaplarda (kasa/banka) ise içerideki para miktarıdır. |
+| **Bakiye** | Bölümün güncel hesabı. Artı ise borç, eksi ise avanstır. Kasa ve banka hesaplarında ise hesaptaki para miktarıdır. |
 | **Brüt / net m²** | Bölümün brüt (duvarlar dahil) ve net (kullanım) alanı. Net alan brütten büyük olamaz. |
 | **Cari (daire carisi)** | Bir bölümün borç-alacak hesabı ve hareket dökümü (ekstre). |
 | **Duyuru hedefi** | Duyurunun kimlere gittiği: *Tüm site* ya da seçilen bloklarda halen oturan sakinler. |

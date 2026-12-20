@@ -18,6 +18,7 @@ import WalletIcon from '@mui/icons-material/AccountBalanceWalletOutlined'
 import BankIcon from '@mui/icons-material/AccountBalanceOutlined'
 import SwapVertIcon from '@mui/icons-material/SwapVertOutlined'
 import CampaignIcon from '@mui/icons-material/CampaignOutlined'
+import MenuBookIcon from '@mui/icons-material/MenuBookOutlined'
 import { useUnreadAnnouncements } from '../../modules/announcements/queries'
 import { NAVY } from '../../app/theme'
 import { useAuth } from '../auth/AuthContext'
@@ -39,6 +40,9 @@ const mainNav: NavItem[] = [
   { to: '/cari', label: 'Daire Carileri', icon: <WalletIcon />, show: (s) => s.isFinance },
   { to: '/gelir-gider', label: 'Gelir & Gider', icon: <SwapVertIcon />, show: (s) => s.isFinance },
   { to: '/kasa-banka', label: 'Kasa & Banka', icon: <BankIcon />, show: (s) => s.isFinance },
+]
+const helpNav: NavItem[] = [
+  { to: '/yardim', label: 'Kullanım Kılavuzu', icon: <MenuBookIcon />, show: () => true },
 ]
 const adminNav: NavItem[] = [
   { to: '/siteler', label: 'Siteler', icon: <ApartmentIcon />, show: (s) => s.isSuperAdmin || s.canManage },
@@ -115,6 +119,7 @@ export function AppLayout() {
       <Box sx={{ flex: 1, overflowY: 'auto', py: 1 }}>
         <NavSection items={mainNav} onNavigate={() => setOpen(false)} />
         <NavSection title="Yönetim" items={adminNav} onNavigate={() => setOpen(false)} />
+        <NavSection title="Yardım" items={helpNav} onNavigate={() => setOpen(false)} />
       </Box>
       <Box sx={{ p: 2, color: 'rgba(255,255,255,.45)', fontSize: 12 }}>© Siteteskop</Box>
     </Box>
@@ -122,7 +127,7 @@ export function AppLayout() {
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100%' }}>
-      <Box component="aside" sx={{ width: { md: DRAWER }, flexShrink: 0 }}>
+      <Box component="aside" className="no-print" sx={{ width: { md: DRAWER }, flexShrink: 0 }}>
         <Drawer
           variant={desktop ? 'permanent' : 'temporary'}
           open={desktop || open}
@@ -135,7 +140,7 @@ export function AppLayout() {
       </Box>
 
       <Box sx={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-        <AppBar position="sticky" elevation={0} color="inherit" sx={{ bgcolor: 'rgba(255,255,255,.85)', backdropFilter: 'blur(10px)', borderBottom: '1px solid', borderColor: 'divider' }}>
+        <AppBar position="sticky" elevation={0} color="inherit" className="no-print" sx={{ bgcolor: 'rgba(255,255,255,.85)', backdropFilter: 'blur(10px)', borderBottom: '1px solid', borderColor: 'divider' }}>
           <Toolbar sx={{ gap: 1.5, minHeight: 72 }}>
             {!desktop && (
               <IconButton edge="start" aria-label="Menüyü aç" onClick={() => setOpen(true)}><MenuIcon /></IconButton>

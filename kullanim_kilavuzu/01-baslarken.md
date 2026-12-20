@@ -1,3 +1,8 @@
+---
+baslik: Başlarken
+roller: herkes
+---
+
 # 1. Başlarken
 
 [← İçindekiler](README.md)
@@ -10,34 +15,41 @@
 
 **Güvenlik kuralları**
 
-- Şifre 5 kez üst üste yanlış girilirse hesap **10 dakika** kilitlenir. Süre dolunca yeniden deneyebilirsiniz.
+- Şifre 5 kez üst üste yanlış girilirse hesap 10 dakika kilitlenir. Süre dolunca yeniden deneyebilirsiniz.
 - Çok kısa sürede çok sayıda giriş denemesi yapılırsa sistem bir süre yeni denemeleri reddeder. Bir dakika bekleyip tekrar deneyin.
-- Şifre en az **8 karakter** olmalı, en az bir **rakam** ve bir **küçük harf** içermelidir.
+- Şifre en az 8 karakter olmalı, en az bir rakam ve bir küçük harf içermelidir.
 - Oturumunuz siz kullandıkça kendiliğinden yenilenir. Uygulamayı 7 gün hiç açmazsanız yeniden giriş yapmanız gerekir.
 
 **Çıkış yapmak için:** sağ üstteki baş harflerinizin yazdığı yuvarlak simgeye tıklayın ve **Çıkış yap**'ı seçin.
 
 > Şifrenizi unuttuysanız site yöneticinize ya da sistem yöneticisine başvurun. Uygulamada şu an "şifremi unuttum"
-> bağlantısı yoktur. Şifre, sistem yöneticisi tarafından **Kullanıcılar** sayfasından yenilenir.
+> bağlantısı yoktur. Şifreyi sistem yöneticisi **Kullanıcılar** sayfasından yeniler.
 
 ## Ekranın bölümleri
 
 - **Sol menü:** Rolünüze göre yalnızca kullanabileceğiniz sayfalar görünür. **Yönetim** başlığının altında Siteler ve
   Kullanıcılar bulunur. Mobilde menüyü sol üstteki ☰ simgesiyle açarsınız.
 - **Üst çubuk, site seçici:** Birden fazla siteye üyeyseniz, hangi sitede çalıştığınızı buradan seçersiniz.
-  **Tüm sayfalar seçili sitenin verisini gösterir.** Site değiştirdiğinizde ekrandaki bilgiler o siteye göre yenilenir.
+  Tüm sayfalar seçili sitenin verisini gösterir. Site değiştirdiğinizde ekrandaki bilgiler o siteye göre yenilenir.
 - **Üst çubuk, rol etiketi:** Seçili sitedeki rolünüzü gösterir (ör. *Site Yöneticisi*).
 - **Listeler:** Tablolarda arama kutusu ve filtreler bulunur. Sayfa başına 25, 50 veya 100 satır gösterebilirsiniz.
   Satırın sonundaki göz simgesi (**Detay**) kaydın ayrıntısını açar. Bazı listelerde satıra çift tıklamak da aynı işi görür.
+- **Yardım:** Sol menüdeki **Yardım › Kullanım Kılavuzu** bu kılavuzu uygulamanın içinde açar. Yalnızca rolünüzün
+  kullanabildiği bölümler listelenir. Soldaki **Kılavuzda ara…** kutusuyla bütün bölümlerde arama yapabilirsiniz.
+  Sayfa başlıklarının yanındaki **?** simgesi, o sayfayı anlatan bölümü doğrudan açar.
+- **Kılavuzu indirme:** Kullanım Kılavuzu sayfasındaki **PDF olarak kaydet** butonu, görebildiğiniz bütün bölümleri tek
+  sayfada açar ve yazdırma penceresini getirir. Hedef olarak *PDF olarak kaydet*i seçin. **Word olarak indir** butonu ise
+  kılavuzun tamamını Word belgesi olarak indirir (bu buton yalnızca sunucuda Word dosyası hazırsa görünür).
 
 ## Roller ve yetkiler
 
-Bir kullanıcının **her sitede ayrı bir rolü** olur. Örneğin bir kişi A sitesinde *Site Yöneticisi*, B sitesinde *Kat Maliki*
+Bir kullanıcının her sitede ayrı bir rolü olur. Örneğin bir kişi A sitesinde *Site Yöneticisi*, B sitesinde *Kat Maliki*
 olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü vardır.
 
 | Sayfa / işlem | Sistem Yöneticisi | Site Yöneticisi | Muhasebeci | Personel | Kat Maliki / Kiracı |
 |---|:-:|:-:|:-:|:-:|:-:|
 | Genel Bakış | ✅ | ✅ | ✅ | ✅ | ✅ (son duyurular) |
+| Yardım › Kullanım Kılavuzu | ✅ | ✅ | ✅ | ✅ | ✅ (kendisini ilgilendiren bölümler) |
 | Duyurular: **okuma** | ✅ | ✅ | ✅ | ✅ | ✅ (kendisine gidenler) |
 | Duyurular: **yayınlama, düzenleme, silme, kim okudu** | ✅ | ✅ | ✅ | ✅ | – |
 | Bloklar, Bağımsız Bölümler, Sakinler & Üyeler: **görüntüleme** | ✅ | ✅ | ✅ | ✅ | – |
@@ -48,8 +60,8 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Siteler: yeni site, silme, pasife alma | ✅ | – | – | – | – |
 | Kullanıcılar | ✅ | – | – | – | – |
 
-> Kat maliki ve kiracılar şimdilik **Genel Bakış** ve **Duyurular** sayfalarını görür. Kendi aidat borçlarını görme ve
-> talepler sonraki modüllerle gelecek.
+> Kat maliki ve kiracılar şimdilik **Genel Bakış**, **Duyurular** ve **Kullanım Kılavuzu** sayfalarını görür. Kendi aidat
+> borçlarını görmek ve talep açmak sonraki modüllerle gelecek.
 
 ## İlk kurulum: adım adım
 
@@ -78,7 +90,7 @@ Yönetici, muhasebeci ve personel bu sayfada seçili sitenin özetini görür:
 - **Bağımsız bölüm**, **Blok**, **Üye / sakin** sayıları ve **Toplam brüt alan** (altında net alan).
 - **Birim dağılımı:** daire, dükkan, ofis gibi türlerin sayısı ve oranı.
 - **Arsa payı kontrolü:** Bütün bölümlerin arsa payı girilmiş ve payların toplamı 1 ise yeşil *"Arsa payları tutarlı"*
-  mesajı görünür. Değilse uyarı çıkar; payı girilmiş ve eksik bölüm sayıları ile toplam pay gösterilir.
+  mesajı görünür. Değilse bir uyarı çıkar. Uyarıda payı girilmiş ve eksik bölümlerin sayısı ile payların toplamı yer alır.
 
 Sayfanın altında herkes için **Son duyurular** kartı bulunur. Kat malikleri ve kiracılar bu sayfada son duyuruları ve bir
 karşılama mesajı görür.

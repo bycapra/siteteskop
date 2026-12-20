@@ -87,7 +87,7 @@ export function CashEntriesPage() {
 
   return (
     <>
-      <PageHeader title="Gelir & Gider" subtitle={activeSite?.name}
+      <PageHeader help="07-kasa-banka-gelir-gider#gelir--gider" title="Gelir & Gider" subtitle={activeSite?.name}
         actions={
           <Stack direction="row" spacing={1}>
             <Button startIcon={<CategoryIcon />} onClick={() => setCategoriesOpen(true)}>Kategoriler</Button>

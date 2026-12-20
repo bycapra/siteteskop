@@ -104,7 +104,7 @@ export function UnitsPage() {
 
   return (
     <>
-      <PageHeader title="Bağımsız Bölümler" subtitle={activeSite?.name}
+      <PageHeader help="03-bloklar-ve-bagimsiz-bolumler#bağımsız-bölümler" title="Bağımsız Bölümler" subtitle={activeSite?.name}
         actions={canManage && !noBlocks && <Button variant="contained" startIcon={<AddIcon />} onClick={() => { setEditing(null); setFormOpen(true) }}>Yeni birim</Button>} />
 
       {noBlocks ? (

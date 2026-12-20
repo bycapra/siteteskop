@@ -51,7 +51,7 @@ export function UsersPage() {
 
   return (
     <>
-      <PageHeader title="Kullanıcılar" subtitle="Sistemdeki tüm kullanıcılar"
+      <PageHeader help="08-kullanicilar" title="Kullanıcılar" subtitle="Sistemdeki tüm kullanıcılar"
         actions={<Button variant="contained" startIcon={<AddIcon />} onClick={() => { setEditing(null); setFormOpen(true) }}>Yeni kullanıcı</Button>} />
       <TextField placeholder="Ad veya e-posta ara…" value={search} onChange={(e) => { setSearch(e.target.value); setPaging((p) => ({ ...p, page: 0 })) }} sx={{ maxWidth: 360, mb: 2 }}
         slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }, htmlInput: { 'aria-label': 'Kullanıcı ara' } }} />

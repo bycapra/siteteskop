@@ -6,7 +6,7 @@ import { useAuth } from '../auth/AuthContext'
 
 export interface SiteOption { id: string; name: string; role: SiteRole | null }
 
-interface SiteState {
+export interface SiteState {
   sites: SiteOption[]
   activeSite: SiteOption | null
   /** Aktif sitedeki rol; SuperAdmin için null (her şeye yetkili). */

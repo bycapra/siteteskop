@@ -41,7 +41,7 @@ export function UnitLedgerPage() {
   return (
     <>
       <Button component={RouterLink} to="/cari" startIcon={<ArrowBackIcon />} color="inherit" sx={{ mb: 1 }}>Daire carileri</Button>
-      <PageHeader title={u ? `${u.blockName} / ${u.unitNumber}` : 'Bölüm carisi'}
+      <PageHeader help="06-tahsilat-ve-daire-carileri#bölüm-carisi" title={u ? `${u.blockName} / ${u.unitNumber}` : 'Bölüm carisi'}
         subtitle={u ? `${unitTypeLabels[u.unitType] ?? u.unitType} · ${u.floor}. kat · ${fmtDay(d!.asOf)} itibarıyla` : activeSite?.name}
         actions={u && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setPayOpen(true)}>Tahsilat al</Button>} />
 

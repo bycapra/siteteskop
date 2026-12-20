@@ -37,7 +37,7 @@ export function SitesPage() {
 
   return (
     <>
-      <PageHeader title="Siteler" subtitle="Yönettiğiniz site ve apartmanlar"
+      <PageHeader help="02-siteler" title="Siteler" subtitle="Yönettiğiniz site ve apartmanlar"
         actions={isSuperAdmin && <Button variant="contained" startIcon={<AddIcon />} onClick={() => { setEditing(null); setFormOpen(true) }}>Yeni site</Button>} />
 
       <TextField placeholder="Site ara…" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ maxWidth: 360, mb: 3 }}

@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "kilavuz:docx": "sh ../kullanim_kilavuzu/araclar/docx.sh public/kilavuz/Siteteskop-Kullanim-Kilavuzu.docx"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -24,7 +25,9 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.93.0",
+    "react-markdown": "^10.1.0",
     "react-router-dom": "^7.18.8",
+    "remark-gfm": "^4.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {

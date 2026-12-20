@@ -1,3 +1,8 @@
+---
+baslik: Bloklar ve bağımsız bölümler
+roller: yonetim
+---
+
 # 3. Bloklar ve bağımsız bölümler
 
 [← İçindekiler](README.md)
@@ -7,7 +12,7 @@
 **Kimler kullanabilir:** Site yöneticisi, muhasebeci ve personel bu sayfaları görür. Ekleme, düzenleme ve silme yalnızca
 **site yöneticisi** (ve sistem yöneticisi) içindir.
 
-Bağımsız bölüm (daire, dükkan, ofis, depo, otopark) her zaman bir **bloğa** bağlıdır. Önce blokları, sonra bölümleri oluşturun.
+Bağımsız bölüm (daire, dükkan, ofis, depo, otopark) her zaman bir bloğa bağlıdır. Önce blokları, sonra bölümleri oluşturun.
 
 ---
 
@@ -23,7 +28,7 @@ Her blok bir kart olarak görünür. Kartta kat sayısı ve bloktaki bağımsız
 
 ### Toplu birim ekleme
 
-Bir bloğun bütün dairelerini tek seferde açmak için kullanılır.
+Bir bloğun bütün dairelerini bu işlemle tek seferde açarsınız.
 
 1. Blok kartında **Toplu birim ekle**'ye basın.
 2. Doldurun:
@@ -36,7 +41,7 @@ Bir bloğun bütün dairelerini tek seferde açmak için kullanılır.
    - İsteğe bağlı: **Brüt alan m²**, **Net alan m²**, **Oda sayısı** (ör. `3+1`). Girilen değerler bütün yeni bölümlere uygulanır.
 3. Formun altındaki bilgi kutusu kaç bölüm oluşturulacağını gösterir. **Oluştur**'a basın.
 
-Tek seferde en fazla **500** bölüm oluşturulabilir.
+Tek seferde en fazla 500 bölüm oluşturabilirsiniz.
 
 **Örnek:** Başlangıç katı 1, bitiş katı 8, kat başına 4 daire, kat bazlı numaralandırma → 32 daire açılır (101–104 … 801–804).
 
@@ -66,8 +71,8 @@ Liste şu sütunları gösterir: **Blok**, **No**, **Kat**, **Tür**, **Oda**, *
    - **Oda sayısı** (ör. `3+1`), **Notlar**
 3. **Kaydet**'e basın.
 
-> **Neden önemli?** Aidat *Brüt m²*, *Net m²* veya *Arsa payı*na göre dağıtılacaksa, bu bilgisi eksik olan bölümler yüzünden
-> tahakkuk oluşturulamaz. Sistem eksik bölümleri listeler. Arsa paylarının toplamı 1 olmalıdır; kontrolünü **Genel Bakış**
+> **Neden önemli?** Aidatı *Brüt m²*, *Net m²* veya *Arsa payı*na göre dağıtacaksanız, bu bilgisi eksik tek bir bölüm bile
+> tahakkuk oluşturmayı engeller. Sistem eksik bölümleri listeler. Arsa paylarının toplamı 1 olmalıdır; kontrolünü **Genel Bakış**
 > sayfasında görebilirsiniz.
 
 ### Sakinleri görme
@@ -79,4 +84,4 @@ Satırdaki kişi simgesi bölümün sakinlerini (malik / kiracı) gösteren penc
 
 - Satırdaki çöp kutusu simgesi bölümü siler. **Bölüme bağlı sakin kayıtları da silinir.**
 - **Toplu silme:** Satırların başındaki onay kutularıyla seçip alttaki çubuktan **Sil**'e basın.
-- **Tahakkuk veya tahsilat kaydı olan bölüm silinemez.** Mali geçmişin korunması için bu kural vardır.
+- **Tahakkuk veya tahsilat kaydı olan bölüm silinemez.** Bu kural mali geçmişi korur.

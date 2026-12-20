@@ -1,4 +1,9 @@
-# 9. Sık sorulan sorular
+---
+baslik: Sık sorulan sorular
+roller: herkes
+---
+
+# 10. Sık sorulan sorular
 
 [← İçindekiler](README.md)
 
@@ -24,36 +29,36 @@ bunları tamamlayın. Arsa paylarının tutarlılığını **Genel Bakış › A
 - Toplu silmede seçilenlerden biri bile silinemiyorsa hiçbiri silinmez.
 
 ### Bir hesabı veya kategoriyi silemiyorum.
-Hareketi olan hesap ve kullanılmış kategori silinemez. Bunları **pasife alın**. Varsayılan hesap pasife de alınamaz;
-önce başka bir hesabı varsayılan yapın.
+Hareketi olan hesap ve kullanılmış kategori silinemez. Bunları pasife alın. Varsayılan hesap pasife de alınamaz.
+Önce başka bir hesabı varsayılan yapın.
 
 ### Kasa bakiyesi eksi görünüyor.
-Giderler, o hesaba giren tahsilat ve gelirlerden fazla demektir. Bakiyeler sıfırdan başladığı için geçmişten devreden parayı
+Bu, o hesaptan yapılan giderlerin hesaba giren tahsilat ve gelirlerden fazla olduğu anlamına gelir. Bakiyeler sıfırdan başladığı için geçmişten devreden parayı
 şimdilik sisteme giremezsiniz (açılış bakiyesi özelliği henüz yok). Ödemenin yanlış hesaptan girilip girilmediğini kontrol edin.
 
 ### Gecikme tazminatı neden her gün artıyor?
 Tazminat, vadesi geçmiş anaparaya günlük olarak işler (aylık %5 / 30). Bkz. [Gecikme tazminatı](06-tahsilat-ve-daire-carileri.md#gecikme-tazminatı).
-Tahsilat sırasında **…gecikme tazminatından vazgeç** kutusunu işaretleyerek tazminatı silebilirsiniz.
+Tahsilat sırasında **…gecikme tazminatından vazgeç** kutusunu işaretleyerek tazminattan vazgeçebilirsiniz. Vazgeçilen tutar kayıtlarda görünmeye devam eder.
 
 ### Bir sakini başka daireye taşıdım.
 Eski dairedeki kaydında **Taşındı olarak işaretle** kullanın, sonra yeni daireye bağlayın. Eski kayıt *Eski sakin* olarak geçmişte kalır.
 
 ### Bir kişiyi siteden çıkardım, hesabı silindi mi?
-Hayır. Kişi yalnızca o siteden çıkar, kullanıcı hesabı ve diğer sitelerdeki üyelikleri durur. Oturduğu dairelerdeki kayıtlar
+Hayır. Kişi yalnızca o siteden çıkar. Kullanıcı hesabı ve diğer sitelerdeki üyelikleri olduğu gibi kalır. Oturduğu dairelerdeki kayıtlar
 bugünün tarihiyle kapatılır.
 
 ### Hesabım kilitlendi.
 Şifre 5 kez yanlış girilince hesap 10 dakika kilitlenir. Bekleyin ya da sistem yöneticisinden şifrenizi yenilemesini isteyin.
 
-### Kat maliki / kiracı olarak neden yalnızca Genel Bakış ve Duyurular'ı görüyorum?
+### Kat maliki / kiracı olarak neden yalnızca Genel Bakış, Duyurular ve Kullanım Kılavuzu'nu görüyorum?
 Sakinlere yönelik diğer ekranlar (kendi borcunu görme, talepler) sonraki modüllerle gelecek.
 
 ### Bir sakin bloğuna gönderilen duyuruyu göremiyor.
-Blok seçilerek gönderilen duyuruyu yalnızca o bloktaki bir bölümde **halen oturan** sakinler görür. Sakinin bölüm bağlantısını
+Blok seçilerek gönderilen duyuruyu yalnızca o bloktaki bir bölümde halen oturan sakinler görür. Sakinin bölüm bağlantısını
 **Sakinler & Üyeler** sayfasından kontrol edin. Ayrıca duyurunun yayın tarihi gelmemiş ya da bitiş tarihi geçmiş olabilir.
 
 ### Duyuruyu okuyanlar listesinde yönetici veya personel neden yok?
-Okuma bilgisi yalnızca duyurunun gittiği kat maliki ve kiracılar için tutulur.
+Okuma bilgisi yalnızca duyurunun gittiği kat malikleri ve kiracılar için tutulur.
 
 ### Duyuruya dosya ekleyemiyorum.
 Dosya başına en fazla 10 MB ve duyuru başına en fazla 5 dosya eklenebilir. Yalnızca PDF, görsel, Word, Excel, PowerPoint ve

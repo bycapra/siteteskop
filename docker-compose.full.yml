@@ -51,7 +51,8 @@ services:
 
   web:
     build:
-      context: ./frontend
+      context: .                      # kullanim_kilavuzu/ da gerekir (Yardım sayfası, Word çıktısı)
+      dockerfile: frontend/Dockerfile
     restart: unless-stopped
     depends_on:
       - api

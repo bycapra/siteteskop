@@ -88,7 +88,7 @@ export function PaymentsPage() {
 
   return (
     <>
-      <PageHeader title="Tahsilatlar" subtitle={activeSite?.name}
+      <PageHeader help="06-tahsilat-ve-daire-carileri" title="Tahsilatlar" subtitle={activeSite?.name}
         actions={!noUnits && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setFormOpen(true)}>Yeni tahsilat</Button>} />
 
       {noUnits ? (

@@ -1,3 +1,8 @@
+---
+baslik: Sakinler ve üyeler
+roller: yonetim
+---
+
 # 4. Sakinler ve üyeler
 
 [← İçindekiler](README.md)
@@ -25,7 +30,7 @@ Sütunlar: **Ad soyad**, **E-posta**, **Telefon**, **Rol**, **Bağımsız bölü
 1. **Üye ekle** butonuna basın.
 2. **E-posta** girin.
    - Bu e-posta sistemde **kayıtlıysa** kişi yalnızca siteye eklenir. Ad ve şifre gerekmez.
-   - **Kayıtlı değilse** **Ad soyad** ve **Geçici şifre** girerek yeni bir kullanıcı oluşturulur. Geçici şifreyi kişiye
+   - **Kayıtlı değilse** **Ad soyad** ve **Geçici şifre** girerek yeni bir kullanıcı oluşturursunuz. Geçici şifreyi kişiye
      iletin. Şifre en az 8 karakter olmalı, rakam ve küçük harf içermelidir.
 3. **Telefon** isteğe bağlıdır ve `(5xx) xxx xx xx` biçimindedir.
 4. **Rol** seçin.
@@ -52,7 +57,7 @@ Satırdaki kişi-eksi simgesine (**Siteden çıkar**) tıklayıp onaylayın. Bir
 - Kimse **kendi** rolünü değiştiremez ve kendini siteden çıkaramaz.
 - Sitenin **son site yöneticisi** çıkarılamaz ve rolü düşürülemez. Önce başka birini site yöneticisi yapın.
   (Sistem yöneticisi bu kurala tabi değildir.)
-- Toplu çıkarmada bu kurallardan biri ihlal ediliyorsa **hiçbir üye çıkarılmaz.**
+- Toplu çıkarmada seçilenlerden biri bu kurallara takılıyorsa **hiçbir üye çıkarılmaz.**
 
 ## Bölüm sakinlik kayıtları
 

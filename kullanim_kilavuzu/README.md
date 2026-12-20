@@ -59,4 +59,24 @@ Bu bölüm kılavuzu güncel tutanlar (geliştiriciler) içindir.
   - Her bölümde şu sıra izlenir: *Bu sayfa ne işe yarar*, *Kimler kullanabilir*, *Adım adım işlemler*, *Kurallar ve
     uyarılar*, *İpuçları*.
   - Sayısal örnekler verin (ör. gecikme tazminatı hesabı). Örnek adlar uydurma olsun ve gerçek kişi bilgisi içermesin.
+- **Bölüm başlığı (frontmatter):** README dışındaki her dosya şu başlıkla başlar:
+
+  ```
+  ---
+  baslik: Aidat ve tahakkuk
+  roller: finans
+  ---
+  ```
+
+  `baslik` uygulamadaki Yardım menüsünde görünen addır. `roller` bölümü kimin göreceğini belirler: `herkes`, `yonetim`
+  (yönetici, muhasebeci, personel), `finans` (yönetici, muhasebeci), `site-yoneticisi` veya `sistem` (yalnızca sistem
+  yöneticisi). Sistem yöneticisi her bölümü görür.
+- **Uygulama içi yardım:** Kılavuz, uygulamadaki **Yardım › Kullanım Kılavuzu** sayfasında bu dosyalardan doğrudan
+  gösterilir. Ayrıca bir kopya tutulmaz. Bir sayfanın başlığındaki **?** simgesi `PageHeader` bileşeninin `help` değeriyle
+  bir bölüme bağlanır (ör. `help="07-kasa-banka-gelir-gider#gelir--gider"`). Başlık bağlantıları GitHub kuralıyla oluşur:
+  küçük harf, boşluk yerine `-`, noktalama silinir. Bir başlığın adını değiştirirseniz ona bağlanan `help` değerlerini de
+  güncelleyin.
+- **Word sürümü:** `sh kullanim_kilavuzu/araclar/docx.sh <çıktı.docx>` bütün bölümleri tek bir Word belgesinde birleştirir
+  (pandoc gerekir; kurulu değilse Docker ile çalışır). Docker imajı bu dosyayı derleme sırasında kendisi üretir. Yerelde
+  denemek için `frontend` klasöründe `npm run kilavuz:docx` çalıştırın.
 - Ekran görüntüsü eklenecekse `kullanim_kilavuzu/gorseller/` klasörüne koyun ve göreli bağlantıyla verin.

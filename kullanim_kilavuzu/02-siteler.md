@@ -1,3 +1,8 @@
+---
+baslik: Siteler
+roller: site-yoneticisi
+---
+
 # 2. Siteler
 
 [← İçindekiler](README.md)
@@ -23,7 +28,7 @@ yönetim türü, durumu (Aktif / Pasif) ve blok ile bağımsız bölüm sayılar
 2. Formu doldurun:
    - **Site adı** (zorunlu)
    - **Yönetim türü:** *Apartman*, *Site (Yerleşke)*, *İş Merkezi* veya *Karma*
-   - **Telefon:** `(5xx) xxx xx xx` biçiminde. Alan biçimi kendisi uygular.
+   - **Telefon:** `(5xx) xxx xx xx` biçiminde. Siz yazarken alan bu biçimi kendisi uygular.
    - **Adres**, **İl**, **İlçe**
    - **Vergi dairesi**, **Vergi / TC kimlik no** (10 veya 11 hane)
    - **IBAN:** Türkiye IBAN'ı (TR ile başlayan 26 karakter). Boşluklu ya da boşluksuz yazabilirsiniz, sistem doğrular.
@@ -47,4 +52,4 @@ istiyorsanız silmek yerine pasife alın.
 ## İpuçları
 
 - Arama kutusu (**Site ara…**) site adına göre süzer.
-- IBAN ve vergi bilgileri ileride makbuz ve raporlarda kullanılacak, bu yüzden doğru girilmeleri önemlidir.
+- IBAN ve vergi bilgilerini doğru girin. Bu bilgiler ileride makbuz ve raporlarda kullanılacak.
