@@ -134,4 +134,14 @@ internal sealed class SiteResidency(AppDbContext db) : ISiteResidency
             r.MoveOutDate = r.MoveInDate is { } moveIn && moveIn > today ? moveIn : today;
         return rows.Count;
     }
+
+    public async Task<IReadOnlyList<CurrentResidentInfo>> ListCurrentAsync(Guid? userId = null, CancellationToken ct = default)
+    {
+        var today = TodayInTurkey();
+        var q = db.Set<UnitResident>().AsNoTracking().Where(r => r.MoveOutDate == null || r.MoveOutDate > today);
+        if (userId is { } uid) q = q.Where(r => r.UserId == uid);
+        return await q
+            .Select(r => new CurrentResidentInfo(r.UserId, r.UnitId, r.Unit.BlockId, r.Unit.Block.Name, r.Unit.Number))
+            .ToListAsync(ct);
+    }
 }

@@ -21,4 +21,12 @@ internal sealed class SiteMembershipResolver(AppDbContext db) : ISiteMembershipR
             .Where(m => m.UserId == userId)
             .Select(m => m.SiteId)
             .ToListAsync(ct);
+
+    public async Task<IReadOnlyList<SiteMemberInfo>> ListMembersAsync(Guid siteId, CancellationToken ct = default) =>
+        await db.Set<SiteMembership>()
+            .AsNoTracking()
+            .Where(m => m.SiteId == siteId)
+            .OrderBy(m => m.User.FullName)
+            .Select(m => new SiteMemberInfo(m.UserId, m.User.FullName, m.User.Email ?? "", m.Role, m.User.IsActive))
+            .ToListAsync(ct);
 }

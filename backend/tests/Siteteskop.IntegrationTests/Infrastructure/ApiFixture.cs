@@ -24,6 +24,7 @@ public sealed class ApiFixture : IAsyncLifetime
 
     private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:17").Build();
     private WebApplicationFactory<Program> _factory = null!;
+    private readonly string _files = Path.Combine(Path.GetTempPath(), $"siteteskop-tests-{Guid.NewGuid():N}");
 
     public async Task InitializeAsync()
     {
@@ -38,6 +39,7 @@ public sealed class ApiFixture : IAsyncLifetime
             b.UseSetting("Seed:SuperAdmin:Email", AdminEmail);
             b.UseSetting("Seed:SuperAdmin:Password", AdminPassword);
             b.UseSetting("RateLimiting:AuthPermitPerMinute", "10000");
+            b.UseSetting("Storage:LocalPath", _files);
         });
 
         // İlk istek host'u başlatır: migration + seed çalışır.
@@ -49,6 +51,7 @@ public sealed class ApiFixture : IAsyncLifetime
     {
         await _factory.DisposeAsync();
         await _db.DisposeAsync();
+        if (Directory.Exists(_files)) Directory.Delete(_files, recursive: true);
     }
 
     public HttpClient CreateClient() => _factory.CreateClient();

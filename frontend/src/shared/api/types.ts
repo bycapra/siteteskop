@@ -397,3 +397,55 @@ export interface CashEntry {
 
 export interface CashEntryTotals { income: number; expense: number; net: number }
 export interface CashEntryPage extends PagedResult<CashEntry> { totals: CashEntryTotals }
+
+// ---------- Duyurular ----------
+
+export type AnnouncementImportance = 'Normal' | 'Important' | 'Urgent'
+export type AnnouncementStatus = 'Published' | 'Scheduled' | 'Expired'
+
+export interface AnnouncementRequest {
+  title: string
+  body: string
+  importance: AnnouncementImportance
+  isPinned: boolean
+  publishAt: string | null
+  expiresAt: string | null
+  blockIds: string[]
+}
+
+export interface BlockRef { id: string; name: string }
+export interface AnnouncementAttachment { id: string; fileName: string; contentType: string; size: number }
+
+export interface AnnouncementListItem {
+  id: string
+  title: string
+  excerpt: string
+  importance: AnnouncementImportance
+  isPinned: boolean
+  publishAt: string
+  expiresAt: string | null
+  status: AnnouncementStatus
+  blocks: BlockRef[]
+  attachmentCount: number
+  isRead: boolean
+  /** Yalnızca yönetim kadrosuna dolu gelir. */
+  readCount: number | null
+  audienceCount: number | null
+  authorName: string | null
+  createdAt: string
+}
+
+export interface AnnouncementDetail extends Omit<AnnouncementListItem, 'excerpt' | 'attachmentCount'> {
+  body: string
+  attachments: AnnouncementAttachment[]
+  updatedAt: string | null
+}
+
+export interface AnnouncementReader {
+  userId: string
+  fullName: string
+  email: string
+  role: SiteRole
+  units: string[]
+  readAt: string | null
+}

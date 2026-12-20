@@ -9,12 +9,14 @@ using Microsoft.IdentityModel.Tokens;
 using Scalar.AspNetCore;
 using Serilog;
 using Siteteskop.Api.Infrastructure;
+using Siteteskop.Modules.Announcements;
 using Siteteskop.Modules.Dues;
 using Siteteskop.Modules.Treasury;
 using Siteteskop.Modules.Identity;
 using Siteteskop.Modules.Identity.Infrastructure;
 using Siteteskop.Modules.Sites;
 using Siteteskop.Shared.Errors;
+using Siteteskop.Shared.Files;
 using Siteteskop.Shared.Modules;
 using Siteteskop.Shared.MultiTenancy;
 using Siteteskop.Shared.Persistence;
@@ -29,6 +31,7 @@ IModule[] modules =
     new SitesModule(),
     new DuesModule(),
     new TreasuryModule(),
+    new AnnouncementsModule(),
 ];
 
 var builder = WebApplication.CreateBuilder(args);
@@ -43,6 +46,7 @@ builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<TenantContext>();
 builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
 builder.Services.AddSingleton(new ModuleCatalog(modules));
+builder.Services.AddFileStorage();
 
 builder.Services.AddDbContext<AppDbContext>(o => o
     .UseNpgsql(config.GetConnectionString("Default"), npgsql =>

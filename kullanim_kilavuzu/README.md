@@ -1,0 +1,62 @@
+# Siteteskop Kullanım Kılavuzu
+
+Siteteskop, apartman ve siteler için hazırlanmış bir yönetim panelidir. Bu kılavuz uygulamayı kullanan site yöneticileri,
+muhasebeciler, personel, sakinler ve sistem yöneticileri içindir. Her bölüm bir menü sayfasını anlatır.
+
+> Kılavuz, uygulamanın **şu anki** sürümünü anlatır. Uygulamaya yeni bir modül eklendikçe ilgili bölüm eklenir
+> veya güncellenir (bkz. [Bu kılavuz nasıl güncellenir?](#bu-kılavuz-nasıl-güncellenir)).
+
+## İçindekiler
+
+| # | Bölüm | Menüdeki adı | Kimler kullanır |
+|---|-------|--------------|-----------------|
+| 1 | [Başlarken](01-baslarken.md): giriş, site seçimi, roller, ilk kurulum | – | Herkes |
+| 2 | [Siteler](02-siteler.md) | Yönetim › Siteler | Sistem yöneticisi, site yöneticisi |
+| 3 | [Bloklar ve bağımsız bölümler](03-bloklar-ve-bagimsiz-bolumler.md) | Bloklar, Bağımsız Bölümler | Yönetici, muhasebeci, personel |
+| 4 | [Sakinler ve üyeler](04-sakinler-ve-uyeler.md) | Sakinler & Üyeler | Yönetici, muhasebeci, personel |
+| 5 | [Aidat ve tahakkuk](05-aidat-ve-tahakkuk.md) | Aidat & Tahakkuk | Yönetici, muhasebeci |
+| 6 | [Tahsilat ve daire carileri](06-tahsilat-ve-daire-carileri.md) | Tahsilatlar, Daire Carileri | Yönetici, muhasebeci |
+| 7 | [Kasa & banka, gelir & gider](07-kasa-banka-gelir-gider.md) | Kasa & Banka, Gelir & Gider | Yönetici, muhasebeci |
+| 8 | [Kullanıcılar](08-kullanicilar.md) | Yönetim › Kullanıcılar | Sistem yöneticisi |
+| 9 | [Duyurular](09-duyurular.md) | Duyurular | Herkes okur; yönetici, muhasebeci, personel yayınlar |
+| 10 | [Sık sorulan sorular](10-sik-sorulan-sorular.md) | – | Herkes |
+| – | [Sözlük](sozluk.md): tahakkuk, mahsup, avans, arsa payı… | – | Herkes |
+
+## Modül durumu
+
+| Modül | Durum |
+|-------|-------|
+| Giriş, siteler, bloklar, bağımsız bölümler | ✅ Kullanımda |
+| Sakinler ve üyeler | ✅ Kullanımda |
+| Aidat ve tahakkuk | ✅ Kullanımda |
+| Tahsilat ve daire carileri | ✅ Kullanımda |
+| Kasa & banka, gelir & gider | ✅ Kullanımda |
+| Duyurular | ✅ Kullanımda |
+| Genel bakış (gelişmiş pano) | 🔜 Planlandı |
+| Arıza/talep, rezervasyon, raporlar (PDF/Excel) | 🗓️ Sonraki aşama |
+| Online ödeme, SMS/e-posta bildirimi, sakin mobil uygulaması | 🗓️ Sonraki aşama |
+
+## Önemli ilke: mali kayıtlar silinmez, iptal edilir
+
+Tahakkuk, tahsilat, gider ve gelir kayıtları kaydedildikten sonra **değiştirilemez ve silinemez**. Hatalı bir kaydı düzeltmek
+için **iptal** edersiniz. İptal, asıl kaydın tersini yazan ayrı bir kayıttır ve bir gerekçe ister. Böylece her hareketin kimin
+tarafından, ne zaman ve neden yapıldığı geriye dönük olarak görülebilir. Bu ilke tüm mali bölümler için geçerlidir.
+
+---
+
+## Bu kılavuz nasıl güncellenir?
+
+Bu bölüm kılavuzu güncel tutanlar (geliştiriciler) içindir.
+
+- Kılavuz Markdown dosyalarından oluşur ve uygulama koduyla aynı depodadır. Kullanıcıya görünen bir özellik eklendiğinde,
+  değiştiğinde veya kaldırıldığında kılavuz **aynı değişiklikte** güncellenir.
+- **Yeni modül:** yeni bir `NN-modul-adi.md` dosyası açın (sıradaki numarayla). Yukarıdaki *İçindekiler* ve *Modül durumu*
+  tablolarını güncelleyin. Gerekirse [Başlarken](01-baslarken.md) içindeki *Roller ve yetkiler* tablosuna ve
+  [Sözlük](sozluk.md)e ekleme yapın.
+- **Yazım kuralları:**
+  - Menü, buton ve alan adlarını ekranda yazdığı gibi **kalın** yazın (ör. **Yeni tahakkuk**, **Tahsilatı kaydet**).
+  - Kullanıcı dili kullanın. API, veritabanı ve kod terimleri kullanmayın.
+  - Her bölümde şu sıra izlenir: *Bu sayfa ne işe yarar*, *Kimler kullanabilir*, *Adım adım işlemler*, *Kurallar ve
+    uyarılar*, *İpuçları*.
+  - Sayısal örnekler verin (ör. gecikme tazminatı hesabı). Örnek adlar uydurma olsun ve gerçek kişi bilgisi içermesin.
+- Ekran görüntüsü eklenecekse `kullanim_kilavuzu/gorseller/` klasörüne koyun ve göreli bağlantıyla verin.

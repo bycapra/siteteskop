@@ -27,6 +27,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Siteteskop.Modules.Dues", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Siteteskop.Modules.Treasury", "src\Modules\Treasury\Siteteskop.Modules.Treasury.csproj", "{89D4F655-D665-4002-9D71-ECC757625CFB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Siteteskop.Modules.Announcements", "src\Modules\Announcements\Siteteskop.Modules.Announcements.csproj", "{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -121,6 +123,18 @@ Global
 		{89D4F655-D665-4002-9D71-ECC757625CFB}.Release|x64.Build.0 = Release|Any CPU
 		{89D4F655-D665-4002-9D71-ECC757625CFB}.Release|x86.ActiveCfg = Release|Any CPU
 		{89D4F655-D665-4002-9D71-ECC757625CFB}.Release|x86.Build.0 = Release|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Debug|x64.Build.0 = Debug|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Debug|x86.Build.0 = Debug|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Release|x64.ActiveCfg = Release|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Release|x64.Build.0 = Release|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Release|x86.ActiveCfg = Release|Any CPU
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -136,5 +150,6 @@ Global
 		{5CFAFD05-BBC0-4452-981F-B312C4862CB1} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{B1305F2A-9BDA-4A82-8AD6-5C804D81AC39} = {EC447DCF-ABFA-6E24-52A5-D7FD48A5C558}
 		{89D4F655-D665-4002-9D71-ECC757625CFB} = {EC447DCF-ABFA-6E24-52A5-D7FD48A5C558}
+		{5AE8EDAF-988E-4A73-AB8B-FE6F3FAB37E6} = {EC447DCF-ABFA-6E24-52A5-D7FD48A5C558}
 	EndGlobalSection
 EndGlobal

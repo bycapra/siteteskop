@@ -1,0 +1,26 @@
+# Sözlük
+
+[← İçindekiler](README.md)
+
+| Terim | Anlamı |
+|-------|--------|
+| **Arsa payı** | Bağımsız bölümün ortak arsadaki payı. Tapudaki gibi *pay / payda* olarak girilir (ör. 12/480). Bütün bölümlerin payları toplamı 1 olmalıdır. |
+| **Avans** | Bölümün borcundan fazla ödenmiş tutar. Sonraki tahakkuklara kendiliğinden mahsup edilir. Bakiyede eksi olarak görünür. |
+| **Bağımsız bölüm** | Tapuda ayrı kaydı olan birim: daire, dükkan, ofis, depo, otopark. Aidat borcu bölüme yazılır. |
+| **Bakiye** | Bölümün güncel hesabı. Artı ise borç, eksi ise avanstır. Hesaplarda (kasa/banka) ise içerideki para miktarıdır. |
+| **Brüt / net m²** | Bölümün brüt (duvarlar dahil) ve net (kullanım) alanı. Net alan brütten büyük olamaz. |
+| **Cari (daire carisi)** | Bir bölümün borç-alacak hesabı ve hareket dökümü (ekstre). |
+| **Duyuru hedefi** | Duyurunun kimlere gittiği: *Tüm site* ya da seçilen bloklarda halen oturan sakinler. |
+| **Gecikme tazminatı** | Vadesi geçen aidat anaparasına işleyen aylık %5 tazminat (KMK md. 20). Günlük ve basit hesaplanır. |
+| **İptal kaydı (ters kayıt)** | Hatalı bir mali kaydı düzeltmek için yazılan, aynı tutarın eksisini içeren kayıt. Asıl kayıt silinmez. |
+| **Kasa / Banka hesabı** | Sitenin parasının bulunduğu yer. Tahsilatlar ve gelirler bakiyeyi artırır, giderler azaltır. |
+| **Kat maliki (malik)** | Bölümün sahibi. |
+| **Kiracı** | Bölümde kira ile oturan kişi. |
+| **Makbuz no** | Her tahsilata site içinde sırayla verilen numara (#1, #2…). |
+| **Mahsup** | Ödenen tutarın açık borçlara dağıtılması. Önce tazminat, sonra anapara, her ikisinde de en eski vadeden başlayarak yapılır. |
+| **Sabit duyuru** | Yayında olduğu sürece listenin en üstünde kalan duyuru. |
+| **Son ödeme tarihi (vade)** | Bu tarihten sonra ödenmeyen anaparaya gecikme tazminatı işlemeye başlar. |
+| **Tahakkuk** | Bölümlere borç yazma işlemi (aidat, ek ödeme vb.). |
+| **Tahsilat** | Bir bölüm için alınan ödemenin kaydı. |
+| **Üye** | Siteye erişimi olan kullanıcı. Her sitede ayrı rolü olur. |
+| **Zamanlanmış duyuru** | Yayın tarihi henüz gelmediği için sakinlere görünmeyen duyuru. |

@@ -40,7 +40,10 @@ src/
   Siteteskop.Shared/       Ortak çekirdek: BaseEntity, AppDbContext, multi-tenancy, yetki, hata modeli
   Modules/
     Identity/              Giriş, token, kullanıcılar, site üyelikleri
-    Sites/                 Siteler, bloklar, bağımsız bölümler
+    Sites/                 Siteler, bloklar, bağımsız bölümler, sakinler
+    Dues/                  Aidat/tahakkuk, tahsilat, daire carisi
+    Treasury/              Kasa/banka, gelir/gider
+    Announcements/         Duyurular (hedef, zamanlama, ekler, okundu takibi)
 tests/
   Siteteskop.IntegrationTests/
 ```
@@ -112,6 +115,7 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 | `GET /api/ledger/summary`, `/api/ledger/units` (+ `/{unitId}`) | Daire carisi: bakiye, açık borçlar, işleyen tazminat, hesap ekstresi | ✔ (SiteFinance) |
 | `/api/cash-accounts`, `/api/cash-categories` | Kasa/banka hesapları (bakiyeli) ve gelir/gider kategorileri | ✔ (SiteFinance) |
 | `/api/cash-entries` (+ `{id}/reverse`) | Gider ve aidat dışı gelir; iptal ters kayıtla | ✔ (SiteFinance) |
+| `/api/announcements` (+ `unread-count`, `{id}/read`, `{id}/readers`, `{id}/attachments`) | Duyurular: herkes kendisine gidenleri okur; yayınlama/düzenleme ve okuyan listesi yönetim kadrosuna | ✔ (SiteMember / SiteStaff) |
 | `POST /api/{units,blocks,members,residents}/bulk-delete` | Toplu silme `{ "ids": [...] }` (en fazla 500, hep-ya-da-hiç) | ✔ (SiteManagement) |
 
 **Telefon:** Kullanıcı/üye telefonu ve site telefonu isteğe bağlıdır; doluysa `(999) 999 99 99` biçiminde olmalıdır (aksi hâlde 400; alan `phoneNumber`, sitede `phone`). Boş değer null saklanır.
@@ -137,6 +141,12 @@ vardır; varsayılan hesap pasife alınamaz ve silinemez. Hareketi olan hesap ve
 pasife alınır; pasif hesaba/kategoriye kayıt yapılamaz (400). Gelir/gider kayıtları değiştirilemez; iptal eksi
 tutarlı, aynı tarihli ters kayıttır.
 
+**Duyuru kuralları:** Duyuru tüm siteye ya da seçili bloklara gider; blok duyurusunu yalnızca o blokta halen oturan
+sakinler görür. Yayın tarihi ileri ise zamanlanmış, bitiş tarihi geçmişse süresi dolmuş sayılır; sakinler ikisini de
+göremez (404). Sabit duyuru yayındayken en üstte durur. Ekler: duyuru başına en fazla 5, dosya başına 10 MB; PDF, görsel,
+Word, Excel, PowerPoint, TXT. Okundu bilgisi `POST /api/announcements/{id}/read` ile tutulur; okuma sayıları ve okuyan
+listesi yalnızca yönetim kadrosuna, kat maliki ve kiracılar üzerinden verilir.
+
 **Sakin kuralları:** Üye siteden çıkarıldığında (tekli veya toplu) güncel sakin kayıtları silinmez; aynı işlemde
 bugünün tarihiyle (Türkiye saati) kapatılır ve geçmiş korunur. Kapalı bir kayıt, kullanıcı artık üye değilse
 `PUT /api/residents/{id}` ile yeniden güncel yapılamaz (400).
@@ -150,6 +160,7 @@ ConnectionStrings__Default=Host=...;Database=...;Username=...;Password=...
 Jwt__Key=<en az 32 karakterlik rastgele anahtar>
 Cors__AllowedOrigins__0=https://panel.ornek.com
 Seed__SuperAdmin__Email=...   Seed__SuperAdmin__Password=...   (yalnızca ilk kurulumda)
+Storage__LocalPath=/app/data/files   (yüklenen dosyalar; kalıcı bir diske/volume'a bağlayın)
 ```
 
 Migration'lar üretimde `Database:MigrateOnStartup=true` ile veya `dotnet ef database update` ile uygulanabilir.

@@ -1,0 +1,84 @@
+# 1. Başlarken
+
+[← İçindekiler](README.md)
+
+## Giriş yapma
+
+1. Tarayıcıda Siteteskop adresini açın. **Hoş geldiniz** ekranı gelir.
+2. **E-posta** ve **Şifre** alanlarını doldurun. Şifrenizi görmek için alanın sağındaki göz simgesine tıklayın.
+3. **Giriş yap** butonuna basın.
+
+**Güvenlik kuralları**
+
+- Şifre 5 kez üst üste yanlış girilirse hesap **10 dakika** kilitlenir. Süre dolunca yeniden deneyebilirsiniz.
+- Çok kısa sürede çok sayıda giriş denemesi yapılırsa sistem bir süre yeni denemeleri reddeder. Bir dakika bekleyip tekrar deneyin.
+- Şifre en az **8 karakter** olmalı, en az bir **rakam** ve bir **küçük harf** içermelidir.
+- Oturumunuz siz kullandıkça kendiliğinden yenilenir. Uygulamayı 7 gün hiç açmazsanız yeniden giriş yapmanız gerekir.
+
+**Çıkış yapmak için:** sağ üstteki baş harflerinizin yazdığı yuvarlak simgeye tıklayın ve **Çıkış yap**'ı seçin.
+
+> Şifrenizi unuttuysanız site yöneticinize ya da sistem yöneticisine başvurun. Uygulamada şu an "şifremi unuttum"
+> bağlantısı yoktur. Şifre, sistem yöneticisi tarafından **Kullanıcılar** sayfasından yenilenir.
+
+## Ekranın bölümleri
+
+- **Sol menü:** Rolünüze göre yalnızca kullanabileceğiniz sayfalar görünür. **Yönetim** başlığının altında Siteler ve
+  Kullanıcılar bulunur. Mobilde menüyü sol üstteki ☰ simgesiyle açarsınız.
+- **Üst çubuk, site seçici:** Birden fazla siteye üyeyseniz, hangi sitede çalıştığınızı buradan seçersiniz.
+  **Tüm sayfalar seçili sitenin verisini gösterir.** Site değiştirdiğinizde ekrandaki bilgiler o siteye göre yenilenir.
+- **Üst çubuk, rol etiketi:** Seçili sitedeki rolünüzü gösterir (ör. *Site Yöneticisi*).
+- **Listeler:** Tablolarda arama kutusu ve filtreler bulunur. Sayfa başına 25, 50 veya 100 satır gösterebilirsiniz.
+  Satırın sonundaki göz simgesi (**Detay**) kaydın ayrıntısını açar. Bazı listelerde satıra çift tıklamak da aynı işi görür.
+
+## Roller ve yetkiler
+
+Bir kullanıcının **her sitede ayrı bir rolü** olur. Örneğin bir kişi A sitesinde *Site Yöneticisi*, B sitesinde *Kat Maliki*
+olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü vardır.
+
+| Sayfa / işlem | Sistem Yöneticisi | Site Yöneticisi | Muhasebeci | Personel | Kat Maliki / Kiracı |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Genel Bakış | ✅ | ✅ | ✅ | ✅ | ✅ (son duyurular) |
+| Duyurular: **okuma** | ✅ | ✅ | ✅ | ✅ | ✅ (kendisine gidenler) |
+| Duyurular: **yayınlama, düzenleme, silme, kim okudu** | ✅ | ✅ | ✅ | ✅ | – |
+| Bloklar, Bağımsız Bölümler, Sakinler & Üyeler: **görüntüleme** | ✅ | ✅ | ✅ | ✅ | – |
+| Bloklar, Bağımsız Bölümler, Sakinler & Üyeler: **ekleme, düzenleme, silme** | ✅ | ✅ | – | – | – |
+| Aidat & Tahakkuk, Tahsilatlar, Daire Carileri | ✅ | ✅ | ✅ | – | – |
+| Kasa & Banka, Gelir & Gider | ✅ | ✅ | ✅ | – | – |
+| Siteler: site bilgilerini düzenleme | ✅ | ✅ (kendi sitesi) | – | – | – |
+| Siteler: yeni site, silme, pasife alma | ✅ | – | – | – | – |
+| Kullanıcılar | ✅ | – | – | – | – |
+
+> Kat maliki ve kiracılar şimdilik **Genel Bakış** ve **Duyurular** sayfalarını görür. Kendi aidat borçlarını görme ve
+> talepler sonraki modüllerle gelecek.
+
+## İlk kurulum: adım adım
+
+Yeni bir siteyi kullanıma almak için önerilen sıra:
+
+1. **Siteyi oluşturun** (sistem yöneticisi): *Yönetim › Siteler › **Yeni site***. Bkz. [Siteler](02-siteler.md).
+2. **Site yöneticisini ekleyin:** Üst çubuktan yeni siteyi seçin ve *Sakinler & Üyeler › **Üye ekle*** ile yöneticiyi
+   *Site Yöneticisi* rolüyle ekleyin.
+3. **Blokları oluşturun:** *Bloklar › **Yeni blok***. Tek binalı bir apartmanda da bir blok açılır (ör. "A Blok" ya da apartmanın adı).
+4. **Bağımsız bölümleri oluşturun:** Blok kartındaki **Toplu birim ekle** ile katları ve daireleri tek seferde açın.
+   Bkz. [Bloklar ve bağımsız bölümler](03-bloklar-ve-bagimsiz-bolumler.md).
+5. **m² ve arsa paylarını girin:** Aidatı m²'ye veya arsa payına göre dağıtacaksanız her bölüm için bu bilgiler eksiksiz
+   olmalıdır. **Genel Bakış**'taki *Arsa payı kontrolü* kartı eksikleri gösterir.
+6. **Sakinleri ekleyin:** Malik ve kiracıları üye olarak ekleyip dairelerine bağlayın. Bkz. [Sakinler ve üyeler](04-sakinler-ve-uyeler.md).
+7. **Kasa ve banka hesaplarını tanımlayın:** Sistem varsayılan bir **Kasa** hesabı açar. Banka hesaplarınızı ekleyin.
+   Bkz. [Kasa & banka](07-kasa-banka-gelir-gider.md).
+8. **Aidatı tahakkuk ettirin:** *Aidat & Tahakkuk › **Yeni tahakkuk***. Bkz. [Aidat ve tahakkuk](05-aidat-ve-tahakkuk.md).
+9. **Sakinlere duyurun:** *Duyurular › **Yeni duyuru*** ile ilk duyurunuzu yayınlayın. Bkz. [Duyurular](09-duyurular.md).
+10. **Ödemeleri kaydedin:** *Tahsilatlar › **Yeni tahsilat*** ya da daire carisinden **Tahsilat al**.
+   Bkz. [Tahsilat ve daire carileri](06-tahsilat-ve-daire-carileri.md).
+
+## Genel Bakış sayfası
+
+Yönetici, muhasebeci ve personel bu sayfada seçili sitenin özetini görür:
+
+- **Bağımsız bölüm**, **Blok**, **Üye / sakin** sayıları ve **Toplam brüt alan** (altında net alan).
+- **Birim dağılımı:** daire, dükkan, ofis gibi türlerin sayısı ve oranı.
+- **Arsa payı kontrolü:** Bütün bölümlerin arsa payı girilmiş ve payların toplamı 1 ise yeşil *"Arsa payları tutarlı"*
+  mesajı görünür. Değilse uyarı çıkar; payı girilmiş ve eksik bölüm sayıları ile toplam pay gösterilir.
+
+Sayfanın altında herkes için **Son duyurular** kartı bulunur. Kat malikleri ve kiracılar bu sayfada son duyuruları ve bir
+karşılama mesajı görür.

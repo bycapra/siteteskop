@@ -17,6 +17,8 @@ import PaymentsIcon from '@mui/icons-material/PaymentsOutlined'
 import WalletIcon from '@mui/icons-material/AccountBalanceWalletOutlined'
 import BankIcon from '@mui/icons-material/AccountBalanceOutlined'
 import SwapVertIcon from '@mui/icons-material/SwapVertOutlined'
+import CampaignIcon from '@mui/icons-material/CampaignOutlined'
+import { useUnreadAnnouncements } from '../../modules/announcements/queries'
 import { NAVY } from '../../app/theme'
 import { useAuth } from '../auth/AuthContext'
 import { useSite } from '../site/SiteContext'
@@ -24,10 +26,11 @@ import { roleLabels } from '../i18n/tr'
 
 const DRAWER = 264
 
-interface NavItem { to: string; label: string; icon: ReactNode; show: (s: ReturnType<typeof useSite>) => boolean }
+interface NavItem { to: string; label: string; icon: ReactNode; show: (s: ReturnType<typeof useSite>) => boolean; badge?: 'announcements' }
 
 const mainNav: NavItem[] = [
   { to: '/', label: 'Genel Bakış', icon: <DashboardOutlined />, show: () => true },
+  { to: '/duyurular', label: 'Duyurular', icon: <CampaignIcon />, show: (s) => !!s.activeSite, badge: 'announcements' },
   { to: '/bloklar', label: 'Bloklar', icon: <DomainIcon />, show: (s) => s.isStaff },
   { to: '/birimler', label: 'Bağımsız Bölümler', icon: <MeetingRoomIcon />, show: (s) => s.isStaff },
   { to: '/uyeler', label: 'Sakinler & Üyeler', icon: <GroupsIcon />, show: (s) => s.isStaff },
@@ -55,6 +58,7 @@ function Brand() {
 
 function NavSection({ title, items, onNavigate }: { title?: string; items: NavItem[]; onNavigate: () => void }) {
   const site = useSite()
+  const unread = useUnreadAnnouncements()
   const visible = items.filter((i) => i.show(site))
   if (!visible.length) return null
   return (
@@ -81,6 +85,10 @@ function NavSection({ title, items, onNavigate }: { title?: string; items: NavIt
         >
           <ListItemIcon>{i.icon}</ListItemIcon>
           <ListItemText primary={i.label} slotProps={{ primary: { sx: { fontWeight: 600, fontSize: 14.5 } } }} />
+          {i.badge === 'announcements' && !!unread.data && (
+            <Chip size="small" label={unread.data > 99 ? '99+' : unread.data} aria-label={`${unread.data} okunmamış duyuru`}
+              sx={{ height: 20, minWidth: 24, fontSize: 11.5, fontWeight: 700, bgcolor: '#3B82F6', color: '#fff' }} />
+          )}
         </ListItemButton>
       ))}
     </List>

@@ -16,6 +16,7 @@ import { StatCard } from '../../shared/ui/StatCard'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { fmtNumber, unitTypeLabels } from '../../shared/i18n/tr'
 import type { UnitType } from '../../shared/api/types'
+import { LatestAnnouncements } from '../announcements/LatestAnnouncements'
 
 export function DashboardPage() {
   const { user } = useAuth()
@@ -56,7 +57,10 @@ export function DashboardPage() {
       <PageHeader title={`Merhaba, ${firstName}`} subtitle={activeSite ? `${activeSite.name} — genel durum` : undefined} />
 
       {!isStaff ? (
-        <Card><EmptyState icon={<ApartmentIcon />} title={`${activeSite?.name} sitesine hoş geldiniz`} text="Aidat, duyuru ve talepleriniz yakında burada olacak." /></Card>
+        <Stack spacing={3}>
+          <LatestAnnouncements limit={6} />
+          <Card><EmptyState icon={<ApartmentIcon />} title={`${activeSite?.name} sitesine hoş geldiniz`} text="Aidat borcunuz ve talepleriniz yakında burada olacak." /></Card>
+        </Stack>
       ) : (
         <Stack spacing={3}>
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' } }}>
@@ -102,6 +106,8 @@ export function DashboardPage() {
               )}
             </Card>
           </Box>
+
+          <LatestAnnouncements />
         </Stack>
       )}
     </>

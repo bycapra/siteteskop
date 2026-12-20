@@ -10,6 +10,8 @@ COPY src/Siteteskop.Shared/Siteteskop.Shared.csproj src/Siteteskop.Shared/
 COPY src/Modules/Identity/Siteteskop.Modules.Identity.csproj src/Modules/Identity/
 COPY src/Modules/Sites/Siteteskop.Modules.Sites.csproj src/Modules/Sites/
 COPY src/Modules/Dues/Siteteskop.Modules.Dues.csproj src/Modules/Dues/
+COPY src/Modules/Treasury/Siteteskop.Modules.Treasury.csproj src/Modules/Treasury/
+COPY src/Modules/Announcements/Siteteskop.Modules.Announcements.csproj src/Modules/Announcements/
 COPY src/Siteteskop.Api/Siteteskop.Api.csproj src/Siteteskop.Api/
 RUN dotnet restore src/Siteteskop.Api/Siteteskop.Api.csproj
 
@@ -21,6 +23,9 @@ WORKDIR /app
 # aspnet imajı varsayılan olarak 8080 portunu dinler (ASPNETCORE_HTTP_PORTS=8080).
 ENV ASPNETCORE_ENVIRONMENT=Production
 COPY --from=build /app .
+# Yüklenen dosyalar (duyuru ekleri) için; compose bu klasöre kalıcı bir volume bağlar.
+RUN mkdir -p /app/data/files && chown -R $APP_UID /app/data
+ENV Storage__LocalPath=/app/data/files
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Siteteskop.Api.dll"]

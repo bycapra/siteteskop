@@ -6,6 +6,7 @@ Apartman ve site yönetimleri için çoklu site (SaaS) destekli yönetim uygulam
 |--------------|-----------------------------------------------------------|
 | `backend/`   | .NET 10 Web API + PostgreSQL — bkz. [backend/README.md](backend/README.md) |
 | `frontend/`  | React + TypeScript + MUI — bkz. [frontend/README.md](frontend/README.md) |
+| `kullanim_kilavuzu/` | Son kullanıcı kılavuzu — bkz. [kullanim_kilavuzu/README.md](kullanim_kilavuzu/README.md) |
 
 Frontend ve backend bağımsız projelerdir; yalnızca HTTP API (`/api/...`) üzerinden konuşurlar.
 

@@ -19,6 +19,7 @@ import { LedgerPage } from '../modules/ledger/LedgerPage'
 import { UnitLedgerPage } from '../modules/ledger/UnitLedgerPage'
 import { CashAccountsPage } from '../modules/treasury/CashAccountsPage'
 import { CashEntriesPage } from '../modules/treasury/CashEntriesPage'
+import { AnnouncementsPage } from '../modules/announcements/AnnouncementsPage'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30_000 } },
@@ -43,6 +44,7 @@ export function App() {
               <Route element={<ProtectedRoute />}>
                 <Route element={<SiteProvider><AppLayout /></SiteProvider>}>
                   <Route index element={<DashboardPage />} />
+                  <Route path="duyurular" element={<AnnouncementsPage />} />
                   <Route element={<RequireRole allow={(s) => s.isStaff} />}>
                     <Route path="bloklar" element={<BlocksPage />} />
                     <Route path="birimler" element={<UnitsPage />} />

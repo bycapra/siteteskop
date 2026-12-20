@@ -24,7 +24,13 @@ public interface IUnitDirectory
 
     /// <summary>Geçerli bölüm tiplerinin adları (ör. Apartment, Shop).</summary>
     IReadOnlyList<string> UnitTypes { get; }
+
+    /// <summary>Aktif sitenin blokları (ada göre sıralı; silinmişler hariç).</summary>
+    Task<IReadOnlyList<BlockInfo>> ListBlocksAsync(CancellationToken ct = default);
 }
+
+/// <summary>Diğer modüllerin ihtiyaç duyduğu blok bilgisi.</summary>
+public sealed record BlockInfo(Guid Id, string Name);
 
 /// <summary>
 /// Bağımsız bölüm silinmeden önce çağrılır; bölüme bağlı kayıt tutan modüller (ör. tahakkuk) uygular

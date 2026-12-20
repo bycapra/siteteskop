@@ -42,8 +42,11 @@ services:
       Seed__SuperAdmin__Email: ${ADMIN_EMAIL:?ADMIN_EMAIL .env içinde tanımlanmalı}
       Seed__SuperAdmin__Password: ${ADMIN_PASSWORD:?ADMIN_PASSWORD .env içinde tanımlanmalı}
       Seed__SuperAdmin__FullName: ${ADMIN_FULL_NAME:-Sistem Yöneticisi}
+      Storage__LocalPath: /app/data/files
       # Web aynı origin'den /api'yi proxy'lediği için CORS gerekmez; farklı bir origin'den
       # çağıracaksanız Cors__AllowedOrigins__0=https://... ekleyin.
+    volumes:
+      - files:/app/data/files   # duyuru ekleri
     networks: [internal]
 
   web:
@@ -58,6 +61,7 @@ services:
 
 volumes:
   pgdata:
+  files:
 
 networks:
   internal:

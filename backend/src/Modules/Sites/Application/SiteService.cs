@@ -188,4 +188,10 @@ internal sealed class UnitDirectory(AppDbContext db) : IUnitDirectory
                 u.GrossArea, u.NetArea, u.LandShareNumerator, u.LandShareDenominator))
             .ToList();
     }
+
+    public async Task<IReadOnlyList<BlockInfo>> ListBlocksAsync(CancellationToken ct = default)
+    {
+        var rows = await db.Set<Block>().AsNoTracking().Select(b => new BlockInfo(b.Id, b.Name)).ToListAsync(ct);
+        return rows.OrderBy(b => b.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+    }
 }

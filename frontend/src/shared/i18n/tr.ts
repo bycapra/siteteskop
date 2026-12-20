@@ -1,5 +1,5 @@
 import type {
-  AccrualKind, AccrualStatus, AllocationKind, AmountBasis, CashAccountType, CashEntryKind, CashEntryStatus, DistributionMethod, LedgerEntryType, ManagementType, PaymentMethod,
+  AccrualKind, AccrualStatus, AllocationKind, AmountBasis, AnnouncementImportance, AnnouncementStatus, CashAccountType, CashEntryKind, CashEntryStatus, DistributionMethod, LedgerEntryType, ManagementType, PaymentMethod,
   PaymentStatus, ResidencyType, SiteRole, UnitType,
 } from '../api/types'
 
@@ -91,3 +91,19 @@ export const cashEntryStatusLabels: Record<CashEntryStatus, string> = { Active: 
 
 /** IBAN'ı 4'lü gruplar: TR33 0006 1005 ... */
 export const fmtIban = (iban: string | null) => (iban ? iban.replace(/(.{4})/g, '$1 ').trim() : '—')
+
+// ---------- Duyurular ----------
+
+export const importanceLabels: Record<AnnouncementImportance, string> = { Normal: 'Normal', Important: 'Önemli', Urgent: 'Acil' }
+export const importances: AnnouncementImportance[] = ['Normal', 'Important', 'Urgent']
+export const announcementStatusLabels: Record<AnnouncementStatus, string> = {
+  Published: 'Yayında', Scheduled: 'Zamanlanmış', Expired: 'Süresi doldu',
+}
+
+/** ISO zaman -> "20 Ara 2026 14:30" */
+export const fmtDateTime = (iso: string | null) =>
+  iso ? new Date(iso).toLocaleString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'
+
+/** Dosya boyutu: 1,2 MB */
+export const fmtSize = (bytes: number) =>
+  bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${fmtNumber(bytes / 1024, 0)} KB` : `${fmtNumber(bytes / 1024 / 1024, 1)} MB`

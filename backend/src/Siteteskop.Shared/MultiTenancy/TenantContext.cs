@@ -40,7 +40,13 @@ public interface ISiteMembershipResolver
 {
     Task<SiteRole?> GetRoleAsync(Guid userId, Guid siteId, CancellationToken ct = default);
     Task<IReadOnlyList<Guid>> GetSiteIdsAsync(Guid userId, CancellationToken ct = default);
+
+    /// <summary>Sitenin üyeleri (pasif kullanıcılar dahil; <see cref="SiteMemberInfo.IsActive"/> ile ayırt edilir).</summary>
+    Task<IReadOnlyList<SiteMemberInfo>> ListMembersAsync(Guid siteId, CancellationToken ct = default);
 }
+
+/// <summary>Diğer modüllerin ihtiyaç duyduğu üye bilgisi.</summary>
+public sealed record SiteMemberInfo(Guid UserId, string FullName, string Email, SiteRole Role, bool IsActive);
 
 /// <summary>Site varlık/isim bilgisi. Sites modülü tarafından uygulanır.</summary>
 public interface ISiteDirectory
@@ -59,4 +65,13 @@ public interface ISiteResidency
     /// Değişiklikleri yalnızca bağlama ekler; kaydetmek (ve böylece işlemi atomik tutmak) çağıranın işidir.
     /// </summary>
     Task<int> EndResidenciesAsync(Guid siteId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default);
+
+    /// <summary>
+    /// Aktif sitenin güncel sakin kayıtları (çıkış tarihi boş ya da ileride). <paramref name="userId"/> verilirse
+    /// yalnızca o kullanıcınınkiler.
+    /// </summary>
+    Task<IReadOnlyList<CurrentResidentInfo>> ListCurrentAsync(Guid? userId = null, CancellationToken ct = default);
 }
+
+/// <summary>Güncel bir sakinlik kaydı: kim, hangi bölümde, hangi blokta.</summary>
+public sealed record CurrentResidentInfo(Guid UserId, Guid UnitId, Guid BlockId, string BlockName, string UnitNumber);

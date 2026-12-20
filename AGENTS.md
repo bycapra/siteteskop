@@ -16,6 +16,7 @@ buildings and residential complexes ("site yönetimi"). Features are added **mod
 | `backend/`   | .NET 10 Web API, PostgreSQL, EF Core, ASP.NET Identity + JWT |
 | `frontend/`  | Vite + React + TypeScript + MUI (see `frontend/README.md`)   |
 | `docker-compose.full.yml` | Full stack (postgres + api + web/nginx); needs `.env` (see `.env.example`); project name `siteteskop-full` |
+| `kullanim_kilavuzu/` | End-user manual in Turkish (Markdown), one file per menu area; see "User manual" below |
 | `docker-compose.yml` | Local PostgreSQL 17 (db/user `siteteskop`, password `siteteskop_dev`, port 5432) |
 
 Frontend and backend are **fully independent projects** (own README, `.gitignore`, dependencies,
@@ -77,6 +78,7 @@ backend/
       Sites/                   sites, blocks, units (bağımsız bölüm), residents
       Dues/                    accruals (aidat/tahakkuk), payments (tahsilat), unit ledger (cari), late fees
       Treasury/                cash/bank accounts (kasa/banka), expense & other-income entries (gider/gelir), categories
+      Announcements/           announcements (duyurular): audience, schedule, pin, importance, attachments, read tracking
   tests/Siteteskop.IntegrationTests/
 ```
 
@@ -86,7 +88,8 @@ Each module is a class library with `Domain/ Application/ Infrastructure/ Endpoi
 through interfaces declared in Shared and implemented by the owning module (examples:
 `ISiteMembershipResolver` is implemented by Identity, `ISiteDirectory`, `ISiteResidency` and `IUnitDirectory` by Sites,
 `IUnitDeletionGuard` and `ICashMovementSource` by Dues, `ICashAccountDirectory` by Treasury).
-Shared also holds cross-cutting rules: `Shared/Validation` (`PhoneRules`, `IbanRules`) and `Shared/Domain/SiteClock` (today, UTC+3).
+Shared also holds cross-cutting rules: `Shared/Validation` (`PhoneRules`, `IbanRules`) and `Shared/Domain/SiteClock` (today, UTC+3),
+and cross-cutting infrastructure: `Shared/Files/IFileStorage` (uploaded files; `LocalFileStorage` writes to `Storage:LocalPath`).
 
 ### Adding a module
 
@@ -95,7 +98,7 @@ Shared also holds cross-cutting rules: `Shared/Validation` (`PhoneRules`, `IbanR
    `services.AddValidatorsFromAssembly(..., includeInternalTypes: true)`.
 3. Put EF mappings in `IEntityTypeConfiguration<T>` classes inside the module (scanned automatically).
 4. Add `new <Name>Module()` to the `modules` array at the top of `Program.cs`.
-5. Create a migration, write integration tests, update `backend/README.md` and this file.
+5. Create a migration, write integration tests, update `backend/README.md`, this file and the user manual (`kullanim_kilavuzu/`).
 
 ### Persistence rules
 
@@ -182,7 +185,9 @@ Shared also holds cross-cutting rules: `Shared/Validation` (`PhoneRules`, `IbanR
 `appsettings.json` intentionally has empty secrets. `Jwt:Key` (≥ 32 chars) is validated on start.
 Development values are in `appsettings.Development.json`. Keys: `ConnectionStrings:Default`,
 `Jwt:*`, `Database:MigrateOnStartup`, `Database:SeedOnStartup`, `Seed:SuperAdmin:*`,
-`Cors:AllowedOrigins` (dev: `http://localhost:5173`), `RateLimiting:AuthPermitPerMinute`, `Serilog`.
+`Cors:AllowedOrigins` (dev: `http://localhost:5173`), `RateLimiting:AuthPermitPerMinute`, `Serilog`,
+`Storage:LocalPath` (uploads; default `<content root>/data/files`, gitignored; Docker: `/app/data/files` on the `files` volume;
+tests use a temp folder).
 
 ### Packages
 
@@ -269,6 +274,26 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
   `/api/cash-entries` (list → `{ items, totalCount, page, pageSize, totals: { income, expense, net } }` with `kind`,
   `accountId`, `categoryId`, `from`, `to`, `status`, `search`; `GET {id}`; `POST`; `POST {id}/reverse`).
 
+## Announcements (duyurular)
+
+- Module `Announcements`. `Announcement` (`ITenantEntity`, editable, soft delete): title, body (≤ 10 000), `Importance`
+  Normal | Important | Urgent, `IsPinned`, `PublishAt` (empty → now), optional `ExpiresAt` (> PublishAt), `BlockIds`
+  (`uuid[]`; empty = whole site). Status is derived: `Scheduled` (PublishAt in future), `Expired`, else `Published`.
+  `AnnouncementRead` (one per announcement+user, filtered unique index) and `AnnouncementAttachment` (≤ 5 per announcement,
+  ≤ 10 MB each, extension whitelist; content type is set by the server, file name sanitized; content in `IFileStorage`).
+- Visibility: staff (`SiteStaff` roles + SuperAdmin) see everything. Residents see only published ones targeted to the
+  whole site or to a block where they **currently** live (`ISiteResidency.ListCurrentAsync`); anything else → 404
+  (detail, read, attachment download).
+- Read stats (`readCount`/`audienceCount`, `GET {id}/readers`) are for staff only; the audience is the site's active
+  Owner/Tenant members reached by the announcement (`ISiteMembershipResolver.ListMembersAsync` + current residencies).
+  Staff are not counted. Opening the detail in the UI calls `POST {id}/read`.
+- Endpoints `/api/announcements` (group policy `SiteMember`; writes + readers need `SiteStaff`): list (paged; `search`,
+  `status` (staff only), `importance`, `unreadOnly`; pinned-and-published first, then newest), `GET unread-count`,
+  `GET {id}`, `POST {id}/read` (204, idempotent), `GET {id}/readers`, `POST`, `PUT {id}`, `DELETE {id}`,
+  `POST {id}/attachments` (multipart field `files`, antiforgery disabled — JWT API), `GET|DELETE {id}/attachments/{attId}`.
+- Hand-written FKs in `AddAnnouncements`: `site_id → sites` on the three tables, `announcement_reads.user_id → users`.
+- nginx `client_max_body_size` is 12m for uploads; the UI uploads one file per request.
+
 ## Domain notes (Turkish property management)
 
 - **Bağımsız bölüm (Unit):** an independent unit (daire/apartment, dükkan/shop, ofis, depo, otopark).
@@ -288,7 +313,7 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
 
 - **Phase 1:** ✅ Auth + site structure · ✅ Residents (sakinler) · ✅ Dues/accrual (aidat/tahakkuk) ·
   ✅ Collections & unit ledger (tahsilat/cari) · ✅ Expenses & cash/bank (gider, kasa/banka) ·
-  Announcements · Dashboard
+  ✅ Announcements (duyurular) · Dashboard
 - **Phase 2:** Maintenance requests (arıza/talep) · Common-area reservations · Staff/tasks ·
   Document archive · Reports (PDF/Excel)
 - **Phase 3:** Online payment · SMS/e-mail/push · Polls & general assembly · Visitors/parcels ·
@@ -305,12 +330,24 @@ Development values are in `appsettings.Development.json`. Keys: `ConnectionStrin
   create with live allocation preview, detail + reverse), Unit ledgers (`/cari` balances + summary, `/cari/:unitId` open items,
   statement, "Tahsilat al"), Treasury (`/kasa-banka` account cards + form, `/gelir-gider` entries with totals, form,
   detail + reverse, categories dialog; hooks in `modules/treasury/queries.ts`); after ledger changes call
-  `invalidateLedger(qc)` (`shared/api/invalidate.ts`); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+  `invalidateLedger(qc)` (`shared/api/invalidate.ts`); Announcements (`/duyurular` for every member: cards, detail marks read,
+  staff form with blocks/schedule/pin/importance/attachments, readers tab; unread badge in the nav and "Son duyurular" on the
+  dashboard; hooks in `modules/announcements/queries.ts`, call `invalidateAnnouncements(qc)` after changes); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
 - Design: blue palette (primary `#2563EB`, navy sidebar), Inter + Plus Jakarta Sans. Turkish UI; enum labels in `shared/i18n/tr.ts`.
 - New backend modules (dues, collections, ...) get a matching `src/modules/<feature>` folder + nav item in `AppLayout.tsx`.
+
+## User manual (`kullanim_kilavuzu/`)
+
+- Turkish, end-user facing (site managers, accountants, staff, admins); no API/DB/code terms. Rules for writing it are at the
+  bottom of `kullanim_kilavuzu/README.md`.
+- **Keep it in sync in the same change:** any user-visible feature that is added, changed or removed updates the manual.
+  A new module gets a new `NN-<name>.md` file plus rows in the README's contents and module-status tables; update the
+  role table in `01-baslarken.md`, `10-sik-sorulan-sorular.md` and `sozluk.md` when relevant.
+- Button/field names are written in **bold** exactly as on screen, so re-check labels in the frontend when they change.
 
 ## Working agreements
 
 - Don't commit secrets. Dev-only credentials live solely in `appsettings.Development.json` / `docker-compose.yml`.
 - Keep `dotnet build` warning-free and `dotnet test` green before committing.
 - When adding or changing endpoints, rules or conventions, update `backend/README.md` and this file.
+- When a user-visible behaviour changes, update `kullanim_kilavuzu/` in the same commit.
