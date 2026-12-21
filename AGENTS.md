@@ -82,6 +82,7 @@ backend/
       Dues/                    accruals (aidat/tahakkuk), payments (tahsilat), unit ledger (cari), late fees
       Treasury/                cash/bank accounts (kasa/banka), expense & other-income entries (gider/gelir), categories
       Announcements/           announcements (duyurular): audience, schedule, pin, importance, attachments, read tracking
+      Reservations/            common areas and hourly reservations
       Maintenance/             maintenance requests (arıza/talep): status flow, assignment, comments/internal notes, attachments, expense links
   tests/Siteteskop.IntegrationTests/
 ```
@@ -338,6 +339,16 @@ tests use a temp folder).
 - Hand-written FKs in `AddMaintenance`: `site_id → sites` (5 tables), `unit_id → units`, `reporter_user_id`/`assignee_user_id → users`,
   `cash_entry_id → cash_entries`.
 
+## Reservations (ortak alan rezervasyonları)
+
+- `Reservations` owns tenant-scoped `CommonArea` and `Reservation`. SiteMember reads the calendar, books for self
+  and cancels own future slots. SiteManagement manages areas, sees names and may cancel any future slot in the site.
+- `/api/common-areas` GET, POST, PUT {id}. `/api/reservations` GET day?areaId=&date=, GET mine (paged), POST, DELETE {id}.
+  One hour per booking, today through day 29 (UTC+3), immediate confirmation. Serialize writes per site with an advisory
+  lock and enforce slot uniqueness via filtered index. Cancellation is soft delete. Protect ongoing and upcoming bookings
+  when changing availability. AddReservations includes manual FKs to sites and users.
+- Frontend `/rezervasyonlar` in `modules/reservations`, query keys under reservations and active site ID.
+
 ## Domain notes (Turkish property management)
 
 - **Bağımsız bölüm (Unit):** an independent unit (daire/apartment, dükkan/shop, ofis, depo, otopark).
@@ -358,7 +369,7 @@ tests use a temp folder).
 - **Phase 1:** ✅ Auth + site structure · ✅ Residents (sakinler) · ✅ Dues/accrual (aidat/tahakkuk) ·
   ✅ Collections & unit ledger (tahsilat/cari) · ✅ Expenses & cash/bank (gider, kasa/banka) ·
   ✅ Announcements (duyurular) · ✅ Dashboard (genel bakış)
-- **Phase 2:** ✅ Maintenance requests (arıza/talep) · Common-area reservations · Staff/tasks ·
+- **Phase 2:** ✅ Maintenance requests (arıza/talep) · ✅ Common-area reservations · Staff/tasks ·
   Document archive · Reports (PDF/Excel)
 - **Phase 3:** Online payment · SMS/e-mail/push · Polls & general assembly · Visitors/parcels ·
   Meter-based cost sharing · Resident mobile app
@@ -397,7 +408,7 @@ tests use a temp folder).
   bottom of `kullanim_kilavuzu/README.md`.
 - **Keep it in sync in the same change:** any user-visible feature that is added, changed or removed updates the manual.
   A new module gets a new `NN-<name>.md` file plus rows in the README's contents and module-status tables; update the
-  role table in `01-baslarken.md`, `11-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
+  role table in `01-baslarken.md`, `12-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
   chapter: renumber it when a new module chapter is added (it has no `help=` links).
 - Button/field names are written in **bold** exactly as on screen, so re-check labels in the frontend when they change.
 - Every chapter starts with frontmatter `baslik` (title in the Help menu) and `roller`

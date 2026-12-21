@@ -23,6 +23,7 @@
     <ProjectReference Include="..\Modules\Treasury\Siteteskop.Modules.Treasury.csproj" />
     <ProjectReference Include="..\Modules\Announcements\Siteteskop.Modules.Announcements.csproj" />
     <ProjectReference Include="..\Modules\Maintenance\Siteteskop.Modules.Maintenance.csproj" />
+    <ProjectReference Include="..\Modules\Reservations\Siteteskop.Modules.Reservations.csproj" />
   </ItemGroup>
 
 </Project>

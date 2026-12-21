@@ -19,6 +19,7 @@ import BankIcon from '@mui/icons-material/AccountBalanceOutlined'
 import SwapVertIcon from '@mui/icons-material/SwapVertOutlined'
 import CampaignIcon from '@mui/icons-material/CampaignOutlined'
 import MenuBookIcon from '@mui/icons-material/MenuBookOutlined'
+import EventIcon from '@mui/icons-material/EventAvailableOutlined'
 import BuildIcon from '@mui/icons-material/BuildOutlined'
 import { useUnreadAnnouncements } from '../../modules/announcements/queries'
 import { useMaintenanceSummary } from '../../modules/maintenance/queries'
@@ -35,6 +36,7 @@ const mainNav: NavItem[] = [
   { to: '/', label: 'Genel Bakış', icon: <DashboardOutlined />, show: () => true },
   { to: '/duyurular', label: 'Duyurular', icon: <CampaignIcon />, show: (s) => !!s.activeSite, badge: 'announcements' },
   { to: '/talepler', label: 'Arıza & Talepler', icon: <BuildIcon />, show: (s) => !!s.activeSite, badge: 'maintenance' },
+  { to: '/rezervasyonlar', label: 'Rezervasyonlar', icon: <EventIcon />, show: (s) => !!s.activeSite },
   { to: '/bloklar', label: 'Bloklar', icon: <DomainIcon />, show: (s) => s.isStaff },
   { to: '/birimler', label: 'Bağımsız Bölümler', icon: <MeetingRoomIcon />, show: (s) => s.isStaff },
   { to: '/uyeler', label: 'Sakinler & Üyeler', icon: <GroupsIcon />, show: (s) => s.isStaff },

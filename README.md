@@ -32,5 +32,5 @@ Veri `siteteskop-full_pgdata` hacminde tutulur (geliştirme compose'undan ayrıd
 ## Yol haritası
 
 - **Faz 1:** ✅ Yetki + Site yapısı · Sakinler · Aidat/Tahakkuk · Tahsilat/Cari · Gider & Kasa/Banka · Duyurular · Dashboard
-- **Faz 2:** Arıza/Talep · Rezervasyon · Personel/Görev · Belge arşivi · Raporlar
+- **Faz 2:** ✅ Arıza/Talep · ✅ Rezervasyon · Personel/Görev · Belge arşivi · Raporlar
 - **Faz 3:** Online ödeme · SMS/e-posta/push · Anket/Genel kurul · Ziyaretçi/Kargo · Sayaç paylaştırma · Sakin mobil

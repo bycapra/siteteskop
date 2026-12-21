@@ -44,6 +44,7 @@ src/
     Dues/                  Aidat/tahakkuk, tahsilat, daire carisi
     Treasury/              Kasa/banka, gelir/gider
     Announcements/         Duyurular (hedef, zamanlama, ekler, okundu takibi)
+    Reservations/          Ortak alanlar ve saatlik rezervasyonlar
     Maintenance/           Arıza/talepler (durum akışı, atama, yazışma, ekler, gider bağlama)
 tests/
   Siteteskop.IntegrationTests/
@@ -121,6 +122,8 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 | `GET /api/cash-entries/monthly?months=12` | Son N ayın (1–24) aylık gelir ve gider toplamları | ✔ (SiteFinance) |
 | `/api/announcements` (+ `unread-count`, `{id}/read`, `{id}/readers`, `{id}/attachments`) | Duyurular: herkes kendisine gidenleri okur; yayınlama/düzenleme ve okuyan listesi yönetim kadrosuna | ✔ (SiteMember / SiteStaff) |
 | `/api/maintenance-requests` (+ `summary`, `unit-options`, `reporters`, `assignees`, `{id}/status`, `{id}/assignment`, `{id}/comments`, `{id}/attachments`, `{id}/expenses`) | Arıza/talepler: sakin kendi talepleri + ortak alan talepleri; yönetim kadrosu hepsi; atama, iptal ve gider bağlama yönetici/muhasebeci | ✔ (SiteMember / SiteStaff / SiteFinance) |
+| `/api/common-areas` | GET takvim ve alanlar, POST yeni alan, PUT {id} düzenleme | ✔ (SiteMember, yazma SiteManagement) |
+| `/api/reservations` | GET day?areaId=&date=, GET mine (sayfalı), POST, DELETE {id} | ✔ (SiteMember) |
 | `/api/maintenance-categories` | Arıza/talep kategorileri (ilk kullanımda hazır liste); yazma yönetici/muhasebeci | ✔ (SiteMember / SiteFinance) |
 | `POST /api/{units,blocks,members,residents}/bulk-delete` | Toplu silme `{ "ids": [...] }` (en fazla 500, hep-ya-da-hiç) | ✔ (SiteManagement) |
 
@@ -152,6 +155,12 @@ sakinler görür. Yayın tarihi ileri ise zamanlanmış, bitiş tarihi geçmişs
 göremez (404). Sabit duyuru yayındayken en üstte durur. Ekler: duyuru başına en fazla 5, dosya başına 10 MB; PDF, görsel,
 Word, Excel, PowerPoint, TXT. Okundu bilgisi `POST /api/announcements/{id}/read` ile tutulur; okuma sayıları ve okuyan
 listesi yalnızca yönetim kadrosuna, kat maliki ve kiracılar üzerinden verilir.
+
+**Ortak alan rezervasyonları** — Yönetici alanı `name`, `opens` (0–23), `closes` (1–24), `isActive` ile tanımlar.
+Üye `areaId`, `date` ve `hour` ile kendisi için bir saat ayırır. Türkiye saatinde bugün dahil 30 gün içinde henüz
+başlamamış saatler seçilebilir. Site bazlı işlem kilidi ve benzersiz indeks çifte kaydı önler (409). İptal için
+başlangıçtan önce rezervasyon sahibi veya site yöneticisi olmak gerekir. Yalnız yöneticiler diğer üyelerin adını görebilir.
+Devam eden veya yaklaşan rezervasyonu kapsam dışı bırakan alan değişiklikleri 409 döner.
 
 **Arıza/talep kuralları:** Talep bir bağımsız bölüme (`unitId`) ya da ortak alana (boş) açılır; sitede artan bir numarası
 olur. Sakin yalnızca halen oturduğu bölüm için açar (400 `unitId`); yönetim kadrosu herhangi bir bölüm için ve bir üye

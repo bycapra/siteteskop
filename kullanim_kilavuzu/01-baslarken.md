@@ -54,6 +54,8 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Yardım › Kullanım Kılavuzu | ✅ | ✅ | ✅ | ✅ | ✅ (kendisini ilgilendiren bölümler) |
 | Duyurular: **okuma** | ✅ | ✅ | ✅ | ✅ | ✅ (kendisine gidenler) |
 | Duyurular: **yayınlama, düzenleme, silme, kim okudu** | ✅ | ✅ | ✅ | ✅ | – |
+| **Rezervasyonlar** · Kendi adına rezervasyon ve iptal | ✅ | ✅ | ✅ | ✅ | ✅ |
+| **Rezervasyonlar** · Alan ayarları ve diğer üyelerin rezervasyonlarını iptal | ✅ | ✅ | – | – | – |
 | Arıza & Talepler: **talep açma, yazışma** | ✅ | ✅ | ✅ | ✅ | ✅ (kendi bölümü ve ortak alan) |
 | Arıza & Talepler: **görüntüleme** | ✅ | ✅ | ✅ | ✅ | kendi talepleri ve ortak alan talepleri |
 | Arıza & Talepler: **işleme alma, çözüldü, iç not** | ✅ | ✅ | ✅ | ✅ | – |
@@ -66,7 +68,7 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Siteler: yeni site, silme, pasife alma | ✅ | – | – | – | – |
 | Kullanıcılar | ✅ | – | – | – | – |
 
-> Kat maliki ve kiracılar **Genel Bakış**, **Duyurular**, **Arıza & Talepler** ve **Kullanım Kılavuzu** sayfalarını görür.
+> Kat maliki ve kiracılar **Genel Bakış**, **Duyurular**, **Arıza & Talepler**, **Rezervasyonlar** ve **Kullanım Kılavuzu** sayfalarını görür.
 > Genel Bakış'ta oturdukları bölümün borcunu ve aktif taleplerini görürler.
 
 ## İlk kurulum: adım adım

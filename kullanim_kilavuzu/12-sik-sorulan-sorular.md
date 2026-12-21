@@ -3,7 +3,7 @@ baslik: Sık sorulan sorular
 roller: herkes
 ---
 
-# 11. Sık sorulan sorular
+# 12. Sık sorulan sorular
 
 [← İçindekiler](README.md)
 
@@ -87,3 +87,7 @@ kişi ve yönetim yazabilir. Talebi açanın adı diğer sakinlere gösterilmez.
 
 ### Talebin masrafını göremiyorum.
 **Masraf** kartını yalnızca site yöneticisi ve muhasebeci görür. Personel ve sakinler masraf bilgisini görmez.
+
+### Seçtiğim saat neden dolu görünüyor?
+Siz onaylamadan önce başka bir üye aynı saati ayırmış olabilir. **Rezervasyonlarım** listesini kontrol edin.
+Kayıt yoksa [Rezervasyonlar](11-rezervasyonlar.md) sayfasından başka bir saat seçin.

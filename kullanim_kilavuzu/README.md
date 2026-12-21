@@ -20,7 +20,8 @@ muhasebeciler, personel, sakinler ve sistem yöneticileri içindir. Her bölüm 
 | 8 | [Kullanıcılar](08-kullanicilar.md) | Yönetim › Kullanıcılar | Sistem yöneticisi |
 | 9 | [Duyurular](09-duyurular.md) | Duyurular | Herkes okur; yönetici, muhasebeci, personel yayınlar |
 | 10 | [Arıza ve talepler](10-ariza-ve-talepler.md) | Arıza & Talepler | Herkes açar ve takip eder; yönetim kadrosu yürütür |
-| 11 | [Sık sorulan sorular](11-sik-sorulan-sorular.md) | – | Herkes |
+| 11 | [Ortak alan rezervasyonları](11-rezervasyonlar.md) | Rezervasyonlar | Herkes, alan ayarları yöneticilere açık |
+| 12 | [Sık sorulan sorular](12-sik-sorulan-sorular.md) | – | Herkes |
 | – | [Sözlük](sozluk.md): tahakkuk, mahsup, avans, arsa payı… | – | Herkes |
 
 ## Modül durumu
@@ -35,7 +36,8 @@ muhasebeciler, personel, sakinler ve sistem yöneticileri içindir. Her bölüm 
 | Duyurular | ✅ Kullanımda |
 | Genel bakış (mali özet, aylık grafik, sakinin kendi borcu) | ✅ Kullanımda |
 | Arıza ve talepler (durum takibi, atama, yazışma, fotoğraf, masraf) | ✅ Kullanımda |
-| Ortak alan rezervasyonu, personel/görevler, belge arşivi, raporlar (PDF/Excel) | 🗓️ Sonraki aşama |
+| Ortak alan rezervasyonu | ✅ Kullanımda |
+| Personel/görevler, belge arşivi, raporlar (PDF/Excel) | 🗓️ Sonraki aşama |
 | Online ödeme, SMS/e-posta bildirimi, sakin mobil uygulaması | 🗓️ Sonraki aşama |
 
 ## Önemli ilke: mali kayıtlar silinmez, iptal edilir

@@ -20,6 +20,7 @@ import { UnitLedgerPage } from '../modules/ledger/UnitLedgerPage'
 import { CashAccountsPage } from '../modules/treasury/CashAccountsPage'
 import { CashEntriesPage } from '../modules/treasury/CashEntriesPage'
 import { AnnouncementsPage } from '../modules/announcements/AnnouncementsPage'
+import { ReservationsPage } from '../modules/reservations/ReservationsPage'
 import { MaintenancePage } from '../modules/maintenance/MaintenancePage'
 import { MaintenanceDetailPage } from '../modules/maintenance/MaintenanceDetailPage'
 import { HelpPage } from '../modules/help/HelpPage'
@@ -48,6 +49,7 @@ export function App() {
                 <Route element={<SiteProvider><AppLayout /></SiteProvider>}>
                   <Route index element={<DashboardPage />} />
                   <Route path="duyurular" element={<AnnouncementsPage />} />
+                  <Route path="rezervasyonlar" element={<ReservationsPage />} />
                   <Route path="talepler" element={<MaintenancePage />} />
                   <Route path="talepler/:id" element={<MaintenanceDetailPage />} />
                   <Route path="yardim" element={<HelpPage />} />
