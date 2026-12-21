@@ -6,6 +6,7 @@ import { EmptyState } from '../../shared/ui/EmptyState'
 import { fmtDay, fmtMoney, residencyLabels } from '../../shared/i18n/tr'
 import type { MyUnitLedger } from '../../shared/api/types'
 import { useMyLedger } from './queries'
+import { StatementButton } from '../reports/StatementButton'
 
 function Figure({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
@@ -28,6 +29,8 @@ function UnitCard({ item }: { item: MyUnitLedger }) {
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mb: 2 }}>
         <Typography variant="h6">{unit.blockName} / {unit.unitNumber}</Typography>
         <Chip size="small" label={residencyLabels[item.relation]} />
+        <Box sx={{ flexGrow: 1 }} />
+        <StatementButton size="small" url={`/api/reports/my-statement/${unit.unitId}`} />
       </Stack>
       <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, mb: 2 }}>
         <Figure {...balance} />

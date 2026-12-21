@@ -19,6 +19,7 @@ import { LedgerPage } from '../modules/ledger/LedgerPage'
 import { UnitLedgerPage } from '../modules/ledger/UnitLedgerPage'
 import { CashAccountsPage } from '../modules/treasury/CashAccountsPage'
 import { CashEntriesPage } from '../modules/treasury/CashEntriesPage'
+import { ReportsPage } from '../modules/reports/ReportsPage'
 import { AnnouncementsPage } from '../modules/announcements/AnnouncementsPage'
 import { ReservationsPage } from '../modules/reservations/ReservationsPage'
 import { MaintenancePage } from '../modules/maintenance/MaintenancePage'
@@ -66,6 +67,7 @@ export function App() {
                     <Route path="cari/:unitId" element={<UnitLedgerPage />} />
                     <Route path="kasa-banka" element={<CashAccountsPage />} />
                     <Route path="gelir-gider" element={<CashEntriesPage />} />
+                    <Route path="raporlar" element={<ReportsPage />} />
                   </Route>
                   <Route element={<RequireRole allow={(s) => s.isSuperAdmin || s.canManage} />}>
                     <Route path="siteler" element={<SitesPage />} />

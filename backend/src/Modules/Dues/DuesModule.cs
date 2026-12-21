@@ -5,8 +5,10 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Siteteskop.Modules.Dues.Application;
+using Siteteskop.Modules.Dues.Domain;
 using Siteteskop.Shared.Finance;
 using Siteteskop.Shared.Modules;
+using Siteteskop.Shared.Reports;
 using Siteteskop.Shared.Security;
 using Siteteskop.Shared.SiteStructure;
 using Siteteskop.Shared.Web;
@@ -26,6 +28,7 @@ public sealed class DuesModule : IModule
         services.AddScoped<AccrualService>();
         services.AddScoped<PaymentService>();
         services.AddScoped<LedgerService>();
+        services.AddScoped<DuesReportService>();
         services.AddScoped<ICashMovementSource, PaymentCashMovementSource>();
         services.AddScoped<IUnitDeletionGuard, AccrualUnitDeletionGuard>();
         services.AddValidatorsFromAssembly(typeof(DuesModule).Assembly, includeInternalTypes: true);
@@ -111,5 +114,43 @@ public sealed class DuesModule : IModule
             .WithTags("Ledger")
             .RequireAuthorization(Policies.SiteMember)
             .WithSummary("Giriş yapan kullanıcının halen oturduğu bölümlerin bakiyesi ve açık borçları.");
+
+        var r = app.MapGroup("/api/reports").WithTags("Reports")
+            .RequireAuthorization(Policies.SiteFinance)
+            .WithDescription("Resmi belge olarak raporlar: ?format=pdf (varsayılan) | xlsx; dosya döner.");
+
+        r.MapGet("/debtors", async (Guid? blockId, string? format, DuesReportService svc, CancellationToken ct) =>
+                ReportRequest.ToResult(await svc.DebtorsAsync(blockId, ReportRequest.ParseFormat(format), ct)))
+            .WithSummary("Borçlu listesi (bugün itibarıyla, en çok borçlu önce).");
+
+        r.MapGet("/unit-statement/{unitId:guid}", async (Guid unitId, DateOnly? from, DateOnly? to, string? format,
+                DuesReportService svc, CancellationToken ct) =>
+            {
+                var fmt = ReportRequest.ParseFormat(format);
+                var (f, t) = ReportRequest.ValidatePeriod(from, to);
+                return ReportRequest.ToResult(await svc.UnitStatementAsync(unitId, f, t, fmt, ct));
+            })
+            .WithSummary("Bölüm hesap ekstresi: devreden bakiye, dönem hareketleri, açık kalemler.");
+
+        r.MapGet("/collections", async (DateOnly? from, DateOnly? to, Guid? accountId, PaymentMethod? method, string? format,
+                DuesReportService svc, CancellationToken ct) =>
+            {
+                var fmt = ReportRequest.ParseFormat(format);
+                var (f, t) = ReportRequest.ValidatePeriod(from, to);
+                return ReportRequest.ToResult(await svc.CollectionsAsync(f, t, accountId, method, fmt, ct));
+            })
+            .WithSummary("Dönemin tahsilat dökümü (iptaller işaretli, toplam net).");
+
+        // Sakinin kendi ekstresi: finans yetkisi gerekmez, yalnızca halen oturduğu bölüm.
+        app.MapGet("/api/reports/my-statement/{unitId:guid}", async (Guid unitId, DateOnly? from, DateOnly? to, string? format,
+                DuesReportService svc, CancellationToken ct) =>
+            {
+                var fmt = ReportRequest.ParseFormat(format);
+                var (f, t) = ReportRequest.ValidatePeriod(from, to);
+                return ReportRequest.ToResult(await svc.MyStatementAsync(unitId, f, t, fmt, ct));
+            })
+            .WithTags("Reports")
+            .RequireAuthorization(Policies.SiteMember)
+            .WithSummary("Giriş yapan sakinin oturduğu bölümün ekstresi (giriş tarihinden itibaren).");
     }
 }

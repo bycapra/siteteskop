@@ -70,6 +70,7 @@ backend/
       Domain/                  BaseEntity, ITenantEntity
       Identity/                AppUser, AppRole, SystemRoles, SiteRole enum
       MultiTenancy/            ITenantContext, TenantMiddleware, ISiteMembershipResolver, ISiteDirectory
+      Reports/                 report document model, PDF (QuestPDF) + Excel (ClosedXML) renderers, embedded Noto Sans fonts
       Security/                ICurrentUser, AppClaims, Policies + SiteRoleHandler
       SiteStructure/           IUnitDirectory, IUnitDeletionGuard (cross-module unit access)
       Persistence/             AppDbContext (single context), IDataSeeder
@@ -349,6 +350,36 @@ tests use a temp folder).
   when changing availability. AddReservations includes manual FKs to sites and users.
 - Frontend `/rezervasyonlar` in `modules/reservations`, query keys under reservations and active site ID.
 
+## Reports (raporlar, PDF/Excel)
+
+- **Placement rule:** no Reports module. Each report is built in the module that owns its data, from the same code the
+  screens use (never a second calculation): Dues → `DuesReportService` (debtors, unit statement, my statement,
+  collections), Treasury → `TreasuryReportService` (income-expense). Rendering is business-free in `Shared/Reports`:
+  `ReportDocument` (header + sections `ReportTable` / `ReportKeyValues` / `ReportNote` / `ReportSignatures`),
+  `ReportRenderer.Render(doc, format, fileBaseName)`, `ReportFormatting` (tr-TR: `1.234,56 ₺`, `dd.MM.yyyy`, ASCII `Slug`
+  for file names), `IReportHeaderFactory` (active site name/address via `ISiteDirectory.GetHeaderAsync`, creator from
+  `ICurrentUser.FullName`, time UTC+3).
+- Request rules (`ReportRequest`): `?format=pdf` (default) | `xlsx`, else 400 `format`. `from`/`to` required except for
+  the debtor list; `from ≤ to`, `to ≤ today`, span ≤ 5 years (400 with Turkish messages). Files are returned with
+  `Results.File` (`Content-Disposition` with `filename` and `filename*`); nothing is stored.
+- Endpoints (`.WithTags("Reports")`, all `GET`): `/api/reports/debtors?blockId=` (same set/order as
+  `/api/ledger/units?onlyDebtors=true&sort=debt`; total debt = balance + late fee due), `/api/reports/unit-statement/{unitId}`,
+  `/api/reports/collections?accountId=&method=` (oldest first; reversal rows show the reversed receipt no),
+  `/api/reports/income-expense?accountId=` (dues collections via `ICashMovementSource.SumCollectedAsync` + categories with
+  non-zero net, signature boxes for Yönetici/Denetçi) — all `SiteFinance`; `/api/reports/my-statement/{unitId}` —
+  `SiteMember`, only the caller's current unit (else 404); the period starts no earlier than the earliest `MoveInDate`
+  of the caller's current records for that unit (`CurrentResidentInfo.MoveInDate`), everything before is the opening
+  balance (user decision); `from` after clamping > `to` → 400 `from`. If any record has no `MoveInDate`, no clamp.
+- Statement = `LedgerService.GetUnitAsync` entries: opening = balance of the last entry before `from`, period rows, closing,
+  open items as of today, `DueNow`.
+- QuestPDF runs under the **Community licence** (`Settings.License` in `PdfReportRenderer`): free for companies under
+  1M USD yearly revenue; the user accepted this. Fonts are embedded resources (`Reports/Fonts`, OFL) and
+  `UseSystemFonts = false`, so the Debian `aspnet` image needs no font packages (verified in Docker).
+- Frontend: `/raporlar` (`modules/reports`, finance roles): period + presets, account filter, `ReportCard` per report;
+  `StatementButton` ("Ekstre indir", this year) on `/cari/:unitId` and on the resident `MyLedger` card;
+  `shared/api/download.ts` `downloadFile` (blob, file name from `Content-Disposition`, error blob → JSON for `getErrorMessage`).
+- Tests: `ReportRendererTests` (no DB) and `ReportTests` (read the Excel output with ClosedXML and compare with the screen endpoints).
+
 ## Domain notes (Turkish property management)
 
 - **Bağımsız bölüm (Unit):** an independent unit (daire/apartment, dükkan/shop, ofis, depo, otopark).
@@ -369,8 +400,8 @@ tests use a temp folder).
 - **Phase 1:** ✅ Auth + site structure · ✅ Residents (sakinler) · ✅ Dues/accrual (aidat/tahakkuk) ·
   ✅ Collections & unit ledger (tahsilat/cari) · ✅ Expenses & cash/bank (gider, kasa/banka) ·
   ✅ Announcements (duyurular) · ✅ Dashboard (genel bakış)
-- **Phase 2:** ✅ Maintenance requests (arıza/talep) · ✅ Common-area reservations · Staff/tasks ·
-  Document archive · Reports (PDF/Excel)
+- **Phase 2:** ✅ Maintenance requests (arıza/talep) · ✅ Common-area reservations · ✅ Reports (PDF/Excel) ·
+  Staff/tasks · Document archive
 - **Phase 3:** Online payment · SMS/e-mail/push · Polls & general assembly · Visitors/parcels ·
   Meter-based cost sharing · Resident mobile app
 
@@ -394,7 +425,7 @@ tests use a temp folder).
   composer with internal note + files, status buttons from `actions.transitions`, assignment dialog, image thumbnails,
   finance-only "Masraf" card linking Gelir-Gider expenses (reuses `CashEntryFormDialog`), categories dialog; nav badge =
   open count for staff / awaiting confirmation for residents; `MaintenanceWidget` on the dashboard; hooks in
-  `modules/maintenance/queries.ts`, call `invalidateMaintenance(qc)` after changes); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+  `modules/maintenance/queries.ts`, call `invalidateMaintenance(qc)` after changes); Reports (`/raporlar`, see "Reports" above); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
   Help (`/yardim`, `/yardim/:slug`, `modules/help`): renders `kullanim_kilavuzu/*.md` (imported at build time through the
   `@kilavuz` Vite alias, `react-markdown` + `remark-gfm`), chapters filtered by the frontmatter `roller`, search, print view
   `/yardim/tumu` ("PDF olarak kaydet"), "Word olarak indir" when the docx exists (`npm run kilavuz:docx` makes it locally in
@@ -408,7 +439,7 @@ tests use a temp folder).
   bottom of `kullanim_kilavuzu/README.md`.
 - **Keep it in sync in the same change:** any user-visible feature that is added, changed or removed updates the manual.
   A new module gets a new `NN-<name>.md` file plus rows in the README's contents and module-status tables; update the
-  role table in `01-baslarken.md`, `12-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
+  role table in `01-baslarken.md`, `13-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
   chapter: renumber it when a new module chapter is added (it has no `help=` links).
 - Button/field names are written in **bold** exactly as on screen, so re-check labels in the frontend when they change.
 - Every chapter starts with frontmatter `baslik` (title in the Help menu) and `roller`

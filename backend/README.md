@@ -37,7 +37,7 @@ Testler Testcontainers ile geçici bir PostgreSQL container'ı açar; Docker ça
 ```
 src/
   Siteteskop.Api/          Giriş noktası: Program.cs, modül listesi, migration'lar
-  Siteteskop.Shared/       Ortak çekirdek: BaseEntity, AppDbContext, multi-tenancy, yetki, hata modeli
+  Siteteskop.Shared/       Ortak çekirdek: BaseEntity, AppDbContext, multi-tenancy, yetki, hata modeli, rapor çizimi (PDF/Excel)
   Modules/
     Identity/              Giriş, token, kullanıcılar, site üyelikleri
     Sites/                 Siteler, bloklar, bağımsız bölümler, sakinler
@@ -173,6 +173,13 @@ açık talebini geri çeker, çözülen talebi onaylar (Kapandı) ya da itiraz e
 sakinler görmez. Ekler: talep başına 10, dosya başına 10 MB (duyurularla aynı tür listesi). Gelir-Gider'deki gider kayıtları
 talebe bağlanır (bir gider tek talebe; iptal kaydı bağlanamaz); masraf yalnızca yönetici/muhasebeciye gösterilir, iptal
 edilmiş gider toplama katılmaz. Talebi olan bölüm silinemez (409).
+
+**Raporlar** — `GET /api/reports/...` dosya döner; `?format=pdf` (varsayılan) veya `xlsx`. Finans rolleri:
+`debtors` (bugün itibarıyla, ekrandaki borçlu listesiyle aynı), `unit-statement/{unitId}`, `collections`, `income-expense`
+(`from`, `to` zorunlu; `from ≤ to`, `to` bugünden ileri değil, en çok 5 yıl; `accountId` isteğe bağlı). Sakin:
+`my-statement/{unitId}` yalnızca halen oturduğu bölüm için (değilse 404); dönem giriş tarihinden başlar, öncesi devreden
+bakiyedir. Rapor her istekte yeniden üretilir, saklanmaz. PDF QuestPDF (Community lisansı), Excel ClosedXML ile üretilir;
+fontlar derlemeye gömülüdür.
 
 **Sakin kuralları:** Üye siteden çıkarıldığında (tekli veya toplu) güncel sakin kayıtları silinmez; aynı işlemde
 bugünün tarihiyle (Türkiye saati) kapatılır ve geçmiş korunur. Kapalı bir kayıt, kullanıcı artık üye değilse

@@ -3,7 +3,7 @@ baslik: Sık sorulan sorular
 roller: herkes
 ---
 
-# 12. Sık sorulan sorular
+# 13. Sık sorulan sorular
 
 [← İçindekiler](README.md)
 
@@ -91,3 +91,15 @@ kişi ve yönetim yazabilir. Talebi açanın adı diğer sakinlere gösterilmez.
 ### Seçtiğim saat neden dolu görünüyor?
 Siz onaylamadan önce başka bir üye aynı saati ayırmış olabilir. **Rezervasyonlarım** listesini kontrol edin.
 Kayıt yoksa [Rezervasyonlar](11-rezervasyonlar.md) sayfasından başka bir saat seçin.
+
+### Gelir-gider tablosunu genel kurulda imzalatmak istiyorum.
+[Raporlar](12-raporlar.md) sayfasında dönemi seçip **Gelir-gider tablosu** kartından **PDF indir**e basın. Belgenin
+sonunda yönetici ve denetçi için imza kutuları bulunur.
+
+### Kiracı ekstresinde taşınmadan önceki borçları neden satır satır göremiyor?
+Sakinin ekstresi bölüme giriş tarihinden başlar. Önceki dönemin hareketleri önceki sakine aittir; toplamları
+**Devreden bakiye** satırında görünür. Ayrıntılı ekstreyi yönetim **Raporlar** sayfasından alabilir.
+
+### Aynı dönemin raporu farklı tutar gösteriyor.
+Raporlar her indirildiğinde o anki kayıtlardan hazırlanır. Arada bir tahsilat, gider veya tahakkuk kaydedildiyse ya da
+iptal edildiyse rapor da değişir. Sunduğunuz belgenin bir kopyasını saklayın.

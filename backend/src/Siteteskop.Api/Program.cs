@@ -22,6 +22,7 @@ using Siteteskop.Shared.Files;
 using Siteteskop.Shared.Modules;
 using Siteteskop.Shared.MultiTenancy;
 using Siteteskop.Shared.Persistence;
+using Siteteskop.Shared.Reports;
 using Siteteskop.Shared.Security;
 
 // ---------------------------------------------------------------------------
@@ -49,6 +50,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, CurrentUser>();
 builder.Services.AddScoped<TenantContext>();
 builder.Services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
+builder.Services.AddScoped<IReportHeaderFactory, ReportHeaderFactory>();
 builder.Services.AddSingleton(new ModuleCatalog(modules));
 builder.Services.AddFileStorage();
 

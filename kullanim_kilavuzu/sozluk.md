@@ -15,7 +15,9 @@ roller: herkes
 | **Bakiye** | Bölümün güncel hesabı. Artı ise borç, eksi ise avanstır. Kasa ve banka hesaplarında ise hesaptaki para miktarıdır. |
 | **Brüt / net m²** | Bölümün brüt (duvarlar dahil) ve net (kullanım) alanı. Net alan brütten büyük olamaz. |
 | **Cari (daire carisi)** | Bir bölümün borç-alacak hesabı ve hareket dökümü (ekstre). |
+| **Devreden bakiye** | Ekstrede, seçilen dönem başlamadan önceki bütün hareketlerin bakiyesi. Dönem hareketleri bu tutarın üzerine eklenir. |
 | **Duyuru hedefi** | Duyurunun kimlere gittiği: *Tüm site* ya da seçilen bloklarda halen oturan sakinler. |
+| **Ekstre (hesap ekstresi)** | Bir bölümün belirli bir dönemdeki borç-alacak hareketlerini, devreden ve dönem sonu bakiyesini gösteren döküm. **Raporlar** sayfasından PDF veya Excel olarak alınır. |
 | **Gecikme tazminatı** | Vadesi geçen aidat anaparasına işleyen aylık %5 tazminat (KMK md. 20). Günlük ve basit hesaplanır. |
 | **İç not** | Arıza/talep yazışmasında yalnızca yönetim kadrosunun gördüğü not. Sakin göremez. |
 | **İptal kaydı (ters kayıt)** | Hatalı bir mali kaydı düzeltmek için yazılan, aynı tutarın eksisini içeren kayıt. Asıl kayıt silinmez. |

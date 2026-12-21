@@ -18,6 +18,9 @@ public interface ICurrentUser
     bool IsAuthenticated { get; }
     Guid? UserId { get; }
     bool IsSuperAdmin { get; }
+
+    /// <summary>Ad soyad (token'daki <c>name</c> claim'i).</summary>
+    string? FullName { get; }
 }
 
 public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
@@ -30,4 +33,6 @@ public sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
         Guid.TryParse(Principal?.FindFirstValue(AppClaims.UserId), out var id) ? id : null;
 
     public bool IsSuperAdmin => Principal?.IsInRole(SystemRoles.SuperAdmin) == true;
+
+    public string? FullName => Principal?.FindFirstValue(AppClaims.Name);
 }

@@ -64,6 +64,8 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Bloklar, Bağımsız Bölümler, Sakinler & Üyeler: **ekleme, düzenleme, silme** | ✅ | ✅ | – | – | – |
 | Aidat & Tahakkuk, Tahsilatlar, Daire Carileri | ✅ | ✅ | ✅ | – | – |
 | Kasa & Banka, Gelir & Gider | ✅ | ✅ | ✅ | – | – |
+| Raporlar (gelir-gider, borçlu listesi, ekstre, tahsilat dökümü) | ✅ | ✅ | ✅ | – | – |
+| Kendi bölümünün ekstresini indirme (Genel Bakış) | – | – | – | – | ✅ |
 | Siteler: site bilgilerini düzenleme | ✅ | ✅ (kendi sitesi) | – | – | – |
 | Siteler: yeni site, silme, pasife alma | ✅ | – | – | – | – |
 | Kullanıcılar | ✅ | – | – | – | – |
@@ -131,6 +133,9 @@ Sakinler halen oturdukları her bölüm için bir kart görür. Kartın başlı�
 - **Bugün ödenecek:** bugün ödenmesi gereken toplam, gecikme tazminatı dahil.
 - **Vadesi geçmiş** ve **Gecikme tazminatı**.
 - Açık borçların listesi: her borcun adı, son ödeme tarihi, kalan tutarı, kaç gün geciktiği ve işleyen tazminatı.
+
+Kartın sağ üstündeki **Ekstre indir** düğmesi bu yılın başından bugüne kadarki hesap ekstresini PDF veya Excel olarak
+indirir (bkz. [Sakinin kendi ekstresi](12-raporlar.md#sakinin-kendi-ekstresi)).
 
 Tutarlar sayfanın açıldığı günün tarihiyle hesaplanır. Ödemeler yönetim tarafından tahsilat olarak kaydedildikçe karta
 yansır. Bölüm bağlantısı olmayan bir sakin *"Size bağlı bir bağımsız bölüm yok"* mesajını görür; bu durumda site

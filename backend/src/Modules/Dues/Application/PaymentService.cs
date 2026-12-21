@@ -119,6 +119,23 @@ public sealed class PaymentService(AppDbContext db, IUnitDirectory units, ITenan
     public async Task<PagedResult<PaymentDto>> ListAsync(PaymentListQuery query, CancellationToken ct)
     {
         var page = new PageQuery(query.Page, query.PageSize);
+        var q = await FilterAsync(query, ct);
+        var total = await q.CountAsync(ct);
+        var paged = q.OrderByDescending(p => p.PaymentDate).ThenByDescending(p => p.CreatedAt)
+            .Skip(page.Skip).Take(page.SafePageSize);
+        return new PagedResult<PaymentDto>(await ProjectAsync(paged, ct), total, page.SafePage, page.SafePageSize);
+    }
+
+    /// <summary>Filtreye uyan tüm tahsilatlar (sayfasız), eskiden yeniye; raporlar için.</summary>
+    internal async Task<List<PaymentDto>> QueryAllAsync(PaymentListQuery query, CancellationToken ct)
+    {
+        // ProjectAsync ekran için yeniden eskiye sıralar; rapor eskiden yeniye ister.
+        var list = await ProjectAsync(await FilterAsync(query, ct), ct);
+        return list.OrderBy(p => p.PaymentDate).ThenBy(p => p.CreatedAt).ToList();
+    }
+
+    private async Task<IQueryable<Payment>> FilterAsync(PaymentListQuery query, CancellationToken ct)
+    {
         var q = db.Set<Payment>().AsQueryable();
         if (query.UnitId is { } unitId) q = q.Where(p => p.UnitId == unitId);
         if (query.AccountId is { } accountId) q = q.Where(p => p.AccountId == accountId);
@@ -146,11 +163,7 @@ public sealed class PaymentService(AppDbContext db, IUnitDirectory units, ITenan
                              || (p.Reference != null && EF.Functions.ILike(p.Reference, s))
                              || (receipt != null && p.ReceiptNo == receipt));
         }
-
-        var total = await q.CountAsync(ct);
-        var paged = q.OrderByDescending(p => p.PaymentDate).ThenByDescending(p => p.CreatedAt)
-            .Skip(page.Skip).Take(page.SafePageSize);
-        return new PagedResult<PaymentDto>(await ProjectAsync(paged, ct), total, page.SafePage, page.SafePageSize);
+        return q;
     }
 
     public async Task<PaymentDetailDto> GetAsync(Guid id, CancellationToken ct)
@@ -248,4 +261,9 @@ internal sealed class PaymentCashMovementSource(AppDbContext db) : ICashMovement
 
     public Task<bool> AnyForAccountAsync(Guid accountId, CancellationToken ct = default) =>
         db.Set<Payment>().AnyAsync(p => p.AccountId == accountId, ct);
+
+    public async Task<decimal> SumCollectedAsync(DateOnly from, DateOnly to, Guid? accountId, CancellationToken ct = default) =>
+        await db.Set<Payment>().AsNoTracking()
+            .Where(p => p.PaymentDate >= from && p.PaymentDate <= to && (accountId == null || p.AccountId == accountId))
+            .SumAsync(p => (decimal?)p.Amount, ct) ?? 0;
 }

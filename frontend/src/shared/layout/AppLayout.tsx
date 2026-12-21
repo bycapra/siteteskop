@@ -5,6 +5,7 @@ import {
   ListSubheader, Menu, MenuItem, Select, Stack, Toolbar, Typography, useMediaQuery, useTheme,
 } from '@mui/material'
 import MenuIcon from '@mui/icons-material/Menu'
+import AssessmentIcon from '@mui/icons-material/AssessmentOutlined'
 import DashboardOutlined from '@mui/icons-material/SpaceDashboardOutlined'
 import ApartmentIcon from '@mui/icons-material/ApartmentOutlined'
 import DomainIcon from '@mui/icons-material/DomainOutlined'
@@ -45,6 +46,7 @@ const mainNav: NavItem[] = [
   { to: '/cari', label: 'Daire Carileri', icon: <WalletIcon />, show: (s) => s.isFinance },
   { to: '/gelir-gider', label: 'Gelir & Gider', icon: <SwapVertIcon />, show: (s) => s.isFinance },
   { to: '/kasa-banka', label: 'Kasa & Banka', icon: <BankIcon />, show: (s) => s.isFinance },
+  { to: '/raporlar', label: 'Raporlar', icon: <AssessmentIcon />, show: (s) => s.isFinance },
 ]
 const helpNav: NavItem[] = [
   { to: '/yardim', label: 'Kullanım Kılavuzu', icon: <MenuBookIcon />, show: () => true },

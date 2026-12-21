@@ -30,14 +30,33 @@ public sealed class LedgerService(AppDbContext db, IUnitDirectory units, ISiteRe
         }
 
         var rows = filtered.Select(u => ToBalance(u, states.GetValueOrDefault(u.Id) ?? new UnitLedgerState(u.Id), today));
-        if (query.OnlyDebtors) rows = rows.Where(r => r.Balance > 0 || r.LateFeeDue > 0);
+        if (query.OnlyDebtors) rows = rows.Where(IsDebtor);
         if (string.Equals(query.Sort, "debt", StringComparison.OrdinalIgnoreCase))
-            rows = rows.OrderByDescending(r => r.Balance + r.LateFeeDue);
+            rows = rows.OrderByDescending(TotalDebt);
 
         var list = rows.ToList();
         return new PagedResult<UnitBalanceDto>(
             list.Skip(page.Skip).Take(page.SafePageSize).ToList(), list.Count, page.SafePage, page.SafePageSize);
     }
+
+    /// <summary>Borçlu bölümler, en çok borçlu önce: ekrandaki "yalnız borçlular + borca göre" listesinin sayfasız hali.</summary>
+    internal async Task<List<UnitBalanceDto>> DebtorsAsync(Guid? blockId, CancellationToken ct)
+    {
+        var today = SiteClock.Today();
+        var all = await units.ListAsync(null, ct);
+        var states = await LedgerLoader.LoadAsync(db, null, ct);
+        return all
+            .Where(u => blockId is null || u.BlockId == blockId)
+            .Select(u => ToBalance(u, states.GetValueOrDefault(u.Id) ?? new UnitLedgerState(u.Id), today))
+            .Where(IsDebtor)
+            .OrderByDescending(TotalDebt)
+            .ToList();
+    }
+
+    internal static bool IsDebtor(UnitBalanceDto b) => b.Balance > 0 || b.LateFeeDue > 0;
+
+    /// <summary>Toplam borç: bakiye (anapara − avans) + işlemiş gecikme tazminatı.</summary>
+    internal static decimal TotalDebt(UnitBalanceDto b) => b.Balance + b.LateFeeDue;
 
     public async Task<LedgerSummaryDto> SummaryAsync(CancellationToken ct)
     {
@@ -52,7 +71,7 @@ public sealed class LedgerService(AppDbContext db, IUnitDirectory units, ISiteRe
 
         return new LedgerSummaryDto(
             balances.Count,
-            balances.Count(b => b.Balance > 0 || b.LateFeeDue > 0),
+            balances.Count(IsDebtor),
             balances.Sum(b => b.OpenPrincipal),
             balances.Sum(b => b.OverduePrincipal),
             balances.Sum(b => b.LateFeeDue),
@@ -135,7 +154,7 @@ public sealed class LedgerService(AppDbContext db, IUnitDirectory units, ISiteRe
         .ToList();
 
     /// <summary>Hesap ekstresi: tahakkuklar ve tahsil edilen tazminat borç, tahsilatlar alacak; yürüyen bakiye.</summary>
-    private async Task<List<LedgerEntryDto>> EntriesAsync(Guid unitId, CancellationToken ct)
+    internal async Task<List<LedgerEntryDto>> EntriesAsync(Guid unitId, CancellationToken ct)
     {
         var lines = await db.Set<AccrualLine>().AsNoTracking().Where(l => l.UnitId == unitId)
             .Select(l => new { l.AccrualId, l.Amount, l.Accrual.Title, l.Accrual.AccrualDate, l.Accrual.CreatedAt, l.Accrual.ReversalOfId })

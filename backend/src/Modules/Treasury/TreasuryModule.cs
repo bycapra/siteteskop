@@ -8,6 +8,7 @@ using Siteteskop.Modules.Treasury.Application;
 using Siteteskop.Modules.Treasury.Domain;
 using Siteteskop.Shared.Finance;
 using Siteteskop.Shared.Modules;
+using Siteteskop.Shared.Reports;
 using Siteteskop.Shared.Security;
 using Siteteskop.Shared.Web;
 
@@ -23,6 +24,7 @@ public sealed class TreasuryModule : IModule
         services.AddScoped<CashAccountService>();
         services.AddScoped<CashCategoryService>();
         services.AddScoped<CashEntryService>();
+        services.AddScoped<TreasuryReportService>();
         services.AddScoped<ICashAccountDirectory, CashAccountDirectory>();
         services.AddScoped<ICashEntryDirectory, CashEntryDirectory>();
         services.AddValidatorsFromAssembly(typeof(TreasuryModule).Assembly, includeInternalTypes: true);
@@ -91,5 +93,16 @@ public sealed class TreasuryModule : IModule
             })
             .Validate<ReverseCashEntryRequest>()
             .WithSummary("Kaydı iptal et (ters kayıt).");
+
+        app.MapGet("/api/reports/income-expense", async (DateOnly? from, DateOnly? to, Guid? accountId, string? format,
+                TreasuryReportService svc, CancellationToken ct) =>
+            {
+                var fmt = ReportRequest.ParseFormat(format);
+                var (f, t) = ReportRequest.ValidatePeriod(from, to);
+                return ReportRequest.ToResult(await svc.IncomeExpenseAsync(f, t, accountId, fmt, ct));
+            })
+            .WithTags("Reports")
+            .RequireAuthorization(Policies.SiteFinance)
+            .WithSummary("Gelir-gider tablosu (kategori kırılımlı, net sonuç, imza alanı).");
     }
 }

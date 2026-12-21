@@ -141,7 +141,7 @@ internal sealed class SiteResidency(AppDbContext db) : ISiteResidency
         var q = db.Set<UnitResident>().AsNoTracking().Where(r => r.MoveOutDate == null || r.MoveOutDate > today);
         if (userId is { } uid) q = q.Where(r => r.UserId == uid);
         return await q
-            .Select(r => new CurrentResidentInfo(r.UserId, r.UnitId, r.Unit.BlockId, r.Unit.Block.Name, r.Unit.Number, r.Type == ResidencyType.Owner))
+            .Select(r => new CurrentResidentInfo(r.UserId, r.UnitId, r.Unit.BlockId, r.Unit.Block.Name, r.Unit.Number, r.Type == ResidencyType.Owner, r.MoveInDate))
             .ToListAsync(ct);
     }
 }

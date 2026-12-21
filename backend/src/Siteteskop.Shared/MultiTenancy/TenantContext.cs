@@ -53,7 +53,12 @@ public interface ISiteDirectory
 {
     Task<bool> ExistsAsync(Guid siteId, CancellationToken ct = default);
     Task<IReadOnlyDictionary<Guid, string>> GetNamesAsync(IEnumerable<Guid> siteIds, CancellationToken ct = default);
+
+    /// <summary>Belge başlığı için site adı ve adresi; site yoksa null.</summary>
+    Task<SiteHeaderInfo?> GetHeaderAsync(Guid siteId, CancellationToken ct = default);
 }
+
+public sealed record SiteHeaderInfo(string Name, string? Address, string? District, string? City);
 
 /// <summary>
 /// Sakinlik kayıtları üzerinde modüller arası işlemler. Sites modülü tarafından uygulanır.
@@ -74,4 +79,6 @@ public interface ISiteResidency
 }
 
 /// <summary>Güncel bir sakinlik kaydı: kim, hangi bölümde, hangi blokta; malik mi kiracı mı.</summary>
-public sealed record CurrentResidentInfo(Guid UserId, Guid UnitId, Guid BlockId, string BlockName, string UnitNumber, bool IsOwner);
+/// <param name="MoveInDate">Giriş tarihi; eski kayıtlarda boş olabilir.</param>
+public sealed record CurrentResidentInfo(
+    Guid UserId, Guid UnitId, Guid BlockId, string BlockName, string UnitNumber, bool IsOwner, DateOnly? MoveInDate);

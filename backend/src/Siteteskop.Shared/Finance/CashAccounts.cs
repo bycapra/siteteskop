@@ -27,6 +27,9 @@ public interface ICashMovementSource
     Task<IReadOnlyDictionary<Guid, decimal>> SumByAccountAsync(CancellationToken ct = default);
 
     Task<bool> AnyForAccountAsync(Guid accountId, CancellationToken ct = default);
+
+    /// <summary>Dönemdeki (iki uç dahil) girişlerin net toplamı (iptaller eksi tutarla düşülür); hesap verilirse yalnız o hesap.</summary>
+    Task<decimal> SumCollectedAsync(DateOnly from, DateOnly to, Guid? accountId, CancellationToken ct = default);
 }
 
 /// <summary>Diğer modüllerin ihtiyaç duyduğu gider/gelir kaydı bilgisi (ör. arıza talebine bağlanan gider).</summary>

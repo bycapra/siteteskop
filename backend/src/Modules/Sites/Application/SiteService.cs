@@ -158,6 +158,12 @@ internal sealed class SiteDirectory(AppDbContext db) : ISiteDirectory
             .Where(s => ids.Contains(s.Id))
             .ToDictionaryAsync(s => s.Id, s => s.Name, ct);
     }
+
+    public Task<SiteHeaderInfo?> GetHeaderAsync(Guid siteId, CancellationToken ct = default) =>
+        db.Set<Site>().AsNoTracking()
+            .Where(s => s.Id == siteId)
+            .Select(s => new SiteHeaderInfo(s.Name, s.Address, s.District, s.City))
+            .FirstOrDefaultAsync(ct);
 }
 
 /// <summary><see cref="IUnitDirectory"/> uygulaması: diğer modüllerin bağımsız bölüm bilgisine erişimi (site filtreli).</summary>

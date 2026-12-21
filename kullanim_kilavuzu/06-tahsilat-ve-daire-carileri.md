@@ -100,5 +100,7 @@ Listede bir satıra tıklayınca bölümün carisi açılır:
 - **Hesap ekstresi:** tarih sırasıyla bütün hareketler (tahakkuk, tahakkuk iptali, gecikme tazminatı, tahsilat, tahsilat
   iptali), **Borç**, **Alacak** ve yürüyen **Bakiye** sütunlarıyla.
 - Sağ üstteki **Tahsilat al** butonu bu bölüm için tahsilat formunu açar.
+- **Ekstre indir** butonu bu yılın başından bugüne kadarki ekstreyi PDF veya Excel olarak indirir. Başka bir dönem için
+  [Raporlar](12-raporlar.md#bölüm-hesap-ekstresi) sayfasını kullanın.
 
 **Bakiye nasıl hesaplanır?** Bakiye = tahakkuklar + tahsil edilen tazminat − tahsilatlar. Artı bakiye borç, eksi bakiye avanstır.

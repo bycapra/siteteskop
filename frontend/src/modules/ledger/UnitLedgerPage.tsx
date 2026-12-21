@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link as RouterLink, useParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Alert, Box, Button, Card, Chip, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Typography,
+  Alert, Box, Button, Card, Chip, Skeleton, Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography,
 } from '@mui/material'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import AddIcon from '@mui/icons-material/Add'
@@ -21,6 +21,7 @@ import { PaymentFormDialog } from '../payments/PaymentFormDialog'
 import { PaymentDetailDialog } from '../payments/PaymentDetailDialog'
 import { AccrualDetailDialog } from '../accruals/AccrualDetailDialog'
 import { BalanceText } from './LedgerPage'
+import { StatementButton } from '../reports/StatementButton'
 
 /** Tek bölümün carisi: özet, açık borçlar ve hesap ekstresi. */
 export function UnitLedgerPage() {
@@ -43,7 +44,12 @@ export function UnitLedgerPage() {
       <Button component={RouterLink} to="/cari" startIcon={<ArrowBackIcon />} color="inherit" sx={{ mb: 1 }}>Daire carileri</Button>
       <PageHeader help="06-tahsilat-ve-daire-carileri#bölüm-carisi" title={u ? `${u.blockName} / ${u.unitNumber}` : 'Bölüm carisi'}
         subtitle={u ? `${unitTypeLabels[u.unitType] ?? u.unitType} · ${u.floor}. kat · ${fmtDay(d!.asOf)} itibarıyla` : activeSite?.name}
-        actions={u && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setPayOpen(true)}>Tahsilat al</Button>} />
+        actions={u && (
+          <Stack direction="row" spacing={1}>
+            <StatementButton url={`/api/reports/unit-statement/${u.unitId}`} />
+            <Button variant="contained" startIcon={<AddIcon />} onClick={() => setPayOpen(true)}>Tahsilat al</Button>
+          </Stack>
+        )} />
 
       {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
       {q.isLoading && <Skeleton variant="rounded" height={320} />}
