@@ -281,6 +281,78 @@ public sealed class WorkTaskRecordTests(ApiFixture api)
         Assert.Equal(JsonValueKind.Null, row.GetProperty("assigneeName").ValueKind);
     }
 
+    private static async Task RemoveMemberAsync(HttpClient admin, Guid userId)
+    {
+        var members = await (await admin.GetAsync("/api/members")).ReadJsonAsync();
+        var list = members.ValueKind == JsonValueKind.Array ? members : members.GetProperty("items");
+        var membership = list.EnumerateArray().Single(m => m.GetProperty("userId").GetGuid() == userId).Id("membershipId");
+        Assert.Equal(HttpStatusCode.NoContent, (await admin.DeleteAsync($"/api/members/{membership}")).StatusCode);
+    }
+
+    [Fact]
+    public async Task History_keeps_former_assignee_name()
+    {
+        var (siteId, admin, _, _) = await SiteAsync();
+        var (_, bId) = await TestData.CreateMemberWithIdAsync(api, siteId, "Staff", "Burak Eski");
+        var id = await CreateAsync(admin, new { title = "B işi", kind = "Calendar", frequency = "Daily", assigneeUserId = bId });
+        await BackdateAsync(id, 3);
+        await RemoveMemberAsync(admin, bId);
+
+        var h = await (await admin.GetAsync($"{Base}/history?from={Iso(Today.AddDays(-3))}&to={Iso(Today)}&taskId={id}")).ReadJsonAsync();
+        var past = h.GetProperty("items").EnumerateArray().First(i => i.GetProperty("date").GetString() == Iso(Today.AddDays(-1)));
+        Assert.Equal("Burak Eski", past.GetProperty("assigneeName").GetString());
+
+        var task = await (await admin.GetAsync($"{Base}/{id}")).ReadJsonAsync();
+        Assert.Equal(JsonValueKind.Null, task.GetProperty("task").GetProperty("schedule").GetProperty("assigneeUserId").ValueKind);
+    }
+
+    [Fact]
+    public async Task Today_total_counts_only_today()
+    {
+        var (_, admin, staff, _) = await SiteAsync();
+        var daily = await CreateAsync(admin, Daily);
+        await BackdateAsync(daily, 2);
+        Assert.Equal(HttpStatusCode.Created, (await MarkAsync(staff, daily, date: Today.AddDays(-1))).StatusCode); // geç yapıldı
+        var interval = await CreateAsync(admin, new { title = "Filtre", kind = "Interval", intervalDays = 1 });
+        await BackdateAsync(interval, 5); // gecikmiş
+
+        var s = await (await staff.GetAsync($"{Base}/summary")).ReadJsonAsync();
+        Assert.Equal(1, s.GetProperty("todayTotal").GetInt32());
+        Assert.Equal(0, s.GetProperty("todayDone").GetInt32());
+        Assert.Equal(1, s.GetProperty("overdue").GetInt32());
+    }
+
+    [Fact]
+    public async Task Calendar_kind_change_with_past_days_409()
+    {
+        var (_, admin, _, _) = await SiteAsync();
+        var toInterval = new { title = "Bahçe sulama", kind = "Interval", intervalDays = 7 };
+        var fresh = await CreateAsync(admin, Daily);
+        Assert.Equal(HttpStatusCode.OK, (await admin.PutAsJsonAsync($"{Base}/{fresh}", toInterval, ApiFixture.Json)).StatusCode);
+
+        var old = await CreateAsync(admin, Daily);
+        await BackdateAsync(old, 3);
+        var res = await admin.PutAsJsonAsync($"{Base}/{old}", toInterval, ApiFixture.Json);
+        Assert.Equal(HttpStatusCode.Conflict, res.StatusCode);
+        Assert.Equal("Geçmiş günleri olan takvim görevinin türü değiştirilemez; görevi pasife alıp yeni görev oluşturun.",
+            await DetailAsync(res));
+    }
+
+    [Fact]
+    public async Task Parallel_uploads_respect_limit()
+    {
+        var (_, admin, staff, _) = await SiteAsync();
+        var id = await CreateAsync(admin, Daily);
+        var rec = (await (await MarkAsync(staff, id)).ReadJsonAsync()).Id();
+        var url = $"{Base}/{id}/records/{rec}/attachments";
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(_ => staff.PostAsync(url, Files("a.jpg", "b.jpg", "c.jpg"))));
+
+        var count = (await (await admin.GetAsync($"{Base}/{id}")).ReadJsonAsync()).GetProperty("recent").EnumerateArray()
+            .Select(o => o.GetProperty("record")).Where(r => r.ValueKind != JsonValueKind.Null)
+            .Sum(r => r.GetProperty("attachments").GetArrayLength());
+        Assert.True(count <= 5, $"{count} ek");
+    }
+
     [Fact]
     public async Task History_counts()
     {

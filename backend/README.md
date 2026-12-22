@@ -184,7 +184,8 @@ geçmiş değişmez. Takvimde günü geçen kayıtsız iş `Missed`, aralık/tek
 `Late`. Takvimde en çok 30 gün geri işaretlenir (ileri tarih, kurala uymayan gün 400 `date`; aynı iş 409). Atla notu zorunlu
 (400 `note`). Geri alma: işaretleyen aynı gün, site yöneticisi her zaman (403). Pasif görev işaretlenemez (409); kaydı olan
 görev silinemez (409). Ekler kayıt başına 5. Atanan kişi aktif SiteManager/Staff olmalı (400 `assigneeUserId`); üyeliği
-biterse iş atanmamış sayılır. Aralık/tek seferlikte istemcinin gönderdiği `date` sunucunun vadesinden farklıysa 409 (çift
+biterse açık iş atanmamış sayılır, geçmiş günler eski atananın adıyla kalır. Geçmiş günü olan takvim görevinin türü
+değiştirilemez (409). Özetteki `todayTotal`/`todayDone` yalnız bugün tarihli işleri sayar. Aralık/tek seferlikte istemcinin gönderdiği `date` sunucunun vadesinden farklıysa 409 (çift
 işaretleme). `endDate` geçmişte olamaz (400; değişmeyen geçmiş bitiş kabul); geçmiş bitiş silinir/ileri alınırsa sürümler eski
 bitişte kapanır, görev bugünden yeniden başlar. Pasiften açılan aralık görevi açıldığı günden önce gecikmiş sayılmaz.
 Yazmalar site başına advisory lock altında.

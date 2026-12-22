@@ -356,14 +356,14 @@ tests use a temp folder).
   Interval: next due = last record's `DoneOn` + current interval (no record → open version's `ValidFrom`), past → `Overdue`.
   OneOff: due date, `Skipped` shows as `Cancelled`. A rule/assignee change closes the open version today and opens a new one
   (same-day second change edits in place), so past statuses never change. Deactivate closes the open version; activate opens
-  a new one from today. Inactive task: schedule change 409; kind change on a task with records 409. `EndDate` may not be set in the past (an unchanged past one is accepted); clearing/extending a past one closes the versions at the old end and restarts from today.
+  a new one from today. Inactive task: schedule change 409; kind change on a task with records 409, and on a Calendar task with past days (missed days would vanish) 409. `EndDate` may not be set in the past (an unchanged past one is accepted); clearing/extending a past one closes the versions at the old end and restarts from today.
 - Marking: calendar `date` (default today) ≤ today and ≥ today − 30; interval/one-off use the server's next due. Writes run
   under `pg_advisory_xact_lock(0x575453, siteId hash)`. Undo: the marker on the same day, SiteManager any time.
-  An assignee who is no longer an active SiteManager/Staff is treated as unassigned. Record author names also come from
+  An assignee who is no longer an active SiteManager/Staff is treated as unassigned on open work (Pending/Overdue); past occurrences keep the original assignee's name. Record author names also come from
   `AppUser` (SuperAdmin is not a site member).
 - Endpoints `/api/work-tasks`: list (paged; `search`, `active`, `assigneeUserId`, `kind`), `GET assignees`, `GET today?mine=`
   (today + missed of the last 7 days + overdue + one-offs due within 7 days), `GET history` (`from`, `to` ≤ 1 year, `taskId`,
-  `userId`, `status`; counts done/late/skipped/missed; Pending/Overdue excluded), `GET summary` (`todayTotal`, `todayDone`,
+  `userId`, `status`; counts done/late/skipped/missed; Pending/Overdue excluded), `GET summary` (`todayTotal`/`todayDone` = occurrences dated today,
   `missedThisWeek`, `overdue`, `openForMe` = my Pending ≤ today + Overdue), `GET {id}` (task + versions + last 30 days),
   `POST`, `PUT {id}`, `POST {id}/deactivate|activate`, `DELETE {id}` (409 with records), `POST {id}/records`,
   `DELETE {id}/records/{recordId}`, `POST|GET|DELETE {id}/records/{recordId}/attachments[/{attId}]`.

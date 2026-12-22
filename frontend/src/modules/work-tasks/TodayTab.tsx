@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import {
   Alert, Box, Button, Card, FormControlLabel, IconButton, Skeleton, Stack, Switch, Tooltip, Typography,
 } from '@mui/material'
@@ -74,10 +75,12 @@ export function TodayTab() {
   const today = useWorkTasksToday(mine)
   const [dialog, setDialog] = useState<{ o: Occurrence; kind: WorkTaskRecordKind } | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [info, setInfo] = useState<string | null>(null)
   const [busyKey, setBusyKey] = useState<string | null>(null)
 
   const onAction = async (o: Occurrence, action: 'done' | 'note' | 'skip' | 'undo') => {
     setError(null)
+    setInfo(null)
     if (action === 'note') return setDialog({ o, kind: 'Done' })
     if (action === 'skip') return setDialog({ o, kind: 'Skipped' })
     const key = `${o.taskId}-${o.date}`
@@ -87,7 +90,9 @@ export function TodayTab() {
       if (action === 'done') await markOccurrence(o.taskId, { date: o.date, kind: 'Done' })
       else if (o.record) await undoRecord(o.taskId, o.record.id)
     } catch (e) {
-      setError(getErrorMessage(e))
+      // Başka biri (ya da başka cihaz) az önce işaretlediyse hata değil: liste yenilenince kaydı görünür.
+      if (action === 'done' && isAxiosError(e) && e.response?.status === 409) setInfo(getErrorMessage(e))
+      else setError(getErrorMessage(e))
     } finally {
       await invalidateWorkTasks(qc)
       setBusyKey(null)
@@ -102,6 +107,7 @@ export function TodayTab() {
         <FormControlLabel control={<Switch checked={mine} onChange={(e) => setMine(e.target.checked)} />} label="Yalnız benimkiler" />
       </Stack>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
+      {info && <Alert severity="info" sx={{ mb: 2 }} onClose={() => setInfo(null)}>{info}</Alert>}
       <Card>
         {today.isLoading ? <Skeleton variant="rounded" height={160} /> : items.length === 0 ? (
           <EmptyState icon={<TaskIcon />} title="Bugün iş yok" text={mine ? 'Size ya da herkese açık bekleyen iş görünmüyor.' : 'Bekleyen, kaçırılan ya da gecikmiş iş yok.'} />

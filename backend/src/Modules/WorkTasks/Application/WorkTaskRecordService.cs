@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Npgsql;
 using Siteteskop.Modules.WorkTasks.Domain;
 using Siteteskop.Shared.Domain;
 using Siteteskop.Shared.Errors;
@@ -77,7 +78,7 @@ public sealed class WorkTaskRecordService(AppDbContext db, ITenantContext tenant
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             throw new ConflictException("Bu iş zaten işaretlenmiş.");
         }
@@ -115,9 +116,10 @@ public sealed class WorkTaskRecordService(AppDbContext db, ITenantContext tenant
 
     public async Task<IReadOnlyList<AttachmentDto>> AddAttachmentsAsync(Guid taskId, Guid recordId, IFormFileCollection upload, CancellationToken ct)
     {
-        var record = await FindRecordAsync(taskId, recordId, tracked: false, ct);
         if (!tasks.CanMark) throw new ForbiddenException("Bu kayda dosya ekleyemezsiniz.");
         var prepared = UploadRules.Prepare(upload);
+        await using var tx = await LockAsync(ct); // sınır, paralel yüklemelerde de aşılmasın
+        var record = await FindRecordAsync(taskId, recordId, tracked: false, ct);
         if (record.Attachments.Count + prepared.Count > MaxAttachments)
             throw new AppValidationException("files", $"Bir kayda en fazla {MaxAttachments} dosya eklenebilir.");
 
@@ -133,6 +135,7 @@ public sealed class WorkTaskRecordService(AppDbContext db, ITenantContext tenant
                 db.Add(att);
             }
             await db.SaveChangesAsync(ct);
+            await tx.CommitAsync(ct);
         }
         catch
         {
@@ -221,7 +224,8 @@ public sealed class WorkTaskRecordService(AppDbContext db, ITenantContext tenant
         var (data, people) = await LoadTodayAsync(ct);
         var all = TodayRows(data, people, mine: false);
         var mine = TodayRows(data, people, mine: true);
-        var todays = all.Where(x => x.Occ.Status != OccurrenceStatus.Missed && x.Occ.Date <= today).ToList();
+        // Bugünün işleri: tarihi bugün olanlar. Gecikmiş ve kaçırılanlar ayrı sayılır.
+        var todays = all.Where(x => x.Occ.Date == today).ToList();
         var monday = today.AddDays(-(Occurrences.IsoDay(today) - 1));
         var missedWeek = data.Where(d => d.Task.Kind == WorkTaskKind.Calendar)
             .Sum(d => monday < today ? Occurrences.Calendar(d.Rules, d.RecordInfos, monday, today.AddDays(-1), today)
@@ -247,7 +251,7 @@ public sealed class WorkTaskRecordService(AppDbContext db, ITenantContext tenant
         var rows = (await tasks.LoadAsync(q.TaskId, ct, from))
             .SelectMany(d => WorkTaskService.OccurrencesOf(d, from, to, today).Select(o => (Data: d, Occ: o)))
             .Where(x => x.Occ.Status is not (OccurrenceStatus.Pending or OccurrenceStatus.Overdue))
-            .Where(x => q.UserId is not { } u || people.Effective(x.Occ.AssigneeUserId) == u || x.Occ.Record?.ByUserId == u)
+            .Where(x => q.UserId is not { } u || people.AssigneeOf(x.Occ) == u || x.Occ.Record?.ByUserId == u)
             .ToList();
         var counts = new HistoryCounts(
             rows.Count(x => x.Occ.Status == OccurrenceStatus.Done),

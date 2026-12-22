@@ -72,8 +72,9 @@ public sealed class WorkTaskService(AppDbContext db, ITenantContext tenant, ICur
     {
         var members = await memberships.ListMembersAsync(SiteId, ct);
         var names = members.GroupBy(m => m.UserId).ToDictionary(g => g.Key, g => g.First().FullName);
-        // İşaretleyen site üyesi olmayabilir (sistem yöneticisi ya da çıkarılmış üye): adı kullanıcı kaydından.
-        var others = await db.Set<WorkTaskRecord>().Select(r => r.ByUserId).Distinct()
+        // İşaretleyen ya da eski atanan site üyesi olmayabilir (sistem yöneticisi ya da çıkarılmış üye): adı kullanıcı kaydından.
+        var others = await db.Set<WorkTaskRecord>().Select(r => r.ByUserId)
+            .Union(db.Set<WorkTaskSchedule>().Where(v => v.AssigneeUserId != null).Select(v => v.AssigneeUserId!.Value))
             .Join(db.Set<AppUser>(), id => id, u => u.Id, (_, u) => new { u.Id, u.FullName }).ToListAsync(ct);
         foreach (var u in others) names.TryAdd(u.Id, u.FullName);
         return new People(
@@ -87,11 +88,15 @@ public sealed class WorkTaskService(AppDbContext db, ITenantContext tenant, ICur
 
         /// <summary>Atanan kişi hâlâ atanabilir değilse iş atanmamış sayılır.</summary>
         public Guid? Effective(Guid? assignee) => assignee is { } a && Assignable.Contains(a) ? a : null;
+
+        /// <summary>Açık işte etkin atanan; geçmişte kalmış işte o günkü atanan (sonradan ayrılmış olsa da).</summary>
+        public Guid? AssigneeOf(Occurrence o) =>
+            o.Status is OccurrenceStatus.Pending or OccurrenceStatus.Overdue ? Effective(o.AssigneeUserId) : o.AssigneeUserId;
     }
 
     internal OccurrenceDto ToDto(TaskData d, Occurrence o, People people, DateOnly today)
     {
-        var assignee = people.Effective(o.AssigneeUserId);
+        var assignee = people.AssigneeOf(o);
         var rec = o.Record is { } info ? d.Records.First(r => r.Id == info.Id) : null;
         return new OccurrenceDto(d.Task.Id, d.Task.Title, d.Task.Location, d.Task.Kind, o.Date, o.Status, o.DaysOverdue,
             assignee, assignee is { } a ? people.Name(a) : null,
@@ -150,7 +155,7 @@ public sealed class WorkTaskService(AppDbContext db, ITenantContext tenant, ICur
         var next = Next(d, today);
         var assignee = people.Effective(d.Current.AssigneeUserId);
         return new WorkTaskDto(d.Task.Id, d.Task.Title, d.Task.Description, d.Task.Location, d.Task.Kind, d.Task.IsActive,
-            d.Task.EndDate, ToScheduleDto(d.Current), assignee is { } a ? people.Name(a) : null, next?.Date, next?.Status,
+            d.Task.EndDate, ToScheduleDto(d.Current) with { AssigneeUserId = assignee }, assignee is { } a ? people.Name(a) : null, next?.Date, next?.Status,
             d.Records.Count > 0);
     }
 
@@ -265,6 +270,10 @@ public sealed class WorkTaskService(AppDbContext db, ITenantContext tenant, ICur
         var (task, versions, hasRecords) = await FindAsync(id, ct);
         if (task.Kind != req.Kind && hasRecords) throw new ConflictException("Kaydı olan görevin türü değiştirilemez.");
         var today = SiteClock.Today();
+        // Takvim görevinin geçmiş günleri (kaçırılanlar) türe bağlı hesaplanır; tür değişirse kaybolurlar.
+        if (task.Kind == WorkTaskKind.Calendar && req.Kind != task.Kind && versions[0].ValidFrom < today
+            && Occurrences.Calendar(ToRules(task, versions), [], versions[0].ValidFrom, today.AddDays(-1), today).Count > 0)
+            throw new ConflictException("Geçmiş günleri olan takvim görevinin türü değiştirilemez; görevi pasife alıp yeni görev oluşturun.");
         var current = versions[^1];
         var ruleChanged = task.Kind != req.Kind || !SameRule(current, req);
         if (ruleChanged)

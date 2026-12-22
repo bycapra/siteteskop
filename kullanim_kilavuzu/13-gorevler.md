@@ -63,6 +63,9 @@ Sistem yöneticisi site yöneticisinin yapabildiği her şeyi yapabilir.
 Atanmış bir işi başka bir görevli de işaretleyebilir. Örneğin Ahmet izinliyken Mehmet merdiveni temizlediyse Mehmet
 **Yapıldı** der. Kayıtta Mehmet'in adı görünür.
 
+Aynı işi başka biri az önce işaretlediyse ekranda "Bu iş zaten işaretlenmiş." bilgisi çıkar ve liste yenilenir. İşi
+yeniden işaretlemeniz gerekmez.
+
 ### Kaçırılan bir günü sonradan işaretleme
 
 **Bugün** listesi son 7 günün kaçırılan işlerini de gösterir. İş yapıldıysa ama zamanında işaretlenmediyse yanındaki
@@ -86,6 +89,8 @@ her zaman geri alabilir.
 - Günleri, aralığı ya da atanan kişiyi değiştirirseniz yeni kural **bugünden itibaren** geçerli olur. Geçmiş günlerin
   durumu (yapıldı, kaçırıldı…) değişmez. Görev sayfasındaki **Kural geçmişi** bölümü hangi kuralın ne zaman geçerli
   olduğunu gösterir.
+- Geçmiş günleri olan takvime bağlı bir görevin türü (aralıklı ya da tek seferlik) değiştirilemez, çünkü eski günlerin
+  kaydı kaybolur. Görevi pasife alıp yeni bir görev oluşturun. İşaretlenmiş görevlerin türü de değiştirilemez.
 - Bir işe artık gerek yoksa **Pasife al** düğmesine basın. Pasif görev yeni iş üretmez, geçmişi korunur. **Aktif et** ile
   bugünden yeniden başlar. Pasif görevleri listede görmek için **Pasifleri de göster** seçeneğini açın.
 - **Sil** düğmesi yalnızca hiç işaretlenmemiş görevlerde görünür. İşaretlenmiş görev silinemez, pasife alınır.
@@ -109,4 +114,7 @@ aralıktaki **Yapıldı**, **Geç yapıldı**, **Atlandı / iptal** ve **Kaçır
 - Görevli için **Bugün** sekmesinde **Yalnız benimkiler** seçeneği açık gelir: kendisine atanmış ve kimseye atanmamış işleri
   görür. Kapatınca bütün işleri görür.
 - Menüdeki **Görevler** yanındaki sayı, size düşen bugünkü bekleyen ve gecikmiş işlerin sayısıdır.
-- **Genel Bakış** sayfasındaki **Görevler** kartı bugün yapılanları, bu hafta kaçırılanları ve gecikmiş işleri gösterir.
+- **Genel Bakış** sayfasındaki **Görevler** kartı bugünün işlerinden kaçının yapıldığını, bu hafta kaçırılanları ve gecikmiş işleri gösterir.
+  Gecikmiş işler ve sonradan işaretlenen eski günler bugünün sayısına katılmaz.
+- Görevden ayrılan bir kişinin geçmiş günleri **Geçmiş** sekmesinde yine onun adıyla görünür. Açık işleri ise atanmamış
+  sayılır ve bütün görevliler görür.
