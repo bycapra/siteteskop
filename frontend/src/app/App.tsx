@@ -24,6 +24,8 @@ import { AnnouncementsPage } from '../modules/announcements/AnnouncementsPage'
 import { ReservationsPage } from '../modules/reservations/ReservationsPage'
 import { MaintenancePage } from '../modules/maintenance/MaintenancePage'
 import { MaintenanceDetailPage } from '../modules/maintenance/MaintenanceDetailPage'
+import { WorkTasksPage } from '../modules/work-tasks/WorkTasksPage'
+import { WorkTaskDetailPage } from '../modules/work-tasks/WorkTaskDetailPage'
 import { HelpPage } from '../modules/help/HelpPage'
 
 const queryClient = new QueryClient({
@@ -59,6 +61,8 @@ export function App() {
                     <Route path="bloklar" element={<BlocksPage />} />
                     <Route path="birimler" element={<UnitsPage />} />
                     <Route path="uyeler" element={<MembersPage />} />
+                    <Route path="gorevler" element={<WorkTasksPage />} />
+                    <Route path="gorevler/:id" element={<WorkTaskDetailPage />} />
                   </Route>
                   <Route element={<RequireRole allow={(s) => s.isFinance} />}>
                     <Route path="tahakkuklar" element={<AccrualsPage />} />

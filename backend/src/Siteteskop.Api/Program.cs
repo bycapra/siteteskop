@@ -13,6 +13,7 @@ using Siteteskop.Modules.Announcements;
 using Siteteskop.Modules.Dues;
 using Siteteskop.Modules.Maintenance;
 using Siteteskop.Modules.Reservations;
+using Siteteskop.Modules.WorkTasks;
 using Siteteskop.Modules.Treasury;
 using Siteteskop.Modules.Identity;
 using Siteteskop.Modules.Identity.Infrastructure;
@@ -37,6 +38,7 @@ IModule[] modules =
     new AnnouncementsModule(),
     new MaintenanceModule(),
     new ReservationsModule(),
+    new WorkTasksModule(),
 ];
 
 var builder = WebApplication.CreateBuilder(args);

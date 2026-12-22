@@ -85,6 +85,7 @@ backend/
       Announcements/           announcements (duyurular): audience, schedule, pin, importance, attachments, read tracking
       Reservations/            common areas and hourly reservations
       Maintenance/             maintenance requests (arıza/talep): status flow, assignment, comments/internal notes, attachments, expense links
+      WorkTasks/               work tasks (görevler): calendar/interval/one-off tasks, marking done/skipped, today/history/summary
   tests/Siteteskop.IntegrationTests/
 ```
 
@@ -340,6 +341,37 @@ tests use a temp folder).
 - Hand-written FKs in `AddMaintenance`: `site_id → sites` (5 tables), `unit_id → units`, `reporter_user_id`/`assignee_user_id → users`,
   `cash_entry_id → cash_entries`.
 
+## Work tasks (görevler)
+
+- Module `WorkTasks` (not `Tasks`: avoids clashing with `System.Threading.Tasks.Task`). Internal tracking for management:
+  group policy `SiteStaff` (residents 403). Definitions, skip and activate/deactivate need `SiteManagement`; marking done:
+  SiteManager | Staff | SuperAdmin (Accountant 403 "Muhasebe rolü görevleri işaretleyemez.").
+- `WorkTask` (title, description, location, `Kind` Calendar | Interval | OneOff, `IsActive`, optional `EndDate` inclusive),
+  `WorkTaskSchedule` (rule version `[ValidFrom, ValidTo)`, `AssigneeUserId`, `Frequency` Daily | Weekly | Monthly, `Weekdays`
+  `int[]` 1=Mon…7=Sun, `MonthDay` 1–31 → last day if the month is shorter, `IntervalDays`, `DueDate`), `WorkTaskRecord`
+  (`OccurrenceDate`, `Kind` Done | Skipped, `DoneOn` Turkey date, `ByUserId`, `Note`; one per task+date, filtered unique
+  index; undo = soft delete), `WorkTaskAttachment` (≤ 5 per record).
+- **Occurrences are never stored.** `Application/Occurrences.cs` (pure, unit-tested in `OccurrencesTests`) derives them from
+  the versions; only records are stored. Calendar: undone past date → `Missed`, today → `Pending`, `DoneOn > date` → `Late`.
+  Interval: next due = last record's `DoneOn` + current interval (no record → open version's `ValidFrom`), past → `Overdue`.
+  OneOff: due date, `Skipped` shows as `Cancelled`. A rule/assignee change closes the open version today and opens a new one
+  (same-day second change edits in place), so past statuses never change. Deactivate closes the open version; activate opens
+  a new one from today. Inactive task: schedule change 409; kind change on a task with records 409. `EndDate` may not be set in the past (an unchanged past one is accepted); clearing/extending a past one closes the versions at the old end and restarts from today.
+- Marking: calendar `date` (default today) ≤ today and ≥ today − 30; interval/one-off use the server's next due. Writes run
+  under `pg_advisory_xact_lock(0x575453, siteId hash)`. Undo: the marker on the same day, SiteManager any time.
+  An assignee who is no longer an active SiteManager/Staff is treated as unassigned. Record author names also come from
+  `AppUser` (SuperAdmin is not a site member).
+- Endpoints `/api/work-tasks`: list (paged; `search`, `active`, `assigneeUserId`, `kind`), `GET assignees`, `GET today?mine=`
+  (today + missed of the last 7 days + overdue + one-offs due within 7 days), `GET history` (`from`, `to` ≤ 1 year, `taskId`,
+  `userId`, `status`; counts done/late/skipped/missed; Pending/Overdue excluded), `GET summary` (`todayTotal`, `todayDone`,
+  `missedThisWeek`, `overdue`, `openForMe` = my Pending ≤ today + Overdue), `GET {id}` (task + versions + last 30 days),
+  `POST`, `PUT {id}`, `POST {id}/deactivate|activate`, `DELETE {id}` (409 with records), `POST {id}/records`,
+  `DELETE {id}/records/{recordId}`, `POST|GET|DELETE {id}/records/{recordId}/attachments[/{attId}]`.
+- Hand-written FKs in `AddWorkTasks`: `site_id → sites` (4 tables), `work_task_schedules.assignee_user_id`,
+  `work_task_records.by_user_id → users`.
+- Frontend `/gorevler` (`modules/work-tasks`): tabs Bugün / Görevler (SiteManager) / Geçmiş, detail `/gorevler/:id`, nav badge
+  `openForMe`, `WorkTasksWidget` on the staff dashboard; call `invalidateWorkTasks(qc)` (`shared/api/invalidate.ts`) after changes.
+
 ## Reservations (ortak alan rezervasyonları)
 
 - `Reservations` owns tenant-scoped `CommonArea` and `Reservation`. SiteMember reads the calendar, books for self
@@ -404,7 +436,7 @@ tests use a temp folder).
   ✅ Collections & unit ledger (tahsilat/cari) · ✅ Expenses & cash/bank (gider, kasa/banka) ·
   ✅ Announcements (duyurular) · ✅ Dashboard (genel bakış)
 - **Phase 2:** ✅ Maintenance requests (arıza/talep) · ✅ Common-area reservations · ✅ Reports (PDF/Excel) ·
-  Staff/tasks · Document archive
+  ✅ Staff/tasks (work tasks) · Document archive
 - **Phase 3:** Online payment · SMS/e-mail/push · Polls & general assembly · Visitors/parcels ·
   Meter-based cost sharing · Resident mobile app
 
@@ -428,7 +460,7 @@ tests use a temp folder).
   composer with internal note + files, status buttons from `actions.transitions`, assignment dialog, image thumbnails,
   finance-only "Masraf" card linking Gelir-Gider expenses (reuses `CashEntryFormDialog`), categories dialog; nav badge =
   open count for staff / awaiting confirmation for residents; `MaintenanceWidget` on the dashboard; hooks in
-  `modules/maintenance/queries.ts`, call `invalidateMaintenance(qc)` after changes); Reports (`/raporlar`, see "Reports" above); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+  `modules/maintenance/queries.ts`, call `invalidateMaintenance(qc)` after changes); Reports (`/raporlar`, see "Reports" above); Work tasks (`/gorevler`, see "Work tasks" above); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
   Help (`/yardim`, `/yardim/:slug`, `modules/help`): renders `kullanim_kilavuzu/*.md` (imported at build time through the
   `@kilavuz` Vite alias, `react-markdown` + `remark-gfm`), chapters filtered by the frontmatter `roller`, search, print view
   `/yardim/tumu` ("PDF olarak kaydet"), "Word olarak indir" when the docx exists (`npm run kilavuz:docx` makes it locally in
@@ -442,7 +474,7 @@ tests use a temp folder).
   bottom of `kullanim_kilavuzu/README.md`.
 - **Keep it in sync in the same change:** any user-visible feature that is added, changed or removed updates the manual.
   A new module gets a new `NN-<name>.md` file plus rows in the README's contents and module-status tables; update the
-  role table in `01-baslarken.md`, `13-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
+  role table in `01-baslarken.md`, `14-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
   chapter: renumber it when a new module chapter is added (it has no `help=` links).
 - Button/field names are written in **bold** exactly as on screen, so re-check labels in the frontend when they change.
 - Every chapter starts with frontmatter `baslik` (title in the Help menu) and `roller`

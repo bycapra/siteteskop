@@ -10,3 +10,8 @@ export function invalidateLedger(qc: QueryClient) {
   void qc.invalidateQueries({ queryKey: ['ledger'] })
   void qc.invalidateQueries({ queryKey: ['cash'] })
 }
+
+/** Görev listesi, Bugün, Geçmiş, özet ve ayrıntıyı yeniler (menü rozeti ve genel bakış kartı dahil). */
+export function invalidateWorkTasks(qc: QueryClient) {
+  void qc.invalidateQueries({ queryKey: ['workTasks'] })
+}

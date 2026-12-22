@@ -578,3 +578,40 @@ export interface MaintenanceAssignee { userId: string; fullName: string; role: S
 export interface MaintenanceReporter { userId: string; fullName: string; role: SiteRole; unitIds: string[] }
 export interface MaintenanceUnitOption { id: string; blockName: string; number: string; isMine: boolean }
 export interface MaintenanceCategory { id: string; name: string; isActive: boolean; sortOrder: number; inUse: boolean }
+
+// ---------- Görevler (work tasks) ----------
+
+export type WorkTaskKind = 'Calendar' | 'Interval' | 'OneOff'
+export type ScheduleFrequency = 'Daily' | 'Weekly' | 'Monthly'
+export type WorkTaskRecordKind = 'Done' | 'Skipped'
+export type OccurrenceStatus = 'Pending' | 'Done' | 'Late' | 'Skipped' | 'Missed' | 'Overdue' | 'Cancelled'
+
+/** Kural sürümü; validTo hariçtir. weekdays 1 = Pazartesi … 7 = Pazar. */
+export interface WorkTaskSchedule {
+  validFrom: string; validTo: string | null; assigneeUserId: string | null; frequency: ScheduleFrequency | null
+  weekdays: number[]; monthDay: number | null; intervalDays: number | null; dueDate: string | null
+}
+export interface WorkTask {
+  id: string; title: string; description: string | null; location: string | null; kind: WorkTaskKind; isActive: boolean
+  endDate: string | null; schedule: WorkTaskSchedule; assigneeName: string | null; nextDate: string | null
+  nextStatus: OccurrenceStatus | null; hasRecords: boolean
+}
+export interface WorkTaskAttachment { id: string; fileName: string; contentType: string; size: number }
+export interface WorkTaskRecord {
+  id: string; occurrenceDate: string; kind: WorkTaskRecordKind; doneOn: string; byUserId: string; byName: string
+  note: string | null; attachments: WorkTaskAttachment[]
+}
+export interface Occurrence {
+  taskId: string; title: string; location: string | null; kind: WorkTaskKind; date: string; status: OccurrenceStatus
+  daysOverdue: number; assigneeUserId: string | null; assigneeName: string | null; record: WorkTaskRecord | null; canUndo: boolean
+}
+export interface WorkTaskDetail { task: WorkTask; versions: WorkTaskSchedule[]; recent: Occurrence[] }
+export interface WorkTaskToday { date: string; items: Occurrence[] }
+export interface WorkTaskHistory extends PagedResult<Occurrence> { counts: { done: number; late: number; skipped: number; missed: number } }
+export interface WorkTaskSummary { todayTotal: number; todayDone: number; missedThisWeek: number; overdue: number; openForMe: number }
+export interface WorkTaskAssignee { userId: string; fullName: string; role: SiteRole }
+export interface WorkTaskInput {
+  title: string; description: string | null; location: string | null; kind: WorkTaskKind; frequency: ScheduleFrequency | null
+  weekdays: number[] | null; monthDay: number | null; intervalDays: number | null; dueDate: string | null
+  startDate: string | null; endDate: string | null; assigneeUserId: string | null
+}

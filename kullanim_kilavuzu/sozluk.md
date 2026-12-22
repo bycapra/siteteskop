@@ -10,6 +10,7 @@ roller: herkes
 | Terim | Anlamı |
 |-------|--------|
 | **Arsa payı** | Bağımsız bölümün ortak arsadaki payı. Tapudaki gibi *pay / payda* olarak girilir (ör. 12/480). Bütün bölümlerin payları toplamı 1 olmalıdır. |
+| **Atlandı** | Yöneticinin bir nedenle (bayram, alan kapalı) yapılmayacağını belirttiği görev günü. Kaçırılan sayılmaz. |
 | **Avans** | Bölümün borcundan fazla ödenmiş tutar. Sonraki tahakkuklara kendiliğinden mahsup edilir. Bakiyede eksi olarak görünür. |
 | **Bağımsız bölüm** | Tapuda ayrı kaydı olan birim: daire, dükkan, ofis, depo, otopark. Aidat borcu bölüme yazılır. |
 | **Bakiye** | Bölümün güncel hesabı. Artı ise borç, eksi ise avanstır. Kasa ve banka hesaplarında ise hesaptaki para miktarıdır. |
@@ -18,9 +19,13 @@ roller: herkes
 | **Devreden bakiye** | Ekstrede, seçilen dönem başlamadan önceki bütün hareketlerin bakiyesi. Dönem hareketleri bu tutarın üzerine eklenir. |
 | **Duyuru hedefi** | Duyurunun kimlere gittiği: *Tüm site* ya da seçilen bloklarda halen oturan sakinler. |
 | **Ekstre (hesap ekstresi)** | Bir bölümün belirli bir dönemdeki borç-alacak hareketlerini, devreden ve dönem sonu bakiyesini gösteren döküm. **Raporlar** sayfasından PDF veya Excel olarak alınır. |
+| **Gecikmiş (görev)** | Aralığa bağlı ya da tek seferlik görevde tarihi geçtiği hâlde yapılmamış iş. Kaç gün geciktiği yazar. |
+| **Geç yapıldı** | Ait olduğu günden sonra işaretlenen görev. Yapılmış sayılır. |
 | **Gecikme tazminatı** | Vadesi geçen aidat anaparasına işleyen aylık %5 tazminat (KMK md. 20). Günlük ve basit hesaplanır. |
+| **Görev** | Sitede düzenli ya da bir kez yapılacak iş (ör. merdiven temizliği). Yönetimin iç takibidir, sakinler görmez. |
 | **İç not** | Arıza/talep yazışmasında yalnızca yönetim kadrosunun gördüğü not. Sakin göremez. |
 | **İptal kaydı (ters kayıt)** | Hatalı bir mali kaydı düzeltmek için yazılan, aynı tutarın eksisini içeren kayıt. Asıl kayıt silinmez. |
+| **Kaçırıldı** | Takvime bağlı görevde günü geçtiği hâlde yapılmamış ve atlanmamış iş. |
 | **Kasa / Banka hesabı** | Sitenin parasının bulunduğu yer. Tahsilatlar ve gelirler bakiyeyi artırır, giderler azaltır. |
 | **Kat maliki (malik)** | Bölümün sahibi. |
 | **Kiracı** | Bölümde kira ile oturan kişi. |

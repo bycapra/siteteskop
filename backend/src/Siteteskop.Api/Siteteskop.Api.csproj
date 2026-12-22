@@ -24,6 +24,7 @@
     <ProjectReference Include="..\Modules\Announcements\Siteteskop.Modules.Announcements.csproj" />
     <ProjectReference Include="..\Modules\Maintenance\Siteteskop.Modules.Maintenance.csproj" />
     <ProjectReference Include="..\Modules\Reservations\Siteteskop.Modules.Reservations.csproj" />
+    <ProjectReference Include="..\Modules\WorkTasks\Siteteskop.Modules.WorkTasks.csproj" />
   </ItemGroup>
 
 </Project>

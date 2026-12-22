@@ -31,6 +31,17 @@ public static class TestData
         return await api.LoginAsync(email, password, siteId);
     }
 
+    /// <summary><see cref="CreateMemberAsync"/> gibi; kullanıcı kimliğini de döner.</summary>
+    public static async Task<(HttpClient Client, Guid UserId)> CreateMemberWithIdAsync(
+        ApiFixture api, Guid siteId, string role, string? fullName = null)
+    {
+        var admin = await api.LoginAsAdminAsync(siteId);
+        var email = $"{role.ToLowerInvariant()}-{Guid.NewGuid():N}@test.local";
+        const string password = "Parola1234";
+        var m = await admin.PostOkAsync("/api/members", new { email, role, fullName = fullName ?? $"Test {role}", password });
+        return (await api.LoginAsync(email, password, siteId), m.Id("userId"));
+    }
+
     public static async Task<Guid> CreateUnitAsync(HttpClient client, Guid blockId, string number, int floor = 1)
     {
         var unit = await client.PostOkAsync("/api/units", new

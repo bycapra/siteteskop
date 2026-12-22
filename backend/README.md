@@ -46,6 +46,7 @@ src/
     Announcements/         Duyurular (hedef, zamanlama, ekler, okundu takibi)
     Reservations/          Ortak alanlar ve saatlik rezervasyonlar
     Maintenance/           Arıza/talepler (durum akışı, atama, yazışma, ekler, gider bağlama)
+    WorkTasks/             Görevler (takvime/aralığa bağlı ve tek seferlik işler, işaretleme, geçmiş)
 tests/
   Siteteskop.IntegrationTests/
 ```
@@ -124,6 +125,7 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 | `/api/maintenance-requests` (+ `summary`, `unit-options`, `reporters`, `assignees`, `{id}/status`, `{id}/assignment`, `{id}/comments`, `{id}/attachments`, `{id}/expenses`) | Arıza/talepler: sakin kendi talepleri + ortak alan talepleri; yönetim kadrosu hepsi; atama, iptal ve gider bağlama yönetici/muhasebeci | ✔ (SiteMember / SiteStaff / SiteFinance) |
 | `/api/common-areas` | GET takvim ve alanlar, POST yeni alan, PUT {id} düzenleme | ✔ (SiteMember, yazma SiteManagement) |
 | `/api/reservations` | GET day?areaId=&date=, GET mine (sayfalı), POST, DELETE {id} | ✔ (SiteMember) |
+| `/api/work-tasks` (+ `today`, `history`, `summary`, `assignees`, `{id}/deactivate`, `{id}/activate`, `{id}/records`, `{id}/records/{recordId}/attachments`) | Görevler: yönetim kadrosu görür; tanım ve atlama site yöneticisi; Yapıldı yönetici ve personel (muhasebeci 403) | ✔ (SiteStaff / SiteManagement) |
 | `/api/maintenance-categories` | Arıza/talep kategorileri (ilk kullanımda hazır liste); yazma yönetici/muhasebeci | ✔ (SiteMember / SiteFinance) |
 | `POST /api/{units,blocks,members,residents}/bulk-delete` | Toplu silme `{ "ids": [...] }` (en fazla 500, hep-ya-da-hiç) | ✔ (SiteManagement) |
 
@@ -173,6 +175,19 @@ açık talebini geri çeker, çözülen talebi onaylar (Kapandı) ya da itiraz e
 sakinler görmez. Ekler: talep başına 10, dosya başına 10 MB (duyurularla aynı tür listesi). Gelir-Gider'deki gider kayıtları
 talebe bağlanır (bir gider tek talebe; iptal kaydı bağlanamaz); masraf yalnızca yönetici/muhasebeciye gösterilir, iptal
 edilmiş gider toplama katılmaz. Talebi olan bölüm silinemez (409).
+
+**Görev kuralları:** Türler `Calendar` (`Daily`, `Weekly` + `weekdays` 1=Pzt…7=Paz, `Monthly` + `monthDay` 1–31; ayda o gün
+yoksa son gün), `Interval` (`intervalDays` 1–365; sıradaki vade = son kaydın günü + aralık) ve `OneOff` (`dueDate`). İş
+tarihleri saklanmaz, kural sürümlerinden (`work_task_schedules`, `[validFrom, validTo)`) hesaplanır; yalnızca kayıtlar
+(`Done`/`Skipped`) saklanır. Kural ya da atanan değişikliği bugünden yeni sürüm açar (aynı gün ikinci değişiklik yerinde),
+geçmiş değişmez. Takvimde günü geçen kayıtsız iş `Missed`, aralık/tek seferlikte vadesi geçen `Overdue`; geç işaretlenen
+`Late`. Takvimde en çok 30 gün geri işaretlenir (ileri tarih, kurala uymayan gün 400 `date`; aynı iş 409). Atla notu zorunlu
+(400 `note`). Geri alma: işaretleyen aynı gün, site yöneticisi her zaman (403). Pasif görev işaretlenemez (409); kaydı olan
+görev silinemez (409). Ekler kayıt başına 5. Atanan kişi aktif SiteManager/Staff olmalı (400 `assigneeUserId`); üyeliği
+biterse iş atanmamış sayılır. Aralık/tek seferlikte istemcinin gönderdiği `date` sunucunun vadesinden farklıysa 409 (çift
+işaretleme). `endDate` geçmişte olamaz (400; değişmeyen geçmiş bitiş kabul); geçmiş bitiş silinir/ileri alınırsa sürümler eski
+bitişte kapanır, görev bugünden yeniden başlar. Pasiften açılan aralık görevi açıldığı günden önce gecikmiş sayılmaz.
+Yazmalar site başına advisory lock altında.
 
 **Raporlar** — `GET /api/reports/...` dosya döner; `?format=pdf` (varsayılan) veya `xlsx`. Finans rolleri:
 `debtors` (bugün itibarıyla, ekrandaki borçlu listesiyle aynı; başka sitenin `blockId`'si 404), `unit-statement/{unitId}`, `collections`, `income-expense`

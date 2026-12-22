@@ -22,7 +22,8 @@ muhasebeciler, personel, sakinler ve sistem yöneticileri içindir. Her bölüm 
 | 10 | [Arıza ve talepler](10-ariza-ve-talepler.md) | Arıza & Talepler | Herkes açar ve takip eder; yönetim kadrosu yürütür |
 | 11 | [Ortak alan rezervasyonları](11-rezervasyonlar.md) | Rezervasyonlar | Herkes, alan ayarları yöneticilere açık |
 | 12 | [Raporlar](12-raporlar.md): gelir-gider tablosu, borçlu listesi, ekstre, tahsilat dökümü (PDF/Excel) | Raporlar | Yönetici, muhasebeci; sakin yalnız kendi ekstresi |
-| 13 | [Sık sorulan sorular](13-sik-sorulan-sorular.md) | – | Herkes |
+| 13 | [Görevler](13-gorevler.md): tekrar eden ve tek seferlik işlerin takibi | Görevler | Yönetici, muhasebeci, personel |
+| 14 | [Sık sorulan sorular](14-sik-sorulan-sorular.md) | – | Herkes |
 | – | [Sözlük](sozluk.md): tahakkuk, mahsup, avans, arsa payı… | – | Herkes |
 
 ## Modül durumu
@@ -39,7 +40,8 @@ muhasebeciler, personel, sakinler ve sistem yöneticileri içindir. Her bölüm 
 | Arıza ve talepler (durum takibi, atama, yazışma, fotoğraf, masraf) | ✅ Kullanımda |
 | Ortak alan rezervasyonu | ✅ Kullanımda |
 | Raporlar (PDF/Excel: gelir-gider, borçlu listesi, ekstre, tahsilat dökümü) | ✅ Kullanımda |
-| Personel/görevler, belge arşivi | 🗓️ Sonraki aşama |
+| Görevler (tekrar eden ve tek seferlik işler, işaretleme, geçmiş) | ✅ Kullanımda |
+| Belge arşivi | 🗓️ Sonraki aşama |
 | Online ödeme, SMS/e-posta bildirimi, sakin mobil uygulaması | 🗓️ Sonraki aşama |
 
 ## Önemli ilke: mali kayıtlar silinmez, iptal edilir

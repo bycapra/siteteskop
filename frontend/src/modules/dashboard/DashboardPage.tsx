@@ -18,6 +18,7 @@ import { fmtNumber, unitTypeLabels } from '../../shared/i18n/tr'
 import type { UnitType } from '../../shared/api/types'
 import { LatestAnnouncements } from '../announcements/LatestAnnouncements'
 import { MaintenanceWidget } from '../maintenance/MaintenanceWidget'
+import { WorkTasksWidget } from '../work-tasks/WorkTasksWidget'
 import { FinanceOverview } from './FinanceOverview'
 import { MyLedger } from './MyLedger'
 
@@ -68,6 +69,7 @@ export function DashboardPage() {
       ) : (
         <Stack spacing={3}>
           {isFinance && <FinanceOverview />}
+          <WorkTasksWidget />
           <MaintenanceWidget />
           {isFinance && <Typography variant="h6" sx={{ pt: 1 }}>Site yapısı</Typography>}
           <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' } }}>

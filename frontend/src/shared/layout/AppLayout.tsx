@@ -22,8 +22,10 @@ import CampaignIcon from '@mui/icons-material/CampaignOutlined'
 import MenuBookIcon from '@mui/icons-material/MenuBookOutlined'
 import EventIcon from '@mui/icons-material/EventAvailableOutlined'
 import BuildIcon from '@mui/icons-material/BuildOutlined'
+import TaskIcon from '@mui/icons-material/TaskAltOutlined'
 import { useUnreadAnnouncements } from '../../modules/announcements/queries'
 import { useMaintenanceSummary } from '../../modules/maintenance/queries'
+import { useWorkTaskSummary } from '../../modules/work-tasks/queries'
 import { NAVY } from '../../app/theme'
 import { useAuth } from '../auth/AuthContext'
 import { useSite } from '../site/SiteContext'
@@ -31,12 +33,13 @@ import { roleLabels } from '../i18n/tr'
 
 const DRAWER = 264
 
-interface NavItem { to: string; label: string; icon: ReactNode; show: (s: ReturnType<typeof useSite>) => boolean; badge?: 'announcements' | 'maintenance' }
+interface NavItem { to: string; label: string; icon: ReactNode; show: (s: ReturnType<typeof useSite>) => boolean; badge?: 'announcements' | 'maintenance' | 'workTasks' }
 
 const mainNav: NavItem[] = [
   { to: '/', label: 'Genel Bakış', icon: <DashboardOutlined />, show: () => true },
   { to: '/duyurular', label: 'Duyurular', icon: <CampaignIcon />, show: (s) => !!s.activeSite, badge: 'announcements' },
   { to: '/talepler', label: 'Arıza & Talepler', icon: <BuildIcon />, show: (s) => !!s.activeSite, badge: 'maintenance' },
+  { to: '/gorevler', label: 'Görevler', icon: <TaskIcon />, show: (s) => s.isStaff, badge: 'workTasks' },
   { to: '/rezervasyonlar', label: 'Rezervasyonlar', icon: <EventIcon />, show: (s) => !!s.activeSite },
   { to: '/bloklar', label: 'Bloklar', icon: <DomainIcon />, show: (s) => s.isStaff },
   { to: '/birimler', label: 'Bağımsız Bölümler', icon: <MeetingRoomIcon />, show: (s) => s.isStaff },
@@ -73,6 +76,8 @@ function NavSection({ title, items, onNavigate }: { title?: string; items: NavIt
   const maintenance = useMaintenanceSummary()
   // Yönetim kadrosuna yeni (açık) talepler, sakine onayını bekleyen talepleri.
   const maintenanceBadge = site.isStaff ? maintenance.data?.open : maintenance.data?.awaitingMyConfirmation
+  const workTasks = useWorkTaskSummary()
+  const workTasksBadge = workTasks.data?.openForMe
   const visible = items.filter((i) => i.show(site))
   if (!visible.length) return null
   return (
@@ -107,6 +112,10 @@ function NavSection({ title, items, onNavigate }: { title?: string; items: NavIt
             <Chip size="small" label={maintenanceBadge > 99 ? '99+' : maintenanceBadge}
               aria-label={site.isStaff ? `${maintenanceBadge} açık talep` : `${maintenanceBadge} talep onayınızı bekliyor`}
               sx={{ height: 20, minWidth: 24, fontSize: 11.5, fontWeight: 700, bgcolor: site.isStaff ? '#3B82F6' : '#059669', color: '#fff' }} />
+          )}
+          {i.badge === 'workTasks' && !!workTasksBadge && (
+            <Chip size="small" label={workTasksBadge > 99 ? '99+' : workTasksBadge} aria-label={`${workTasksBadge} bekleyen ya da gecikmiş görev`}
+              sx={{ height: 20, minWidth: 24, fontSize: 11.5, fontWeight: 700, bgcolor: '#3B82F6', color: '#fff' }} />
           )}
         </ListItemButton>
       ))}

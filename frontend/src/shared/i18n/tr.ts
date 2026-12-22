@@ -1,6 +1,6 @@
 import type {
   AccrualKind, AccrualStatus, AllocationKind, AmountBasis, AnnouncementImportance, AnnouncementStatus, CashAccountType, MaintenanceEventKind, MaintenancePriority, MaintenanceStatus, CashEntryKind, CashEntryStatus, DistributionMethod, LedgerEntryType, ManagementType, PaymentMethod,
-  PaymentStatus, ResidencyType, SiteRole, UnitType,
+  PaymentStatus, ResidencyType, SiteRole, UnitType, OccurrenceStatus, ScheduleFrequency, WorkTaskKind,
 } from '../api/types'
 
 export const roleLabels: Record<SiteRole | 'SuperAdmin', string> = {
@@ -107,6 +107,21 @@ export const fmtSize = (bytes: number) =>
   bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${fmtNumber(bytes / 1024, 0)} KB` : `${fmtNumber(bytes / 1024 / 1024, 1)} MB`
 
 // ---------- Arıza / talep ----------
+
+// ---------- Görevler ----------
+
+export const occurrenceStatusLabels: Record<OccurrenceStatus, string> = {
+  Pending: 'Bekliyor', Done: 'Yapıldı', Late: 'Geç yapıldı', Skipped: 'Atlandı', Missed: 'Kaçırıldı', Overdue: 'Gecikmiş', Cancelled: 'İptal',
+}
+export const occurrenceStatuses: OccurrenceStatus[] = ['Done', 'Late', 'Skipped', 'Missed', 'Cancelled']
+export const workTaskKindLabels: Record<WorkTaskKind, string> = {
+  Calendar: 'Takvime bağlı', Interval: 'Aralığa bağlı', OneOff: 'Tek seferlik',
+}
+export const workTaskKinds: WorkTaskKind[] = ['Calendar', 'Interval', 'OneOff']
+export const frequencyLabels: Record<ScheduleFrequency, string> = { Daily: 'Her gün', Weekly: 'Haftanın günleri', Monthly: 'Ayın günü' }
+/** 1 = Pazartesi … 7 = Pazar. */
+export const weekdayShort = ['', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']
+export const weekdayLong = ['', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar']
 
 export const maintenanceStatusLabels: Record<MaintenanceStatus, string> = {
   Open: 'Açık', InProgress: 'İşlemde', Resolved: 'Çözüldü', Closed: 'Kapandı', Cancelled: 'İptal edildi',

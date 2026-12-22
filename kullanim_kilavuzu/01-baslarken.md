@@ -60,6 +60,9 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Arıza & Talepler: **görüntüleme** | ✅ | ✅ | ✅ | ✅ | kendi talepleri ve ortak alan talepleri |
 | Arıza & Talepler: **işleme alma, çözüldü, iç not** | ✅ | ✅ | ✅ | ✅ | – |
 | Arıza & Talepler: **sorumlu atama, iptal, gider bağlama, kategoriler** | ✅ | ✅ | ✅ | – | – |
+| Görevler: **Bugün listesi ve geçmişi görme** | ✅ | ✅ | ✅ | ✅ | – |
+| Görevler: **Yapıldı işaretleme, not ve fotoğraf** | ✅ | ✅ | – | ✅ | – |
+| Görevler: **tanımlama, düzenleme, atlama, pasife alma** | ✅ | ✅ | – | – | – |
 | Bloklar, Bağımsız Bölümler, Sakinler & Üyeler: **görüntüleme** | ✅ | ✅ | ✅ | ✅ | – |
 | Bloklar, Bağımsız Bölümler, Sakinler & Üyeler: **ekleme, düzenleme, silme** | ✅ | ✅ | – | – | – |
 | Aidat & Tahakkuk, Tahsilatlar, Daire Carileri | ✅ | ✅ | ✅ | – | – |

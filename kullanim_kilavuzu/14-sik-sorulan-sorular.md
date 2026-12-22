@@ -3,7 +3,7 @@ baslik: Sık sorulan sorular
 roller: herkes
 ---
 
-# 13. Sık sorulan sorular
+# 14. Sık sorulan sorular
 
 [← İçindekiler](README.md)
 
@@ -103,3 +103,11 @@ Sakinin ekstresi bölüme giriş tarihinden başlar. Önceki dönemin hareketler
 ### Aynı dönemin raporu farklı tutar gösteriyor.
 Raporlar her indirildiğinde o anki kayıtlardan hazırlanır. Arada bir tahsilat, gider veya tahakkuk kaydedildiyse ya da
 iptal edildiyse rapor da değişir. Sunduğunuz belgenin bir kopyasını saklayın.
+
+### Görevi düzenledim, geçen haftanın kaçırılan günleri neden değişmedi?
+Görevin günlerini, aralığını ya da atanan kişiyi değiştirdiğinizde yeni kural bugünden itibaren geçerli olur. Geçmiş günler
+o günkü kurala göre kalır. Böylece geçmişteki "yapıldı / kaçırıldı" sayıları sonradan değişmez.
+
+### Görevli dün yaptığı işi bugün işaretledi, neden "Geç yapıldı" yazıyor?
+İş, ait olduğu günden sonra işaretlendiği için **Geç yapıldı** olarak görünür ve işaretleme tarihi saklanır. İş yapılmış
+sayılır, kaçırılanlara eklenmez. En çok 30 gün öncesinin işi işaretlenebilir.
