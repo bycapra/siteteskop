@@ -11,19 +11,19 @@ import { ReportCard } from './ReportCard'
 const ISO = 'YYYY-MM-DD'
 
 const presets: { label: string; range: () => [string, string] }[] = [
-  { label: 'Bu ay', range: () => [dayjs().startOf('month').format(ISO), todayIso()] },
+  { label: 'Bu ay', range: () => [dayjs(todayIso()).startOf('month').format(ISO), todayIso()] },
   {
     label: 'Geçen ay',
     range: () => {
-      const m = dayjs().subtract(1, 'month')
+      const m = dayjs(todayIso()).subtract(1, 'month')
       return [m.startOf('month').format(ISO), m.endOf('month').format(ISO)]
     },
   },
-  { label: 'Bu yıl', range: () => [dayjs().startOf('year').format(ISO), todayIso()] },
+  { label: 'Bu yıl', range: () => [dayjs(todayIso()).startOf('year').format(ISO), todayIso()] },
   {
     label: 'Geçen yıl',
     range: () => {
-      const y = dayjs().subtract(1, 'year')
+      const y = dayjs(todayIso()).subtract(1, 'year')
       return [y.startOf('year').format(ISO), y.endOf('year').format(ISO)]
     },
   },

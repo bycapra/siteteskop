@@ -175,10 +175,11 @@ talebe bağlanır (bir gider tek talebe; iptal kaydı bağlanamaz); masraf yaln�
 edilmiş gider toplama katılmaz. Talebi olan bölüm silinemez (409).
 
 **Raporlar** — `GET /api/reports/...` dosya döner; `?format=pdf` (varsayılan) veya `xlsx`. Finans rolleri:
-`debtors` (bugün itibarıyla, ekrandaki borçlu listesiyle aynı), `unit-statement/{unitId}`, `collections`, `income-expense`
+`debtors` (bugün itibarıyla, ekrandaki borçlu listesiyle aynı; başka sitenin `blockId`'si 404), `unit-statement/{unitId}`, `collections`, `income-expense`
 (`from`, `to` zorunlu; `from ≤ to`, `to` bugünden ileri değil, en çok 5 yıl; `accountId` isteğe bağlı). Sakin:
 `my-statement/{unitId}` yalnızca halen oturduğu bölüm için (değilse 404); dönem giriş tarihinden başlar, öncesi devreden
-bakiyedir. Rapor her istekte yeniden üretilir, saklanmaz. PDF QuestPDF (Community lisansı), Excel ClosedXML ile üretilir;
+bakiyedir; sakin listesinde yalnızca kendi adı yer alır. Excel'de başlık dondurma ve süzgeç yalnızca tek tablolu
+raporlarda. CORS `Content-Disposition` başlığını açar (dosya adı için). Rapor her istekte yeniden üretilir, saklanmaz. PDF QuestPDF (Community lisansı), Excel ClosedXML ile üretilir;
 fontlar derlemeye gömülüdür.
 
 **Sakin kuralları:** Üye siteden çıkarıldığında (tekli veya toplu) güncel sakin kayıtları silinmez; aynı işlemde

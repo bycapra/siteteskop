@@ -1,12 +1,11 @@
-import dayjs from 'dayjs'
 import { isAxiosError } from 'axios'
 import { api } from './client'
+import { todayIso } from '../i18n/tr'
 
-/** Yerel saatle bugün (YYYY-MM-DD). */
-export const todayIso = () => dayjs().format('YYYY-MM-DD')
+export { todayIso }
 
-/** Bu yılın ilk günü (YYYY-MM-DD); ekstre kısa yollarının varsayılan başlangıcı. */
-export const yearStartIso = () => dayjs().startOf('year').format('YYYY-MM-DD')
+/** Bu yılın ilk günü (YYYY-MM-DD, site saatiyle); ekstre kısa yollarının varsayılan başlangıcı. */
+export const yearStartIso = () => `${todayIso().slice(0, 4)}-01-01`
 
 function fileNameFrom(header: string | undefined, fallback: string): string {
   if (!header) return fallback
@@ -23,7 +22,8 @@ function fileNameFrom(header: string | undefined, fallback: string): string {
 export async function downloadFile(url: string, params: Record<string, string | undefined>): Promise<void> {
   try {
     const res = await api.get<Blob>(url, { params, responseType: 'blob' })
-    const name = fileNameFrom(res.headers['content-disposition'] as string | undefined, 'rapor')
+    const fallback = params.format === 'xlsx' ? 'rapor.xlsx' : 'rapor.pdf'
+    const name = fileNameFrom(res.headers['content-disposition'] as string | undefined, fallback)
     const href = URL.createObjectURL(res.data)
     const a = document.createElement('a')
     a.href = href

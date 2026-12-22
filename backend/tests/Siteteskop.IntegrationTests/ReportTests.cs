@@ -161,6 +161,14 @@ public sealed class ReportTests(ApiFixture api)
         accountant.UseSite(siteB);
         Assert.Equal(HttpStatusCode.Forbidden, (await accountant.GetAsync("/api/reports/debtors")).StatusCode);
     }
+    [Fact]
+    public async Task Debtors_with_block_of_other_site_is_404()
+    {
+        var (siteA, _) = await TestData.CreateSiteWithBlockAsync(api);
+        var (_, blockB) = await TestData.CreateSiteWithBlockAsync(api);
+        var admin = await api.LoginAsAdminAsync(siteA);
+        Assert.Equal(HttpStatusCode.NotFound, (await admin.GetAsync($"/api/reports/debtors?blockId={blockB}")).StatusCode);
+    }
     // ---------- Bölüm hesap ekstresi ----------
 
     private async Task<(Guid SiteId, HttpClient Admin, Guid UnitId)> SingleUnitSiteAsync()
@@ -255,6 +263,25 @@ public sealed class ReportTests(ApiFixture api)
         Assert.Equal("Yeni dönem", moves[0][1].ToString());
         using var wb = new XLWorkbook(new MemoryStream(bytes));
         Assert.Contains(wb.Worksheets.First().CellsUsed(), c => c.GetString().StartsWith(Tr(Today.AddDays(-10)) + " – "));
+    }
+
+    [Fact]
+    public async Task My_statement_hides_co_residents_names()
+    {
+        var (siteId, admin, unitId) = await SingleUnitSiteAsync();
+        var (owner, _) = await ResidentAsync(admin, siteId, "Owner", unitId, fullName: "Malik Ayşe");
+        var (tenant, _) = await ResidentAsync(admin, siteId, "Tenant", unitId, fullName: "Kiracı Mehmet");
+        var period = $"?from={Iso(Today.AddDays(-30))}&to={Iso(Today)}&format=xlsx";
+
+        var mine = await GetFileAsync(tenant, $"/api/reports/my-statement/{unitId}{period}", Xlsx);
+        Assert.Equal("Kiracı Mehmet (kiracı)", KeyValue(mine, "Sakin(ler)"));
+        var ownerFile = await GetFileAsync(owner, $"/api/reports/my-statement/{unitId}{period}", Xlsx);
+        Assert.Equal("Malik Ayşe (malik)", KeyValue(ownerFile, "Sakin(ler)"));
+
+        var finance = await GetFileAsync(admin, $"/api/reports/unit-statement/{unitId}{period}", Xlsx);
+        Assert.Equal("Malik Ayşe (malik), Kiracı Mehmet (kiracı)", KeyValue(finance, "Sakin(ler)"));
+        using var wb = new XLWorkbook(new MemoryStream(finance));
+        Assert.Equal(0, wb.Worksheets.First().SheetView.SplitRow); // iki tablolu belgede satır dondurulmaz
     }
 
     [Fact]

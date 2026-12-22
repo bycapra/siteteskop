@@ -5,6 +5,7 @@ using Siteteskop.Shared.Finance;
 using Siteteskop.Shared.MultiTenancy;
 using Siteteskop.Shared.Reports;
 using Siteteskop.Shared.Security;
+using Siteteskop.Shared.SiteStructure;
 
 namespace Siteteskop.Modules.Dues.Application;
 
@@ -18,6 +19,7 @@ public sealed class DuesReportService(
     ICashAccountDirectory accounts,
     ISiteResidency residency,
     ISiteMembershipResolver memberships,
+    IUnitDirectory units,
     ITenantContext tenant,
     ICurrentUser currentUser,
     IReportHeaderFactory headers)
@@ -36,6 +38,9 @@ public sealed class DuesReportService(
     public async Task<ReportFile> DebtorsAsync(Guid? blockId, ReportFormat format, CancellationToken ct)
     {
         var today = SiteClock.Today();
+        // Başka sitenin ya da silinmiş blok boş rapor değil 404 verir.
+        if (blockId is { } b0 && !(await units.ListBlocksAsync(ct)).Any(x => x.Id == b0))
+            throw new NotFoundException("Blok bulunamadı.");
         var debtors = await ledger.DebtorsAsync(blockId, ct);
         var names = await ResidentNamesAsync(ct);
 
@@ -83,11 +88,12 @@ public sealed class DuesReportService(
 
     /// <summary>Finans rolleri için bölüm hesap ekstresi.</summary>
     public Task<ReportFile> UnitStatementAsync(Guid unitId, DateOnly from, DateOnly to, ReportFormat format, CancellationToken ct) =>
-        StatementAsync(unitId, from, to, format, ct);
+        StatementAsync(unitId, from, to, format, onlyUserId: null, ct);
 
     /// <summary>
     /// Sakinin kendi ekstresi: yalnızca halen oturduğu bölüm (değilse 404). Dönem en erken giriş tarihinden başlar;
-    /// öncesi devreden bakiyeye girer (önceki sakinin hareketleri satır olarak görünmez).
+    /// öncesi devreden bakiyeye girer (önceki sakinin hareketleri satır olarak görünmez). Sakin listesinde yalnızca
+    /// kendi adı yer alır; aynı bölümdeki diğer sakinlerin (malik/kiracı) adı gösterilmez.
     /// </summary>
     public async Task<ReportFile> MyStatementAsync(Guid unitId, DateOnly from, DateOnly to, ReportFormat format, CancellationToken ct)
     {
@@ -101,17 +107,18 @@ public sealed class DuesReportService(
             if (moveIn > from) from = moveIn;
             if (from > to) throw new AppValidationException("from", "Seçilen dönemde bu bölümde oturmuyordunuz.");
         }
-        return await StatementAsync(unitId, from, to, format, ct);
+        return await StatementAsync(unitId, from, to, format, userId, ct);
     }
 
-    private async Task<ReportFile> StatementAsync(Guid unitId, DateOnly from, DateOnly to, ReportFormat format, CancellationToken ct)
+    private async Task<ReportFile> StatementAsync(
+        Guid unitId, DateOnly from, DateOnly to, ReportFormat format, Guid? onlyUserId, CancellationToken ct)
     {
         var ledgerUnit = await ledger.GetUnitAsync(unitId, ct);
         var unit = ledgerUnit.Unit;
         var opening = ledgerUnit.Entries.LastOrDefault(e => e.Date < from)?.Balance ?? 0;
         var period = ledgerUnit.Entries.Where(e => e.Date >= from && e.Date <= to).ToList();
         var closing = period.LastOrDefault()?.Balance ?? opening;
-        var names = (await ResidentNamesAsync(ct)).GetValueOrDefault(unitId);
+        var names = (await ResidentNamesAsync(ct, onlyUserId)).GetValueOrDefault(unitId);
 
         var movementRows = period.Select(e => new ReportRow(
             [e.Date, e.Description, e.Debit == 0 ? null : e.Debit, e.Credit == 0 ? null : e.Credit, e.Balance],
@@ -213,13 +220,16 @@ public sealed class DuesReportService(
         _ => "Diğer",
     };
 
-    /// <summary>Bölüm başına güncel sakinler: "Ad (malik), Ad (kiracı)", malikler önce.</summary>
-    private async Task<Dictionary<Guid, string>> ResidentNamesAsync(CancellationToken ct)
+    /// <summary>
+    /// Bölüm başına güncel sakinler: "Ad (malik), Ad (kiracı)", malikler önce. <paramref name="onlyUserId"/> verilirse
+    /// yalnızca o kullanıcı.
+    /// </summary>
+    private async Task<Dictionary<Guid, string>> ResidentNamesAsync(CancellationToken ct, Guid? onlyUserId = null)
     {
         if (tenant.SiteId is not { } siteId) return [];
         var members = (await memberships.ListMembersAsync(siteId, ct))
             .GroupBy(m => m.UserId).ToDictionary(g => g.Key, g => g.First().FullName);
-        return (await residency.ListCurrentAsync(null, ct))
+        return (await residency.ListCurrentAsync(onlyUserId, ct))
             .GroupBy(r => r.UnitId)
             .ToDictionary(g => g.Key, g => string.Join(", ", g
                 .GroupBy(r => r.UserId).Select(u => u.OrderByDescending(r => r.IsOwner).First())

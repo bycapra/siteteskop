@@ -93,6 +93,9 @@ Ekstre, sakinin o bölüme **giriş tarihinden** itibaren başlar. Giriş tarihi
 dönemine ait tahakkuk ve ödemeler) satır satır gösterilmez; toplamları **Devreden bakiye** satırında yer alır. Bölüme giriş
 tarihi girilmemişse ekstre seçilen dönemin başından başlar.
 
+Sakinin kendi ekstresinde **Sakin(ler)** satırında yalnızca kendi adı yazar. Aynı bölümdeki malik ya da kiracının adı bu
+ekstrede görünmez; yöneticinin indirdiği bölüm hesap ekstresinde ise bölümün bütün güncel sakinleri yer alır.
+
 ## Kurallar ve uyarılar
 
 - Başlangıç ve bitiş tarihleri zorunludur (borçlu listesi hariç). Bitiş tarihi bugünden ileri olamaz, başlangıçtan önce

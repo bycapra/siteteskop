@@ -363,13 +363,16 @@ tests use a temp folder).
   the debtor list; `from ≤ to`, `to ≤ today`, span ≤ 5 years (400 with Turkish messages). Files are returned with
   `Results.File` (`Content-Disposition` with `filename` and `filename*`); nothing is stored.
 - Endpoints (`.WithTags("Reports")`, all `GET`): `/api/reports/debtors?blockId=` (same set/order as
-  `/api/ledger/units?onlyDebtors=true&sort=debt`; total debt = balance + late fee due), `/api/reports/unit-statement/{unitId}`,
+  `/api/ledger/units?onlyDebtors=true&sort=debt`; total debt = balance + late fee due; unknown/other-site block → 404), `/api/reports/unit-statement/{unitId}`,
   `/api/reports/collections?accountId=&method=` (oldest first; reversal rows show the reversed receipt no),
   `/api/reports/income-expense?accountId=` (dues collections via `ICashMovementSource.SumCollectedAsync` + categories with
   non-zero net, signature boxes for Yönetici/Denetçi) — all `SiteFinance`; `/api/reports/my-statement/{unitId}` —
   `SiteMember`, only the caller's current unit (else 404); the period starts no earlier than the earliest `MoveInDate`
   of the caller's current records for that unit (`CurrentResidentInfo.MoveInDate`), everything before is the opening
-  balance (user decision); `from` after clamping > `to` → 400 `from`. If any record has no `MoveInDate`, no clamp.
+  balance (user decision); `from` after clamping > `to` → 400 `from`. If any record has no `MoveInDate`, no clamp. The "Sakin(ler)" line shows only
+  the caller's own name, never co-residents (user decision 2026-12-22); the finance `unit-statement` shows all.
+- Excel: header freeze + autofilter only when the document has a single table. CORS exposes `Content-Disposition`;
+  the frontend "today" (`todayIso` in `shared/i18n/tr.ts`) is Turkey time UTC+3 like `SiteClock`, not browser-local.
 - Statement = `LedgerService.GetUnitAsync` entries: opening = balance of the last entry before `from`, period rows, closing,
   open items as of today, `DueNow`.
 - QuestPDF runs under the **Community licence** (`Settings.License` in `PdfReportRenderer`): free for companies under

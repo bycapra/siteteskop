@@ -46,10 +46,8 @@ export const fmtDay = (d: string | null) => {
   const [y, m, day] = d.split('-').map(Number)
   return new Date(y, m - 1, day).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' })
 }
-export const todayIso = () => {
-  const n = new Date()
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`
-}
+/** Site saatiyle bugün (YYYY-MM-DD): Türkiye UTC+3, yaz saati yok; sunucunun SiteClock'u ile aynı gün. */
+export const todayIso = () => new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10)
 
 // ---------- Aidat / tahakkuk ----------
 

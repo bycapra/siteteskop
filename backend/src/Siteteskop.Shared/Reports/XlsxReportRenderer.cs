@@ -27,14 +27,15 @@ internal static class XlsxReportRenderer
         ws.Cell(r++, 1).SetValue($"Oluşturma: {h.CreatedAt:dd.MM.yyyy HH:mm}{by}");
         r++;
 
-        var firstTable = true;
+        // Başlık satırını dondurma ve süzgeç yalnızca tek tablolu belgede: birden çok tablo varsa (ör. ekstre) ilk tablonun
+        // başlığını dondurmak sayfanın üst yarısını kilitler.
+        var singleTable = doc.Sections.OfType<ReportTable>().Count() == 1;
         foreach (var section in doc.Sections)
         {
             switch (section)
             {
                 case ReportTable table:
-                    r = Table(ws, table, r, firstTable);
-                    firstTable = false;
+                    r = Table(ws, table, r, singleTable);
                     break;
                 case ReportKeyValues kv:
                     foreach (var item in kv.Items)
@@ -66,7 +67,7 @@ internal static class XlsxReportRenderer
         return ms.ToArray();
     }
 
-    private static int Table(IXLWorksheet ws, ReportTable table, int r, bool first)
+    private static int Table(IXLWorksheet ws, ReportTable table, int r, bool freeze)
     {
         if (!string.IsNullOrWhiteSpace(table.Title)) ws.Cell(r++, 1).SetValue(table.Title).Style.Font.SetBold();
 
@@ -81,7 +82,7 @@ internal static class XlsxReportRenderer
         if (table.Rows.Count == 0) ws.Cell(r++, 1).SetValue(table.EmptyText).Style.Font.SetItalic();
         foreach (var row in table.Rows) WriteRow(ws, table.Columns, row, r++);
 
-        if (first)
+        if (freeze)
         {
             ws.SheetView.FreezeRows(headerRow);
             if (table.Rows.Count > 0) ws.Range(headerRow, 1, r - 1, table.Columns.Count).SetAutoFilter();
