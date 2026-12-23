@@ -13,6 +13,7 @@ import { api } from '../../shared/api/client'
 import { getErrorMessage } from '../../shared/api/errors'
 import type { Block, PagedResult, Resident, Unit, UnitType } from '../../shared/api/types'
 import { useSite } from '../../shared/site/SiteContext'
+import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog'
@@ -111,31 +112,30 @@ export function UnitsPage() {
         <Card><EmptyState icon={<MeetingRoomIcon />} title="Önce bir blok ekleyin" text="Bağımsız bölümler bir bloğa bağlıdır. “Bloklar” sayfasından blok oluşturabilirsiniz." /></Card>
       ) : (
         <>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2 }}>
-            <TextField placeholder="No veya not ara…" value={search} onChange={(e) => { setSearch(e.target.value); resetPage() }} sx={{ maxWidth: { md: 320 } }}
+          <FilterBar>
+            <TextField className="search" placeholder="No veya not ara…" value={search} onChange={(e) => { setSearch(e.target.value); resetPage() }}
               slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }, htmlInput: { 'aria-label': 'Birim ara' } }} />
-            <TextField select label="Blok" value={blockId} onChange={(e) => { setBlockId(e.target.value); resetPage() }} sx={{ maxWidth: { md: 200 } }}>
+            <TextField select label="Blok" value={blockId} onChange={(e) => { setBlockId(e.target.value); resetPage() }}>
               <MenuItem value="">Tümü</MenuItem>
               {blocks.data?.map((b) => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
             </TextField>
-            <TextField select label="Tür" value={type} onChange={(e) => { setType(e.target.value as UnitType | ''); resetPage() }} sx={{ maxWidth: { md: 200 } }}>
+            <TextField select label="Tür" value={type} onChange={(e) => { setType(e.target.value as UnitType | ''); resetPage() }}>
               <MenuItem value="">Tümü</MenuItem>
               {unitTypes.map((t) => <MenuItem key={t} value={t}>{unitTypeLabels[t]}</MenuItem>)}
             </TextField>
-          </Stack>
+          </FilterBar>
           {units.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(units.error)}</Alert>}
           {del.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(del.error)}</Alert>}
           {canManage && <BulkBar count={selectedIds.length} noun="bağımsız bölüm" loading={bulk.isPending} error={bulk.error} onClear={clearSelection}
             confirmText={`${selectedIds.length} bağımsız bölüm ve bunlara bağlı sakin kayıtları silinecek. Bu işlem geri alınamaz.`}
             onConfirm={() => bulk.mutate(selectedIds)} />}
-          <Box sx={{ bgcolor: 'background.paper', borderRadius: 3 }}>
+          <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
             <DataGrid checkboxSelection={canManage} rowSelectionModel={selection} onRowSelectionModelChange={setSelection} keepNonExistentRowsSelected
               rows={units.data?.items ?? []} columns={columns} loading={units.isLoading || units.isFetching}
               rowCount={units.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging}
               pageSizeOptions={[25, 50, 100]} disableRowSelectionOnClick disableColumnFilter autoHeight rowHeight={52}
               localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
               slots={{ noRowsOverlay: () => <EmptyState icon={<MeetingRoomIcon />} title="Bağımsız bölüm bulunamadı" text="Filtreleri değiştirin veya yeni birim ekleyin." /> }}
-              sx={{ '& .MuiDataGrid-row:hover': { bgcolor: '#F4F8FF' }, '& .MuiDataGrid-cell:focus': { outline: 'none' } }}
             />
           </Box>
         </>

@@ -165,9 +165,9 @@ export function AccrualFormDialog({ open, onClose }: { open: boolean; onClose: (
         <Box sx={{ mt: 3 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>Önizleme</Typography>
           {!request ? (
-            <Typography color="text.secondary">Dağıtımı görmek için tutar girin.</Typography>
+            <Typography color="textSecondary">Dağıtımı görmek için tutar girin.</Typography>
           ) : !isDues && !request.title ? (
-            <Typography color="text.secondary">Başlık girin.</Typography>
+            <Typography color="textSecondary">Başlık girin.</Typography>
           ) : previewError && upToDate ? (
             <Alert severity="warning">{previewError}</Alert>
           ) : preview.data ? (
@@ -178,8 +178,8 @@ export function AccrualFormDialog({ open, onClose }: { open: boolean; onClose: (
                 <Chip color="primary" variant="outlined" label={`Dönem başına ${fmtMoney(preview.data.amountPerPeriod)}`} />
                 {preview.data.monthCount > 1 && <Chip color="primary" variant="outlined" label={`${preview.data.monthCount} ay toplamı ${fmtMoney(preview.data.grandTotal)}`} />}
               </Stack>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>{preview.data.titles.join(' · ')}</Typography>
-              <Box sx={{ maxHeight: 260, overflow: 'auto', border: 1, borderColor: 'divider', borderRadius: 2 }}>
+              <Typography variant="body2" color="textSecondary" sx={{ mb: 1 }}>{preview.data.titles.join(' · ')}</Typography>
+              <Box sx={{ maxHeight: 260, overflow: 'auto', border: 1, borderColor: 'divider', borderRadius: '10px' }}>
                 <Table size="small" stickyHeader>
                   <TableHead>
                     <TableRow>

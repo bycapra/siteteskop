@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Link as RouterLink } from 'react-router-dom'
 import { Box, IconButton, Stack, Tooltip, Typography } from '@mui/material'
 import HelpIcon from '@mui/icons-material/HelpOutlineOutlined'
@@ -12,6 +12,13 @@ interface Props {
 }
 
 export function PageHeader({ title, subtitle, actions, help }: Props) {
+  // Tarayıcı sekmesi ve geçmişi açık sayfanın adını gösterir.
+  useEffect(() => {
+    const previous = document.title
+    document.title = `${title} · Siteteskop`
+    return () => { document.title = previous }
+  }, [title])
+
   return (
     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3, alignItems: { sm: 'center' }, justifyContent: 'space-between' }}>
       <Box>
@@ -25,7 +32,7 @@ export function PageHeader({ title, subtitle, actions, help }: Props) {
             </Tooltip>
           )}
         </Stack>
-        {subtitle && <Typography color="text.secondary" sx={{ mt: 0.5 }}>{subtitle}</Typography>}
+        {subtitle && <Typography color="textSecondary" sx={{ mt: 0.5 }}>{subtitle}</Typography>}
       </Box>
       {actions && <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap', gap: 1 }}>{actions}</Stack>}
     </Stack>

@@ -135,7 +135,7 @@ export function PaymentFormDialog({ open, unit: presetUnit, onClose, onCreated }
         <Box sx={{ mt: 3 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 700, mb: 1 }}>Mahsup önizlemesi</Typography>
           {!request ? (
-            <Typography color="text.secondary">Bölüm, tarih ve tutar girin.</Typography>
+            <Typography color="textSecondary">Bölüm, tarih ve tutar girin.</Typography>
           ) : previewError && upToDate ? (
             <Alert severity="warning">{previewError}</Alert>
           ) : p ? (
@@ -149,7 +149,7 @@ export function PaymentFormDialog({ open, unit: presetUnit, onClose, onCreated }
                 <Chip variant="outlined" label={`Kalan anapara ${fmtMoney(p.openPrincipalAfter)}`} />
               </Stack>
               {p.allocations.length > 0 ? (
-                <Box sx={{ maxHeight: 240, overflow: 'auto', border: 1, borderColor: 'divider', borderRadius: 2 }}>
+                <Box sx={{ maxHeight: 240, overflow: 'auto', border: 1, borderColor: 'divider', borderRadius: '10px' }}>
                   <Table size="small" stickyHeader>
                     <TableHead>
                       <TableRow><TableCell>Borç</TableCell><TableCell>Son ödeme</TableCell><TableCell>Tür</TableCell><TableCell align="right">Tutar</TableCell></TableRow>
@@ -167,7 +167,7 @@ export function PaymentFormDialog({ open, unit: presetUnit, onClose, onCreated }
                   </Table>
                 </Box>
               ) : (
-                <Typography color="text.secondary">Açık borç yok; tutarın tamamı avans olarak kaydedilir ve sonraki tahakkuklara mahsup edilir.</Typography>
+                <Typography color="textSecondary">Açık borç yok; tutarın tamamı avans olarak kaydedilir ve sonraki tahakkuklara mahsup edilir.</Typography>
               )}
             </Box>
           ) : preview.isFetching || !upToDate ? <LinearProgress /> : null}

@@ -64,8 +64,10 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     const activeSite = sites.find((s) => s.id === activeId) ?? null
     const isSuperAdmin = !!user?.isSuperAdmin
     const role = activeSite?.role ?? null
+    // İlk girişte site bir sonraki çizimde seçilir; o ana dek rol bilinmediğinden sayfa korumaları beklemelidir.
+    const selecting = sites.length > 0 && !activeSite
     return {
-      sites, activeSite, role, isSuperAdmin, loading, setActiveSiteId,
+      sites, activeSite, role, isSuperAdmin, loading: loading || selecting, setActiveSiteId,
       canManage: isSuperAdmin || role === 'SiteManager',
       isStaff: isSuperAdmin || (role !== null && STAFF.includes(role)),
       isFinance: isSuperAdmin || role === 'SiteManager' || role === 'Accountant',

@@ -69,10 +69,10 @@ export function BlocksPage() {
               <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', minWidth: 0 }}>
                   {canManage && <Checkbox checked={selected.has(b.id)} onChange={() => toggle(b.id)} slotProps={{ input: { 'aria-label': `${b.name} seç` } }} sx={{ ml: -1 }} />}
-                  <Box sx={{ width: 44, height: 44, borderRadius: 3, display: 'grid', placeItems: 'center', color: 'primary.main', background: 'linear-gradient(135deg,#E8F0FE,#D6E4FF)', flexShrink: 0 }}><DomainIcon /></Box>
+                  <Box sx={{ width: 44, height: 44, borderRadius: '14px', display: 'grid', placeItems: 'center', color: 'primary.main', bgcolor: '#E8F0FE', flexShrink: 0 }}><DomainIcon /></Box>
                   <Box sx={{ minWidth: 0 }}>
                     <Typography variant="h6" noWrap>{b.name}</Typography>
-                    <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                    <Typography variant="body2" color="textSecondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       <LayersIcon sx={{ fontSize: 16 }} />{b.floorCount ? `${b.floorCount} kat` : 'Kat sayısı yok'}
                     </Typography>
                   </Box>
@@ -84,9 +84,9 @@ export function BlocksPage() {
                   </Stack>
                 )}
               </Stack>
-              {b.description && <Typography variant="body2" color="text.secondary">{b.description}</Typography>}
+              {b.description && <Typography variant="body2" color="textSecondary">{b.description}</Typography>}
               <Stack direction="row" sx={{ mt: 'auto', pt: 1, alignItems: 'flex-end', justifyContent: 'space-between' }}>
-                <Box><Typography variant="h5">{b.unitCount}</Typography><Typography variant="caption" color="text.secondary">Bağımsız bölüm</Typography></Box>
+                <Box><Typography variant="h5">{b.unitCount}</Typography><Typography variant="caption" color="textSecondary">Bağımsız bölüm</Typography></Box>
                 {canManage && <Button size="small" startIcon={<PlaylistAddIcon />} onClick={() => setBulk(b)}>Toplu birim ekle</Button>}
               </Stack>
             </Card>

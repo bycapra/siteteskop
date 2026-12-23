@@ -108,12 +108,12 @@ function Calendar({ siteId, manager }: { siteId: string; manager: boolean }) {
         <Card sx={{ p: 3, minWidth: 0 }}>
           <Typography variant="h6" sx={{ mb: 2 }}>Rezervasyonlarım</Typography>
           {mine.isLoading && <Skeleton height={60} />}
-          {mine.data?.totalCount === 0 && <Typography color="text.secondary">Yaklaşan rezervasyonunuz yok.</Typography>}
+          {mine.data?.totalCount === 0 && <Typography color="textSecondary">Yaklaşan rezervasyonunuz yok.</Typography>}
           {mine.data?.items.map(b => (
             <Stack key={b.id} direction="row" sx={{ alignItems: 'center', py: 1.5, borderTop: 1, borderColor: 'divider' }}>
               <Box sx={{ flex: 1, overflowWrap: 'anywhere' }}>
                 <Typography sx={{ fontWeight: 700 }}>{b.areaName}</Typography>
-                <Typography variant="body2" color="text.secondary">{dateLabel(b.date)}<br />{interval(b.hour)}</Typography>
+                <Typography variant="body2" color="textSecondary">{dateLabel(b.date)}<br />{interval(b.hour)}</Typography>
               </Box>
               <Button color="error" onClick={() => ask({ kind: 'cancel', ...b })}>İptal et</Button>
             </Stack>

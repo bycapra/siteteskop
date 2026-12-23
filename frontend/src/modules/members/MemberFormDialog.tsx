@@ -88,7 +88,7 @@ export function MemberFormDialog({ open, member, onClose }: { open: boolean; mem
         )} />
         {!member && (
           <>
-            <Typography className="full" variant="subtitle2" color="text.secondary" sx={{ mt: 0.5 }}>Bağımsız bölüm (isteğe bağlı)</Typography>
+            <Typography className="full" variant="subtitle2" color="textSecondary" sx={{ mt: 0.5 }}>Bağımsız bölüm (isteğe bağlı)</Typography>
             <UnitAutocomplete className="full" value={unit} onChange={setUnit} />
             <TextField select label="İlişki" value={effectiveRelation} onChange={(e) => { setRelation(e.target.value as ResidencyType); setRelationTouched(true) }} disabled={!unit}>
               {residencyTypes.map((t) => <MenuItem key={t} value={t}>{residencyLabels[t]}</MenuItem>)}

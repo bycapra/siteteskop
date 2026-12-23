@@ -81,7 +81,7 @@ Bu bölüm kılavuzu güncel tutanlar (geliştiriciler) içindir.
   `baslik` uygulamadaki Yardım menüsünde görünen addır. `roller` bölümü kimin göreceğini belirler: `herkes`, `yonetim`
   (yönetici, muhasebeci, personel), `finans` (yönetici, muhasebeci), `site-yoneticisi` veya `sistem` (yalnızca sistem
   yöneticisi). Sistem yöneticisi her bölümü görür.
-- **Uygulama içi yardım:** Kılavuz, uygulamadaki **Yardım › Kullanım Kılavuzu** sayfasında bu dosyalardan doğrudan
+- **Uygulama içi yardım:** Kılavuz, uygulamadaki **Kullanım Kılavuzu** sayfasında bu dosyalardan doğrudan
   gösterilir. Ayrıca bir kopya tutulmaz. Bir sayfanın başlığındaki **?** simgesi `PageHeader` bileşeninin `help` değeriyle
   bir bölüme bağlanır (ör. `help="07-kasa-banka-gelir-gider#gelir--gider"`). Başlık bağlantıları GitHub kuralıyla oluşur:
   küçük harf, boşluk yerine `-`, noktalama silinir. Bir başlığın adını değiştirirseniz ona bağlanan `help` değerlerini de

@@ -42,7 +42,7 @@ export function WorkTaskDetailPage() {
               <Stack direction="row" sx={{ gap: 0.5, flexWrap: 'wrap' }}>
                 {chronological.map((o) => (
                   <Tooltip key={o.date} title={`${fmtDay(o.date)} · ${occurrenceStatusLabels[o.status]}`}>
-                    <Box sx={{ width: 18, height: 18, borderRadius: 1, bgcolor: dot[o.status] }} />
+                    <Box sx={{ width: 18, height: 18, borderRadius: '6px', bgcolor: dot[o.status] }} />
                   </Tooltip>
                 ))}
               </Stack>
@@ -52,12 +52,12 @@ export function WorkTaskDetailPage() {
 
         <Card>
           <Typography variant="h6" sx={{ px: 2, pt: 2, pb: 1 }}>İşler</Typography>
-          {recent.length === 0 ? <Typography color="text.secondary" sx={{ px: 2, pb: 2 }}>Son 30 günde iş yok.</Typography> : recent.map((o) => (
+          {recent.length === 0 ? <Typography color="textSecondary" sx={{ px: 2, pb: 2 }}>Son 30 günde iş yok.</Typography> : recent.map((o) => (
             <Stack key={o.date} direction={{ xs: 'column', sm: 'row' }} spacing={1.5}
               sx={{ px: 2, py: 1.25, borderTop: 1, borderColor: 'divider', alignItems: { sm: 'center' } }}>
               <Typography sx={{ width: 110 }}>{fmtDay(o.date)}</Typography>
               <Box sx={{ flex: 1 }}>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="textSecondary">
                   {o.record ? `${o.record.byName}${o.record.doneOn !== o.date ? ` · ${fmtDay(o.record.doneOn)}` : ''}` : o.assigneeName ?? 'atanmamış'}
                   {o.record?.note && ` · “${o.record.note}”`}
                 </Typography>
@@ -76,7 +76,7 @@ export function WorkTaskDetailPage() {
           {[...versions].reverse().map((v, i) => (
             <Stack key={i} direction="row" spacing={2} sx={{ px: 2, py: 1.25, borderTop: 1, borderColor: 'divider' }}>
               <Typography sx={{ width: 220 }}>{fmtDay(v.validFrom)} – {v.validTo ? fmtDay(v.validTo) : 'devam ediyor'}</Typography>
-              <Typography color="text.secondary">{scheduleText(v, t.kind)}</Typography>
+              <Typography color="textSecondary">{scheduleText(v, t.kind)}</Typography>
             </Stack>
           ))}
         </Card>

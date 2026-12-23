@@ -15,6 +15,7 @@ import { api } from '../../shared/api/client'
 import { getErrorMessage } from '../../shared/api/errors'
 import type { MaintenanceListItem, MaintenancePriority, MaintenanceScope, MaintenanceStatus, PagedResult } from '../../shared/api/types'
 import { useSite } from '../../shared/site/SiteContext'
+import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { useDebounced } from '../../shared/ui/useDebounced'
@@ -32,15 +33,17 @@ type View = 'active' | 'all' | 'assigned' | 'mine'
 function RequestCard({ r, staff, onOpen }: { r: MaintenanceListItem; staff: boolean; onOpen: () => void }) {
   const done = r.status === 'Closed' || r.status === 'Cancelled'
   return (
-    <Card sx={{ borderLeft: 4, borderLeftColor: priorityAccent[r.priority], opacity: done ? 0.75 : 1 }}>
+    <Card sx={{ borderColor: priorityAccent[r.priority], opacity: done ? 0.75 : 1 }}>
       <CardActionArea onClick={onOpen} sx={{ p: 2.25 }}>
         <Stack direction="row" spacing={1} sx={{ mb: 0.75, alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
-          <Typography color="text.secondary" sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>#{r.number}</Typography>
-          <Typography variant="h6" sx={{ fontWeight: 700, flex: 1, minWidth: 200 }}>{r.title}</Typography>
+          <Typography variant="h6" sx={{ fontWeight: 700, flex: { xs: '1 1 100%', sm: 1 }, minWidth: { sm: 200 } }}>
+            <Typography component="span" color="textSecondary" sx={{ mr: 1, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>#{r.number}</Typography>
+            {r.title}
+          </Typography>
           <PriorityChip priority={r.priority} />
           <MaintenanceStatusChip status={r.status} />
         </Stack>
-        <Stack direction="row" spacing={2} sx={{ flexWrap: 'wrap', gap: 1, color: 'text.secondary', fontSize: 13.5 }}>
+        <Stack direction="row" sx={{ flexWrap: 'wrap', columnGap: 2, rowGap: 0.5, color: 'text.secondary', fontSize: 13.5 }}>
           <span>{r.categoryName}</span>
           <span>{placeText(r.unit, r.location)}</span>
           <span>{fmtDateTime(r.createdAt)}</span>
@@ -135,22 +138,22 @@ export function MaintenancePage() {
         <Tab value="mine" label="Açtıklarım" />
       </Tabs>
 
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2, alignItems: { md: 'center' }, flexWrap: 'wrap', gap: 2 }}>
-        <TextField placeholder="No, başlık, yer veya firma ara…" value={search} onChange={(e) => { setSearch(e.target.value); reset() }} sx={{ maxWidth: { md: 280 } }}
+      <FilterBar>
+        <TextField className="search" placeholder="No, başlık, yer veya firma ara…" value={search} onChange={(e) => { setSearch(e.target.value); reset() }}
           slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }, htmlInput: { 'aria-label': 'Talep ara' } }} />
-        <TextField select label="Durum" value={status} onChange={(e) => { setStatus(e.target.value as MaintenanceStatus | ''); reset() }} sx={{ minWidth: 150 }}>
+        <TextField select label="Durum" value={status} onChange={(e) => { setStatus(e.target.value as MaintenanceStatus | ''); reset() }}>
           <MenuItem value="">Tümü</MenuItem>
           {maintenanceStatuses.map((x) => <MenuItem key={x} value={x}>{maintenanceStatusLabels[x]}</MenuItem>)}
         </TextField>
-        <TextField select label="Kategori" value={categoryId} onChange={(e) => { setCategoryId(e.target.value); reset() }} sx={{ minWidth: 170 }}>
+        <TextField select label="Kategori" value={categoryId} onChange={(e) => { setCategoryId(e.target.value); reset() }}>
           <MenuItem value="">Tümü</MenuItem>
           {(categories.data ?? []).map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
         </TextField>
-        <TextField select label="Öncelik" value={priority} onChange={(e) => { setPriority(e.target.value as MaintenancePriority | ''); reset() }} sx={{ minWidth: 130 }}>
+        <TextField select label="Öncelik" value={priority} onChange={(e) => { setPriority(e.target.value as MaintenancePriority | ''); reset() }}>
           <MenuItem value="">Tümü</MenuItem>
           {maintenancePriorities.map((x) => <MenuItem key={x} value={x}>{maintenancePriorityLabels[x]}</MenuItem>)}
         </TextField>
-        <TextField select label="Yer" value={scope} onChange={(e) => { setScope(e.target.value as MaintenanceScope | ''); reset() }} sx={{ minWidth: 150 }}>
+        <TextField select label="Yer" value={scope} onChange={(e) => { setScope(e.target.value as MaintenanceScope | ''); reset() }}>
           <MenuItem value="">Tümü</MenuItem>
           <MenuItem value="Unit">Bağımsız bölüm</MenuItem>
           <MenuItem value="Common">Ortak alan</MenuItem>
@@ -158,7 +161,7 @@ export function MaintenancePage() {
         {filtered && (
           <Button color="inherit" onClick={() => { setSearch(''); setStatus(''); setCategoryId(''); setPriority(''); setScope(''); reset() }}>Filtreleri temizle</Button>
         )}
-      </Stack>
+      </FilterBar>
 
       {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
 

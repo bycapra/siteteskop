@@ -17,7 +17,7 @@ import { AccrualStatusChip } from './AccrualStatusChip'
 function Info({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <Box>
-      <Typography variant="caption" color="text.secondary">{label}</Typography>
+      <Typography variant="caption" color="textSecondary">{label}</Typography>
       <Typography sx={{ fontWeight: 600 }}>{value}</Typography>
     </Box>
   )
@@ -74,12 +74,12 @@ export function AccrualDetailDialog({ id, onClose, onOpen }: { id: string | null
               <Info label="Bölüm sayısı" value={a.unitCount} />
               <Info label="Toplam" value={fmtMoney(a.totalAmount)} />
             </Box>
-            {a.description && <Typography color="text.secondary" sx={{ mb: 2, whiteSpace: 'pre-line' }}>{a.description}</Typography>}
-            <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 1 }}>
+            {a.description && <Typography color="textSecondary" sx={{ mb: 2, whiteSpace: 'pre-line' }}>{a.description}</Typography>}
+            <Typography variant="caption" color="textSecondary" component="p" sx={{ mb: 1 }}>
               {a.createdByName ?? 'Sistem'} tarafından {fmtDate(a.createdAt)} tarihinde oluşturuldu.
             </Typography>
 
-            <Box sx={{ maxHeight: 340, overflow: 'auto', border: 1, borderColor: 'divider', borderRadius: 2 }}>
+            <Box sx={{ maxHeight: 340, overflow: 'auto', border: 1, borderColor: 'divider', borderRadius: '10px' }}>
               <Table size="small" stickyHeader>
                 <TableHead>
                   <TableRow>

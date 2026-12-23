@@ -16,7 +16,7 @@ export function CashEntryStatusChip({ status }: { status: CashEntryStatus }) {
 function Info({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <Box>
-      <Typography variant="caption" color="text.secondary">{label}</Typography>
+      <Typography variant="caption" color="textSecondary">{label}</Typography>
       <Typography sx={{ fontWeight: 600 }}>{value}</Typography>
     </Box>
   )
@@ -71,7 +71,7 @@ export function CashEntryDetailDialog({ id, onClose, onOpen }: { id: string | nu
               {e.counterparty && <Info label={e.kind === 'Expense' ? 'Tedarikçi / ödenen' : 'Ödeyen'} value={e.counterparty} />}
               {e.documentNo && <Info label="Belge no" value={e.documentNo} />}
             </Box>
-            <Typography variant="caption" color="text.secondary">{e.createdByName ?? 'Sistem'} tarafından {fmtDate(e.createdAt)} tarihinde kaydedildi.</Typography>
+            <Typography variant="caption" color="textSecondary">{e.createdByName ?? 'Sistem'} tarafından {fmtDate(e.createdAt)} tarihinde kaydedildi.</Typography>
 
             {reversing && (
               <Box sx={{ mt: 2.5 }}>

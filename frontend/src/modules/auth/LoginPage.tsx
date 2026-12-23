@@ -55,7 +55,7 @@ export function LoginPage() {
         '&::before': { content: '""', position: 'absolute', width: 300, height: 300, right: 120, top: -120, borderRadius: '50%', background: 'rgba(255,255,255,.05)' },
       }}>
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-          <Box sx={{ width: 40, height: 40, borderRadius: 2.5, display: 'grid', placeItems: 'center', bgcolor: 'rgba(255,255,255,.16)' }}><ApartmentIcon /></Box>
+          <Box sx={{ width: 40, height: 40, borderRadius: '10px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(255,255,255,.16)' }}><ApartmentIcon /></Box>
           <Typography variant="h6">Siteteskop</Typography>
         </Stack>
         <Box sx={{ position: 'relative', zIndex: 1 }}>
@@ -64,7 +64,7 @@ export function LoginPage() {
           <Stack spacing={2}>
             {features.map((f) => (
               <Stack key={f.text} direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-                <Box sx={{ width: 36, height: 36, borderRadius: 2, display: 'grid', placeItems: 'center', bgcolor: 'rgba(255,255,255,.14)' }}>{f.icon}</Box>
+                <Box sx={{ width: 36, height: 36, borderRadius: '10px', display: 'grid', placeItems: 'center', bgcolor: 'rgba(255,255,255,.14)' }}>{f.icon}</Box>
                 <Typography sx={{ opacity: 0.92 }}>{f.text}</Typography>
               </Stack>
             ))}
@@ -75,8 +75,12 @@ export function LoginPage() {
 
       <Box sx={{ display: 'grid', placeItems: 'center', p: 3, bgcolor: 'background.default' }}>
         <Box component="form" noValidate onSubmit={onSubmit} sx={{ width: '100%', maxWidth: 400 }}>
+          <Stack direction="row" spacing={1.5} sx={{ display: { md: 'none' }, alignItems: 'center', mb: 4 }}>
+            <Box sx={{ width: 40, height: 40, borderRadius: '10px', display: 'grid', placeItems: 'center', bgcolor: 'primary.main', color: '#fff' }}><ApartmentIcon /></Box>
+            <Typography variant="h6" component="p">Siteteskop</Typography>
+          </Stack>
           <Typography variant="h4" component="h1" sx={{ mb: 0.5 }}>Hoş geldiniz</Typography>
-          <Typography color="text.secondary" sx={{ mb: 3 }}>Hesabınızla giriş yapın.</Typography>
+          <Typography color="textSecondary" sx={{ mb: 3 }}>Hesabınızla giriş yapın.</Typography>
           {error && <Alert severity="error" sx={{ mb: 2 }} role="alert">{error}</Alert>}
           <Stack spacing={2.5}>
             <TextField

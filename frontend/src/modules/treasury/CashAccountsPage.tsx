@@ -21,7 +21,7 @@ import { useCashAccounts } from './queries'
 function Row({ label, value }: { label: string; value: number }) {
   return (
     <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-      <Typography variant="body2" color="text.secondary">{label}</Typography>
+      <Typography variant="body2" color="textSecondary">{label}</Typography>
       <Typography variant="body2">{fmtMoney(value)}</Typography>
     </Stack>
   )
@@ -31,21 +31,21 @@ function AccountCard({ a, onEdit, onDelete, onEntries }: { a: CashAccount; onEdi
   return (
     <Card sx={{ p: 2.5, display: 'flex', flexDirection: 'column', gap: 1.5, opacity: a.isActive ? 1 : 0.65 }}>
       <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
-        <Box sx={{ width: 44, height: 44, borderRadius: 3, display: 'grid', placeItems: 'center', flexShrink: 0, color: 'primary.main', background: 'linear-gradient(135deg,#E8F0FE,#D6E4FF)' }}>
+        <Box sx={{ width: 44, height: 44, borderRadius: '14px', display: 'grid', placeItems: 'center', flexShrink: 0, color: 'primary.main', bgcolor: '#E8F0FE' }}>
           {a.type === 'Bank' ? <BankIcon /> : <WalletIcon />}
         </Box>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography sx={{ fontWeight: 700 }} noWrap>{a.name}</Typography>
-          <Typography variant="caption" color="text.secondary" noWrap component="p">
+          <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
+            <Typography sx={{ fontWeight: 700 }} noWrap>{a.name}</Typography>
+            {a.isDefault && <Chip size="small" color="primary" label="Varsayılan" />}
+            {!a.isActive && <Chip size="small" variant="outlined" label="Pasif" />}
+          </Stack>
+          <Typography variant="caption" color="textSecondary" noWrap component="p">
             {a.type === 'Bank' ? [a.bankName, fmtIban(a.iban)].filter((x) => x && x !== '—').join(' · ') || 'Banka' : cashAccountTypeLabels[a.type]}
           </Typography>
         </Box>
         <Tooltip title="Düzenle"><IconButton size="small" aria-label={`${a.name} düzenle`} onClick={onEdit}><EditIcon fontSize="small" /></IconButton></Tooltip>
         {!a.isDefault && <Tooltip title="Sil"><IconButton size="small" aria-label={`${a.name} sil`} onClick={onDelete}><DeleteIcon fontSize="small" /></IconButton></Tooltip>}
-      </Stack>
-      <Stack direction="row" spacing={1}>
-        {a.isDefault && <Chip size="small" color="primary" label="Varsayılan" />}
-        {!a.isActive && <Chip size="small" variant="outlined" label="Pasif" />}
       </Stack>
       <Typography variant="h5" sx={{ color: a.balance < 0 ? 'error.main' : 'text.primary' }}>{fmtMoney(a.balance)}</Typography>
       <Divider />

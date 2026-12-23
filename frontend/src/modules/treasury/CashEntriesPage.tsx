@@ -16,6 +16,7 @@ import { api } from '../../shared/api/client'
 import { getErrorMessage } from '../../shared/api/errors'
 import type { CashEntry, CashEntryKind, CashEntryPage, CashEntryStatus } from '../../shared/api/types'
 import { useSite } from '../../shared/site/SiteContext'
+import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { StatCard } from '../../shared/ui/StatCard'
@@ -69,7 +70,7 @@ export function CashEntriesPage() {
         <Stack sx={{ justifyContent: 'center', height: '100%', opacity: p.row.status === 'Active' ? 1 : 0.7 }}>
           <Typography sx={{ fontWeight: 600 }} noWrap>{p.row.description}</Typography>
           {(p.row.counterparty || p.row.reversalReason) && (
-            <Typography variant="caption" color="text.secondary" noWrap>{p.row.reversalReason ? `Gerekçe: ${p.row.reversalReason}` : p.row.counterparty}</Typography>
+            <Typography variant="caption" color="textSecondary" noWrap>{p.row.reversalReason ? `Gerekçe: ${p.row.reversalReason}` : p.row.counterparty}</Typography>
           )}
         </Stack>
       ) },
@@ -96,14 +97,14 @@ export function CashEntriesPage() {
           </Stack>
         } />
 
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: 'repeat(3, 1fr)' }, mb: 3 }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(3, 1fr)' }, mb: 3, '& > :last-child': { gridColumn: { xs: '1 / -1', sm: 'auto' } } }}>
         <StatCard label="Gelir (aidat dışı)" icon={<TrendingUpIcon />} loading={q.isLoading} value={t ? fmtMoney(t.income) : '—'} />
         <StatCard label="Gider" icon={<TrendingDownIcon />} loading={q.isLoading} value={t ? fmtMoney(t.expense) : '—'} />
         <StatCard label="Net" icon={<BalanceIcon />} loading={q.isLoading} value={t ? fmtMoney(t.net) : '—'} hint="Filtrelere göre; tahsilatlar hariç" />
       </Box>
 
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2, mb: 2, '& > *': { flex: '1 1 150px' }, '& > .search': { flex: '2 1 260px' } }}>
-        <TextField placeholder="Açıklama, tedarikçi, belge no…" value={search} className="search" onChange={(e) => { setSearch(e.target.value); resetPage() }}
+      <FilterBar>
+        <TextField className="search" placeholder="Açıklama, tedarikçi, belge no…" value={search} onChange={(e) => { setSearch(e.target.value); resetPage() }}
           slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }, htmlInput: { 'aria-label': 'Kayıt ara' } }} />
         <TextField select label="Tür" value={kind} onChange={(e) => { setKind(e.target.value as CashEntryKind | ''); setCategoryId(''); resetPage() }}>
           <MenuItem value="">Tümü</MenuItem>
@@ -123,16 +124,15 @@ export function CashEntriesPage() {
         </TextField>
         <TextField type="date" label="Başlangıç" value={from} onChange={(e) => { setFrom(e.target.value); resetPage() }} slotProps={{ inputLabel: { shrink: true } }} />
         <TextField type="date" label="Bitiş" value={to} onChange={(e) => { setTo(e.target.value); resetPage() }} slotProps={{ inputLabel: { shrink: true } }} />
-      </Box>
+      </FilterBar>
       {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
-      <Box sx={{ bgcolor: 'background.paper', borderRadius: 3 }}>
+      <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
         <DataGrid rows={q.data?.items ?? []} columns={columns} loading={q.isLoading || q.isFetching}
           rowCount={q.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging}
           pageSizeOptions={[25, 50, 100]} disableRowSelectionOnClick disableColumnFilter disableColumnSorting autoHeight rowHeight={56}
           onRowDoubleClick={(p) => setDetailId(String(p.id))}
           localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
-          slots={{ noRowsOverlay: () => <EmptyState icon={<ReceiptIcon />} title="Kayıt bulunamadı" text="Filtreleri değiştirin veya yeni gider/gelir kaydedin." /> }}
-          sx={{ '& .MuiDataGrid-row:hover': { bgcolor: '#F4F8FF' }, '& .MuiDataGrid-cell:focus': { outline: 'none' } }} />
+          slots={{ noRowsOverlay: () => <EmptyState icon={<ReceiptIcon />} title="Kayıt bulunamadı" text="Filtreleri değiştirin veya yeni gider/gelir kaydedin." /> }} />
       </Box>
 
       <CashEntryFormDialog open={!!formKind} initialKind={formKind ?? 'Expense'} onClose={() => setFormKind(null)} onCreated={(e) => setDetailId(e.id)} />

@@ -56,7 +56,7 @@ export function UnitLedgerPage() {
 
       {d && u && (
         <>
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }, mb: 3 }}>
+          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', lg: 'repeat(4, 1fr)' }, mb: 3 }}>
             <StatCard label="Bakiye" icon={<WalletIcon />} value={<BalanceText value={u.balance} />} />
             <StatCard label="Vadesi geçmiş" icon={<WarningIcon />} value={fmtMoney(u.overduePrincipal)} />
             <StatCard label="Gecikme tazminatı" icon={<GavelIcon />} value={fmtMoney(u.lateFeeDue)} hint="KMK md. 20, aylık %5" />
@@ -67,9 +67,9 @@ export function UnitLedgerPage() {
           <Typography variant="h6" sx={{ mb: 1 }}>Açık borçlar</Typography>
           <Card sx={{ mb: 3, overflow: 'auto' }}>
             {d.openItems.length === 0 ? (
-              <Typography color="text.secondary" sx={{ p: 2.5 }}>Açık borç yok.</Typography>
+              <Typography color="textSecondary" sx={{ p: 2.5 }}>Açık borç yok.</Typography>
             ) : (
-              <Table size="small">
+              <Table size="small" sx={{ '& th, & td': { whiteSpace: { xs: 'nowrap', md: 'normal' } } }}>
                 <TableHead>
                   <TableRow>
                     <TableCell>Borç</TableCell><TableCell>Son ödeme</TableCell>
@@ -97,9 +97,9 @@ export function UnitLedgerPage() {
           <Typography variant="h6" sx={{ mb: 1 }}>Hesap ekstresi</Typography>
           <Card sx={{ overflow: 'auto' }}>
             {d.entries.length === 0 ? (
-              <Typography color="text.secondary" sx={{ p: 2.5 }}>Henüz hareket yok.</Typography>
+              <Typography color="textSecondary" sx={{ p: 2.5 }}>Henüz hareket yok.</Typography>
             ) : (
-              <Table size="small">
+              <Table size="small" sx={{ '& th, & td': { whiteSpace: { xs: 'nowrap', md: 'normal' } } }}>
                 <TableHead>
                   <TableRow>
                     <TableCell>Tarih</TableCell><TableCell>İşlem</TableCell><TableCell>Açıklama</TableCell>

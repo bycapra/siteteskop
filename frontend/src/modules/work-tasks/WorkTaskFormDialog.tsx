@@ -108,7 +108,7 @@ export function WorkTaskFormDialog({ open, task, onClose }: { open: boolean; tas
           )}
 
           <TextField select label="Atanan (isteğe bağlı)" value={v.assigneeUserId ?? ''} onChange={(e) => set('assigneeUserId', e.target.value || null)}>
-            <MenuItem value=""><Typography color="text.secondary">Atanmamış (herkes görür)</Typography></MenuItem>
+            <MenuItem value=""><Typography color="textSecondary">Atanmamış (herkes görür)</Typography></MenuItem>
             {(assignees.data ?? []).map((a) => <MenuItem key={a.userId} value={a.userId}>{a.fullName} · {roleLabels[a.role]}</MenuItem>)}
           </TextField>
         </Stack>

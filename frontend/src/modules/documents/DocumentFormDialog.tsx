@@ -75,13 +75,13 @@ export function DocumentFormDialog({ document: doc, onClose }: Props) {
       <FormGrid>
         <Box className="full">
           {doc ? (
-            <Typography variant="body2" color="text.secondary">Dosya: <b>{doc.fileName}</b> ({fmtSize(doc.size)})</Typography>
+            <Typography variant="body2" color="textSecondary">Dosya: <b>{doc.fileName}</b> ({fmtSize(doc.size)})</Typography>
           ) : (
             <>
               <Button variant="outlined" startIcon={<UploadIcon />} onClick={() => fileInput.current?.click()}>{file ? 'Başka dosya seç' : 'Dosya seç'}</Button>
               <input ref={fileInput} type="file" hidden accept={ALLOWED_EXTENSIONS} aria-label="Dosya"
                 onChange={(e) => { pickFile(e.target.files?.[0]); e.target.value = '' }} />
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1, overflowWrap: 'anywhere' }}>
+              <Typography variant="body2" color="textSecondary" sx={{ mt: 1, overflowWrap: 'anywhere' }}>
                 {file ? `${file.name} (${fmtSize(file.size)})` : 'PDF, görsel, Word, Excel, PowerPoint veya TXT; en fazla 10 MB.'}
               </Typography>
               {(fileError || (!file && fe.files) || getFieldErrors(save.error).files) && (
@@ -101,12 +101,12 @@ export function DocumentFormDialog({ document: doc, onClose }: Props) {
         <TextField className="full" multiline minRows={2} label="Açıklama (isteğe bağlı)" value={description} onChange={(e) => setDescription(e.target.value)}
           error={!!fe.description} helperText={fe.description} slotProps={{ htmlInput: { maxLength: 2000 } }} />
         <Box className="full">
-          <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 0.5 }}>Kimler görebilir</Typography>
+          <Typography variant="caption" color="textSecondary" component="p" sx={{ mb: 0.5 }}>Kimler görebilir</Typography>
           <ToggleButtonGroup exclusive size="small" color="primary" value={visibility} aria-label="Kimler görebilir"
             onChange={(_, v: DocumentVisibility | null) => v && setVisibility(v)}>
             {documentVisibilities.map((v) => <ToggleButton key={v} value={v} sx={{ px: 2 }}>{documentVisibilityLabels[v]}</ToggleButton>)}
           </ToggleButtonGroup>
-          <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+          <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
             {visibility === 'Residents' ? 'Sitedeki bütün sakinler ve görevliler görebilir.' : 'Yalnızca yönetici ve muhasebeci görebilir.'}
           </Typography>
         </Box>

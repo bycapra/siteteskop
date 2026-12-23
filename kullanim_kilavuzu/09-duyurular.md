@@ -22,7 +22,7 @@ ek sayısı bulunur.
 
 - **Okunmamış** duyuruların başında mavi bir nokta olur ve başlıkları koyu yazılır.
 - Sol menüdeki **Duyurular** yazısının yanındaki sayı, yayında olup henüz okumadığınız duyuruların sayısıdır.
-- **Önemli** duyurular turuncu, **Acil** duyurular kırmızı bir şerit ve etiketle gösterilir.
+- **Önemli** duyurular sarı, **Acil** duyurular kırmızı bir etiketle gösterilir. **Acil** duyurunun çerçevesi de kırmızıdır.
 - **Sabit** duyurular yayında oldukları sürece listenin en üstünde kalır.
 
 Bir karta tıklayınca duyurunun tamamı açılır ve duyuru okundu sayılır.

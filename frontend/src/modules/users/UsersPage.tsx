@@ -37,7 +37,7 @@ export function UsersPage() {
       renderCell: (p) => (
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', height: '100%' }}>
           <Avatar sx={{ width: 32, height: 32, fontSize: 13, bgcolor: '#DBEAFE', color: 'primary.dark', fontWeight: 700 }}>{p.value?.[0]?.toUpperCase()}</Avatar>
-          <Typography sx={{ fontWeight: 600 }}>{p.value}</Typography>
+          <Typography noWrap sx={{ fontWeight: 600 }}>{p.value}</Typography>
         </Stack>
       ) },
     { field: 'email', headerName: 'E-posta', flex: 1, minWidth: 220 },
@@ -56,12 +56,11 @@ export function UsersPage() {
       <TextField placeholder="Ad veya e-posta ara…" value={search} onChange={(e) => { setSearch(e.target.value); setPaging((p) => ({ ...p, page: 0 })) }} sx={{ maxWidth: 360, mb: 2 }}
         slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }, htmlInput: { 'aria-label': 'Kullanıcı ara' } }} />
       {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
-      <Box sx={{ bgcolor: 'background.paper', borderRadius: 3 }}>
+      <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
         <DataGrid rows={q.data?.items ?? []} columns={columns} loading={q.isLoading || q.isFetching} autoHeight rowHeight={56}
           rowCount={q.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging} pageSizeOptions={[25, 50, 100]}
           disableRowSelectionOnClick disableColumnFilter localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
-          slots={{ noRowsOverlay: () => <EmptyState icon={<ManageAccountsIcon />} title="Kullanıcı bulunamadı" /> }}
-          sx={{ '& .MuiDataGrid-row:hover': { bgcolor: '#F4F8FF' }, '& .MuiDataGrid-cell:focus': { outline: 'none' } }} />
+          slots={{ noRowsOverlay: () => <EmptyState icon={<ManageAccountsIcon />} title="Kullanıcı bulunamadı" /> }} />
       </Box>
       <UserFormDialog open={formOpen} user={editing} selfId={me?.id} onClose={() => setFormOpen(false)} />
     </>

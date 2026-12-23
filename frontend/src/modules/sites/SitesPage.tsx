@@ -58,7 +58,7 @@ export function SitesPage() {
               <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <Box sx={{ minWidth: 0 }}>
                   <Typography variant="h6" noWrap>{s.name}</Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                  <Typography variant="body2" color="textSecondary" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                     <PlaceIcon sx={{ fontSize: 16 }} />{[s.district, s.city].filter(Boolean).join(', ') || 'Konum girilmemiş'}
                   </Typography>
                 </Box>
@@ -73,8 +73,8 @@ export function SitesPage() {
                 {activeSite?.id === s.id && <Chip size="small" label="Seçili" color="primary" />}
               </Stack>
               <Stack direction="row" spacing={4} sx={{ mt: 'auto', pt: 1 }}>
-                <Box><Typography variant="h5">{s.blockCount}</Typography><Typography variant="caption" color="text.secondary">Blok</Typography></Box>
-                <Box><Typography variant="h5">{s.unitCount}</Typography><Typography variant="caption" color="text.secondary">Bağımsız bölüm</Typography></Box>
+                <Box><Typography variant="h5">{s.blockCount}</Typography><Typography variant="caption" color="textSecondary">Blok</Typography></Box>
+                <Box><Typography variant="h5">{s.unitCount}</Typography><Typography variant="caption" color="textSecondary">Bağımsız bölüm</Typography></Box>
                 {s.isActive && activeSite?.id !== s.id && (
                   <Button size="small" sx={{ ml: 'auto', alignSelf: 'flex-end' }} onClick={() => setActiveSiteId(s.id)}>Bu siteye geç</Button>
                 )}

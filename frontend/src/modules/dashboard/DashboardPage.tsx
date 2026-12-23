@@ -72,7 +72,7 @@ export function DashboardPage() {
           <WorkTasksWidget />
           <MaintenanceWidget />
           {isFinance && <Typography variant="h6" sx={{ pt: 1 }}>Site yapısı</Typography>}
-          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' } }}>
+          <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', lg: 'repeat(4, 1fr)' } }}>
             <StatCard label="Bağımsız bölüm" value={fmtNumber(s?.totalUnits ?? 0)} icon={<MeetingRoomIcon />} loading={summary.isLoading} />
             <StatCard label="Blok" value={fmtNumber(blocks.data?.length ?? 0)} icon={<DomainIcon />} loading={blocks.isLoading} />
             <StatCard label="Üye / sakin" value={fmtNumber(members.data?.length ?? 0)} icon={<GroupsIcon />} loading={members.isLoading} />
@@ -83,16 +83,16 @@ export function DashboardPage() {
             <Card sx={{ p: 3 }}>
               <Typography variant="h6" sx={{ mb: 2 }}>Birim dağılımı</Typography>
               {summary.isLoading ? <LinearProgress /> : types.length === 0 ? (
-                <Typography color="text.secondary">Henüz bağımsız bölüm eklenmemiş.</Typography>
+                <Typography color="textSecondary">Henüz bağımsız bölüm eklenmemiş.</Typography>
               ) : (
                 <Stack spacing={2}>
                   {types.map(([t, n]) => (
                     <Box key={t}>
                       <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
                         <Typography sx={{ fontWeight: 600 }}>{unitTypeLabels[t]}</Typography>
-                        <Typography color="text.secondary">{fmtNumber(n)} (%{fmtNumber((n / (s?.totalUnits || 1)) * 100)})</Typography>
+                        <Typography color="textSecondary">{fmtNumber(n)} (%{fmtNumber((n / (s?.totalUnits || 1)) * 100)})</Typography>
                       </Stack>
-                      <LinearProgress variant="determinate" value={(n / (s?.totalUnits || 1)) * 100} sx={{ height: 10, borderRadius: 5, bgcolor: '#E8F0FE' }} />
+                      <LinearProgress variant="determinate" value={(n / (s?.totalUnits || 1)) * 100} sx={{ height: 10, borderRadius: '5px', bgcolor: '#E8F0FE' }} />
                     </Box>
                   ))}
                 </Stack>
@@ -106,11 +106,11 @@ export function DashboardPage() {
                   <Alert severity={s.landShare.isConsistent ? 'success' : 'warning'} icon={s.landShare.isConsistent ? <CheckCircleIcon /> : <WarningIcon />}>
                     {s.landShare.isConsistent ? 'Arsa payları tutarlı (toplam 1).' : (s.landShare.warning ?? 'Arsa payları tutarsız.')}
                   </Alert>
-                  <Typography variant="body2" color="text.secondary">
+                  <Typography variant="body2" color="textSecondary">
                     Payı girilmiş: <b>{s.landShare.unitsWithShare}</b> · Eksik: <b>{s.landShare.unitsWithoutShare}</b>
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">Toplam pay: <b>{fmtNumber(s.landShare.total, 4)}</b></Typography>
-                  <Typography variant="caption" color="text.secondary">Aidat dağıtımı için her bağımsız bölümün arsa payı eksiksiz girilmelidir.</Typography>
+                  <Typography variant="body2" color="textSecondary">Toplam pay: <b>{fmtNumber(s.landShare.total, 4)}</b></Typography>
+                  <Typography variant="caption" color="textSecondary">Aidat dağıtımı için her bağımsız bölümün arsa payı eksiksiz girilmelidir.</Typography>
                 </Stack>
               )}
             </Card>

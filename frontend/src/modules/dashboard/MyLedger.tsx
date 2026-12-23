@@ -11,7 +11,7 @@ import { StatementButton } from '../reports/StatementButton'
 function Figure({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
     <Box>
-      <Typography variant="body2" color="text.secondary">{label}</Typography>
+      <Typography variant="body2" color="textSecondary">{label}</Typography>
       <Typography variant="h6" sx={{ color }}>{value}</Typography>
     </Box>
   )
@@ -39,9 +39,26 @@ function UnitCard({ item }: { item: MyUnitLedger }) {
         <Figure label="Gecikme tazminatı" value={fmtMoney(unit.lateFeeDue)} />
       </Box>
       {openItems.length === 0 ? (
-        <Typography color="text.secondary">Açık borcunuz yok.</Typography>
+        <Typography color="textSecondary">Açık borcunuz yok.</Typography>
       ) : (
-        <TableContainer>
+        <>
+        {/* Telefonda beş sütun sığmaz: her borç, tutarı sağda duran iki satırlık bir öğedir. */}
+        <Box component="ul" sx={{ display: { xs: 'block', sm: 'none' }, m: 0, p: 0, listStyle: 'none' }}>
+          {openItems.map((o) => (
+            <Box component="li" key={o.accrualLineId} sx={{ display: 'flex', gap: 2, justifyContent: 'space-between', py: 1.25, borderTop: 1, borderColor: 'divider' }}>
+              <Box sx={{ minWidth: 0 }}>
+                <Typography sx={{ fontWeight: 600 }}>{o.title}</Typography>
+                <Typography variant="body2" color="textSecondary">Son ödeme: {fmtDay(o.dueDate)}</Typography>
+                {o.daysOverdue > 0 && <Typography variant="body2" color="error">Gecikme: {o.daysOverdue} gün</Typography>}
+              </Box>
+              <Box sx={{ textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                <Typography sx={{ fontWeight: 700 }}>{fmtMoney(o.remaining)}</Typography>
+                {o.lateFeeDue > 0 && <Typography variant="body2" color="textSecondary">Tazminat: {fmtMoney(o.lateFeeDue)}</Typography>}
+              </Box>
+            </Box>
+          ))}
+        </Box>
+        <TableContainer sx={{ display: { xs: 'none', sm: 'block' } }}>
           <Table size="small">
             <TableHead>
               <TableRow>
@@ -67,6 +84,7 @@ function UnitCard({ item }: { item: MyUnitLedger }) {
             </TableBody>
           </Table>
         </TableContainer>
+        </>
       )}
     </Card>
   )
@@ -87,7 +105,7 @@ export function MyLedger() {
   return (
     <Stack spacing={2}>
       {mine.data.map((item) => <UnitCard key={item.unit.unitId} item={item} />)}
-      <Typography variant="caption" color="text.secondary">
+      <Typography variant="caption" color="textSecondary">
         Tutarlar {fmtDay(mine.data[0].asOf)} itibarıyladır. Ödemeleriniz site yönetimi tarafından kaydedildikçe burada görünür.
       </Typography>
     </Stack>

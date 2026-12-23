@@ -45,7 +45,7 @@ export function BulkBar({ count, noun, confirmText, confirmLabel = 'Sil', loadin
       {error != null && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(error)}</Alert>}
       {count > 0 && (
         <Stack direction="row" spacing={2} role="region" aria-label="Toplu işlemler"
-          sx={{ mb: 2, px: 2, py: 1, alignItems: 'center', borderRadius: 3, bgcolor: '#E8F0FE', border: '1px solid #BFD3FB' }}>
+          sx={{ mb: 2, px: 2, py: 1, alignItems: 'center', borderRadius: '14px', bgcolor: '#E8F0FE', border: '1px solid #BFD3FB' }}>
           <Typography sx={{ fontWeight: 600, flex: 1 }}>{count} {noun} seçildi</Typography>
           <Button color="inherit" onClick={onClear}>Seçimi temizle</Button>
           <Button color="error" variant="contained" startIcon={<DeleteSweepIcon />} onClick={() => setOpen(true)}>{confirmLabel}</Button>

@@ -81,7 +81,7 @@ export function UnitFormDialog({ open, unit, blocks, defaultBlockId, onClose }: 
         <TextField label="Kat" inputMode="numeric" {...register('floor')} {...f('floor')} />
         <TextField label="Brüt alan (m²)" inputMode="decimal" {...register('grossArea')} {...f('grossArea')} />
         <TextField label="Net alan (m²)" inputMode="decimal" {...register('netArea')} {...f('netArea')} />
-        <Typography className="full" variant="subtitle2" color="text.secondary" sx={{ mt: 0.5 }}>Arsa payı (pay / payda)</Typography>
+        <Typography className="full" variant="subtitle2" color="textSecondary" sx={{ mt: 0.5 }}>Arsa payı (pay / payda)</Typography>
         <TextField label="Pay" inputMode="numeric" {...register('landShareNumerator')} {...f('landShareNumerator')} />
         <TextField label="Payda" inputMode="numeric" {...register('landShareDenominator')} {...f('landShareDenominator')} />
         <TextField label="Oda sayısı" placeholder="3+1" {...register('roomCount')} {...f('roomCount')} />

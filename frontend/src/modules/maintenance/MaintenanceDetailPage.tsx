@@ -24,7 +24,7 @@ import type {
 import { useSite } from '../../shared/site/SiteContext'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { useDebounced } from '../../shared/ui/useDebounced'
-import { fmtDate, fmtDateTime, fmtDay, fmtMoney, fmtSize, maintenanceStatusLabels, roleLabels } from '../../shared/i18n/tr'
+import { fmtDate, fmtDateTime, fmtDay, fmtMoney, fmtSize, maintenanceStatuses, maintenanceStatusLabels, roleLabels } from '../../shared/i18n/tr'
 import { CashEntryFormDialog } from '../treasury/CashEntryFormDialog'
 import { MaintenanceStatusChip, PriorityChip } from './MaintenanceChips'
 import { MaintenanceFormDialog } from './MaintenanceFormDialog'
@@ -81,7 +81,7 @@ function StatusDialog({ request, target, onClose }: { request: MaintenanceDetail
       <DialogTitle>{t?.title}</DialogTitle>
       <DialogContent>
         {save.error && !fe.note && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(save.error)}</Alert>}
-        <Typography color="text.secondary" sx={{ mb: 2 }}>{t?.text}</Typography>
+        <Typography color="textSecondary" sx={{ mb: 2 }}>{t?.text}</Typography>
         <TextField fullWidth multiline minRows={3} autoFocus label={t?.noteLabel} required={t?.noteRequired} value={note}
           onChange={(e) => setNote(e.target.value)} error={!!fe.note} helperText={fe.note} slotProps={{ htmlInput: { maxLength: 4000 } }} />
       </DialogContent>
@@ -156,7 +156,7 @@ function AttachmentItem({ requestId, att, canDelete }: { requestId: string; att:
       <Box sx={{ position: 'relative', width: isImage ? 112 : 'auto' }}>
         {isImage ? (
           <Box component="button" type="button" onClick={() => setPreview(true)} aria-label={`${att.fileName} önizle`}
-            sx={{ width: 112, height: 84, p: 0, border: 1, borderColor: 'divider', borderRadius: 2, overflow: 'hidden', cursor: 'zoom-in', bgcolor: '#F4F7FD', display: 'block' }}>
+            sx={{ width: 112, height: 84, p: 0, border: 1, borderColor: 'divider', borderRadius: '10px', overflow: 'hidden', cursor: 'zoom-in', bgcolor: '#F4F7FD', display: 'block' }}>
             {url ? <Box component="img" src={url} alt={att.fileName} sx={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               : <Skeleton variant="rectangular" width={112} height={84} />}
           </Box>
@@ -178,7 +178,7 @@ function AttachmentItem({ requestId, att, canDelete }: { requestId: string; att:
           {url && <Box component="img" src={url} alt={att.fileName} sx={{ maxWidth: '100%', maxHeight: '80vh', display: 'block' }} />}
         </DialogContent>
         <DialogActions>
-          <Typography variant="body2" color="text.secondary" sx={{ flex: 1, pl: 1 }}>{att.fileName}</Typography>
+          <Typography variant="body2" color="textSecondary" sx={{ flex: 1, pl: 1 }}>{att.fileName}</Typography>
           <Button startIcon={<DownloadIcon />} onClick={download}>İndir</Button>
           <Button onClick={() => setPreview(false)} color="inherit">Kapat</Button>
         </DialogActions>
@@ -224,7 +224,7 @@ function eventLine(e: MaintenanceEvent): ReactNode {
 function Timeline({ request, canDelete }: { request: MaintenanceDetail; canDelete: (a: MaintenanceAttachment) => boolean }) {
   return (
     <Stack spacing={1.5}>
-      <Typography variant="body2" color="text.secondary">
+      <Typography variant="body2" color="textSecondary">
         {fmtDateTime(request.createdAt)} · {request.isMine ? 'Talebi siz açtınız.' : request.reporterName ? `Talebi ${request.reporterName} açtı.` : 'Talep açıldı.'}
       </Typography>
       {request.events.map((e) => {
@@ -232,7 +232,7 @@ function Timeline({ request, canDelete }: { request: MaintenanceDetail; canDelet
           const internal = e.kind === 'InternalNote'
           return (
             <Box key={e.id} sx={{
-              p: 1.75, borderRadius: 2.5, border: 1,
+              p: 1.75, borderRadius: '10px', border: 1,
               borderColor: internal ? '#FCD34D' : e.byStaff ? '#BFDBFE' : 'divider',
               bgcolor: internal ? '#FFFBEB' : e.byStaff ? '#EFF6FF' : '#fff',
               ml: e.byStaff ? 0 : { sm: 4 }, mr: e.byStaff ? { sm: 4 } : 0,
@@ -241,7 +241,7 @@ function Timeline({ request, canDelete }: { request: MaintenanceDetail; canDelet
                 <Typography sx={{ fontWeight: 700, fontSize: 14 }}>{authorOf(e)}</Typography>
                 {e.byStaff && !internal && <Chip size="small" label="Yönetim" sx={{ height: 20, fontSize: 11 }} />}
                 {internal && <Chip size="small" icon={<LockIcon sx={{ fontSize: 14 }} />} label="İç not · sakin görmez" color="warning" variant="outlined" sx={{ height: 20, fontSize: 11 }} />}
-                <Typography variant="caption" color="text.secondary">{fmtDateTime(e.at)}</Typography>
+                <Typography variant="caption" color="textSecondary">{fmtDateTime(e.at)}</Typography>
               </Stack>
               <Typography sx={{ whiteSpace: 'pre-wrap', fontSize: 14.5 }}>{e.body}</Typography>
               <Attachments request={request} items={e.attachments} canDelete={canDelete} />
@@ -252,7 +252,7 @@ function Timeline({ request, canDelete }: { request: MaintenanceDetail; canDelet
           <Box key={e.id} sx={{ pl: 1.5, borderLeft: 3, borderColor: e.kind === 'StatusChange' ? 'primary.light' : 'divider' }}>
             <Typography variant="body2">{eventLine(e)}</Typography>
             {e.body && e.kind === 'StatusChange' && <Typography variant="body2" sx={{ whiteSpace: 'pre-wrap', mt: 0.25 }}>“{e.body}”</Typography>}
-            <Typography variant="caption" color="text.secondary">{fmtDateTime(e.at)}</Typography>
+            <Typography variant="caption" color="textSecondary">{fmtDateTime(e.at)}</Typography>
           </Box>
         )
       })}
@@ -301,7 +301,7 @@ function Composer({ request }: { request: MaintenanceDetail }) {
         )}
         <input ref={fileInput} type="file" hidden multiple accept={ALLOWED_EXTENSIONS} onChange={(e) => { add(e.target.files); e.target.value = '' }} />
         {request.actions.canAddInternalNote && (
-          <FormControlLabel control={<Switch size="small" checked={internal} onChange={(e) => setInternal(e.target.checked)} />} label="İç not" />
+          <FormControlLabel sx={{ mx: 0.5, '& .MuiSwitch-root': { mr: 0.75 } }} control={<Switch size="small" checked={internal} onChange={(e) => setInternal(e.target.checked)} />} label="İç not" />
         )}
         <Box sx={{ flex: 1 }} />
         <Button type="submit" variant="contained" startIcon={<SendIcon />} disabled={!body.trim() || send.isPending}>
@@ -340,7 +340,7 @@ function LinkExpenseDialog({ request, open, onClose }: { request: MaintenanceDet
         <DialogTitle>Gider bağla</DialogTitle>
         <DialogContent>
           {link.error && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(link.error)}</Alert>}
-          <Typography color="text.secondary" sx={{ mb: 2 }}>
+          <Typography color="textSecondary" sx={{ mb: 2 }}>
             Gelir & Gider'e kaydedilmiş bir gideri seçin ya da yeni gider kaydedin. Gider kaydı değişmez; yalnızca bu talebe bağlanır.
           </Typography>
           <Autocomplete options={(entries.data ?? []).filter((e) => !linked.has(e.id))} value={picked} onChange={(_, v) => setPicked(v)}
@@ -351,7 +351,7 @@ function LinkExpenseDialog({ request, open, onClose }: { request: MaintenanceDet
               <li {...props} key={e.id}>
                 <Box>
                   <Typography sx={{ fontWeight: 600 }}>{e.description} · {fmtMoney(e.amount)}</Typography>
-                  <Typography variant="caption" color="text.secondary">{fmtDay(e.date)} · {e.categoryName} · {e.accountName}{e.counterparty ? ` · ${e.counterparty}` : ''}</Typography>
+                  <Typography variant="caption" color="textSecondary">{fmtDay(e.date)} · {e.categoryName} · {e.accountName}{e.counterparty ? ` · ${e.counterparty}` : ''}</Typography>
                 </Box>
               </li>
             )}
@@ -385,7 +385,7 @@ function ExpensesCard({ request }: { request: MaintenanceDetail }) {
       </Stack>
       {unlink.error && <Alert severity="error" sx={{ mb: 1 }}>{getErrorMessage(unlink.error)}</Alert>}
       {expenses.length === 0 ? (
-        <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>Bu talebe bağlı gider yok.</Typography>
+        <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>Bu talebe bağlı gider yok.</Typography>
       ) : (
         <Table size="small" sx={{ mb: 1.5 }}>
           <TableBody>
@@ -393,7 +393,7 @@ function ExpensesCard({ request }: { request: MaintenanceDetail }) {
               <TableRow key={e.cashEntryId} sx={{ opacity: e.isReversed ? 0.55 : 1 }}>
                 <TableCell sx={{ px: 0 }}>
                   <Typography variant="body2" sx={{ fontWeight: 600 }}>{e.description}</Typography>
-                  <Typography variant="caption" color="text.secondary">{fmtDay(e.date)} · {e.categoryName}{e.counterparty ? ` · ${e.counterparty}` : ''}</Typography>
+                  <Typography variant="caption" color="textSecondary">{fmtDay(e.date)} · {e.categoryName}{e.counterparty ? ` · ${e.counterparty}` : ''}</Typography>
                   {e.isReversed && <Chip size="small" label="İptal edildi" sx={{ ml: 1, height: 18, fontSize: 11 }} />}
                 </TableCell>
                 <TableCell align="right" sx={{ whiteSpace: 'nowrap', textDecoration: e.isReversed ? 'line-through' : 'none' }}>{fmtMoney(e.amount)}</TableCell>
@@ -418,7 +418,7 @@ function ExpensesCard({ request }: { request: MaintenanceDetail }) {
 function Info({ label, children }: { label: string; children: ReactNode }) {
   return (
     <Box>
-      <Typography variant="caption" color="text.secondary">{label}</Typography>
+      <Typography variant="caption" color="textSecondary">{label}</Typography>
       <Typography sx={{ fontWeight: 600 }}>{children}</Typography>
     </Box>
   )
@@ -498,7 +498,7 @@ export function MaintenanceDetailPage() {
             <Timeline request={r} canDelete={canDelete} />
             {r.actions.canComment && (<><Divider sx={{ my: 2 }} /><Composer request={r} /></>)}
             {!r.actions.canComment && !isStaff && !r.isMine && (
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>Ortak alan talebidir; yalnızca talep sahibi ve yönetim yazabilir.</Typography>
+              <Typography variant="body2" color="textSecondary" sx={{ mt: 2 }}>Ortak alan talebidir; yalnızca talep sahibi ve yönetim yazabilir.</Typography>
             )}
           </Card>
         </Stack>
@@ -510,8 +510,10 @@ export function MaintenanceDetailPage() {
               <Stack spacing={1}>
                 {r.actions.transitions.map((s) => {
                   const t = transitionText(r.status, s, r.isMine, isStaff)
+                  // İleri adım birincil düğmedir; bir önceki duruma dönmek ikincil kalır.
+                  const back = maintenanceStatuses.indexOf(s) < maintenanceStatuses.indexOf(r.status)
                   return (
-                    <Button key={s} fullWidth variant={t.danger ? 'outlined' : 'contained'} color={t.danger ? 'error' : 'primary'} onClick={() => setTarget(s)}>
+                    <Button key={s} fullWidth variant={t.danger || back ? 'outlined' : 'contained'} color={t.danger ? 'error' : 'primary'} onClick={() => setTarget(s)}>
                       {t.button}
                     </Button>
                   )

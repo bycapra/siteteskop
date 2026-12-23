@@ -94,7 +94,7 @@ export function ResidentsDialog({ target, onClose }: { target: ResidentsTarget |
         {error != null && <Alert severity="error" sx={{ mb: 2 }} role="alert">{getErrorMessage(error)}</Alert>}
 
         {residents.isLoading ? <Skeleton variant="rounded" height={72} /> : residents.data?.length === 0 ? (
-          <Typography color="text.secondary" sx={{ py: 1 }}>
+          <Typography color="textSecondary" sx={{ py: 1 }}>
             {isUnit ? 'Bu bağımsız bölümde kayıtlı sakin yok.' : 'Bu üye henüz bir bağımsız bölüme bağlanmamış.'}
           </Typography>
         ) : (

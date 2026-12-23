@@ -87,7 +87,7 @@ export function AnnouncementDetailDialog({ id, onClose, onEdit }: Props) {
         {q.isError && <Alert severity="error">{getErrorMessage(q.error)}</Alert>}
         {q.isLoading || !a ? <Skeleton variant="rounded" height={200} /> : tab === 'content' ? (
           <>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            <Typography variant="body2" color="textSecondary" sx={{ mb: 2 }}>
               {fmtDateTime(a.publishAt)}{a.authorName ? ` · ${a.authorName}` : ''}
               {a.expiresAt ? ` · ${fmtDateTime(a.expiresAt)} tarihine kadar` : ''}
               {a.updatedAt ? ` · düzenlendi ${fmtDateTime(a.updatedAt)}` : ''}
@@ -99,7 +99,7 @@ export function AnnouncementDetailDialog({ id, onClose, onEdit }: Props) {
                 <Divider sx={{ my: 2.5 }} />
                 <Typography variant="subtitle2" sx={{ mb: 1 }}>Ekler</Typography>
                 {downloadError && <Alert severity="error" sx={{ mb: 1 }}>{downloadError}</Alert>}
-                <List dense disablePadding sx={{ border: 1, borderColor: 'divider', borderRadius: 2 }}>
+                <List dense disablePadding sx={{ border: 1, borderColor: 'divider', borderRadius: '10px' }}>
                   {a.attachments.map((x) => (
                     <ListItemButton key={x.id} onClick={() => void download(x.id, x.fileName)}>
                       <ListItemIcon sx={{ minWidth: 36 }}><AttachFileIcon fontSize="small" /></ListItemIcon>
@@ -118,13 +118,13 @@ export function AnnouncementDetailDialog({ id, onClose, onEdit }: Props) {
             </Alert>
             {readers.isLoading && <LinearProgress />}
             {readers.isError && <Alert severity="error">{getErrorMessage(readers.error)}</Alert>}
-            {readers.data && readers.data.length === 0 && <Typography color="text.secondary">Bu duyurunun hedefinde sakin yok.</Typography>}
+            {readers.data && readers.data.length === 0 && <Typography color="textSecondary">Bu duyurunun hedefinde sakin yok.</Typography>}
             {readers.data && readers.data.length > 0 && (
               <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
                 {[{ title: `Okumayanlar (${unread.length})`, rows: unread }, { title: `Okuyanlar (${read.length})`, rows: read }].map((g) => (
                   <Box key={g.title}>
                     <Typography variant="subtitle2" sx={{ mb: 1 }}>{g.title}</Typography>
-                    <List dense disablePadding sx={{ border: 1, borderColor: 'divider', borderRadius: 2, maxHeight: 360, overflow: 'auto' }}>
+                    <List dense disablePadding sx={{ border: 1, borderColor: 'divider', borderRadius: '10px', maxHeight: 360, overflow: 'auto' }}>
                       {g.rows.length === 0 && <ListItem><ListItemText secondary="—" /></ListItem>}
                       {g.rows.map((r) => (
                         <ListItem key={r.userId}>

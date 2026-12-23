@@ -11,6 +11,7 @@ import { api } from '../../shared/api/client'
 import { getErrorMessage } from '../../shared/api/errors'
 import { invalidateWorkTasks } from '../../shared/api/invalidate'
 import type { WorkTask } from '../../shared/api/types'
+import { FilterBar } from '../../shared/ui/FilterBar'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { useDebounced } from '../../shared/ui/useDebounced'
 import { fmtDay, workTaskKindLabels } from '../../shared/i18n/tr'
@@ -48,12 +49,12 @@ export function TasksTab() {
   const items = list.data?.items ?? []
   return (
     <>
-      <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 2, alignItems: { sm: 'center' } }}>
+      <FilterBar>
         <TextField size="small" placeholder="Görev ara" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1) }}
           slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> } }} sx={{ flex: 1 }} />
         <FormControlLabel control={<Switch checked={showInactive} onChange={(e) => { setShowInactive(e.target.checked); setPage(1) }} />} label="Pasifleri de göster" />
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => setForm({ task: null })}>Yeni görev</Button>
-      </Stack>
+      </FilterBar>
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       <Card>
         {list.isLoading ? <Skeleton variant="rounded" height={160} /> : items.length === 0 ? (
@@ -68,14 +69,14 @@ export function TasksTab() {
                 <Chip size="small" label={workTaskKindLabels[t.kind]} variant="outlined" />
                 {!t.isActive && <Chip size="small" label="Pasif" />}
               </Stack>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 {scheduleText(t.schedule, t.kind)} · {t.assigneeName ?? 'atanmamış'}{t.location && ` · ${t.location}`}
                 {t.endDate && ` · bitiş ${fmtDay(t.endDate)}`}
               </Typography>
             </Box>
             {t.nextDate && t.nextStatus && (
               <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
-                <Typography variant="body2" color="text.secondary">Sıradaki: {fmtDay(t.nextDate)}</Typography>
+                <Typography variant="body2" color="textSecondary">Sıradaki: {fmtDay(t.nextDate)}</Typography>
                 {t.nextStatus === 'Overdue' && <OccurrenceChip status="Overdue" />}
               </Stack>
             )}

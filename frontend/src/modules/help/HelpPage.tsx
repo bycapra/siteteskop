@@ -35,11 +35,11 @@ function useDocxAvailable() {
 function ChapterNav({ list, active, onPick }: { list: ManualChapter[]; active?: string; onPick: () => void }) {
   return (
     <List dense disablePadding>
-      <ListItemButton component={RouterLink} to="/yardim" selected={!active} onClick={onPick} sx={{ borderRadius: 2 }}>
+      <ListItemButton component={RouterLink} to="/yardim" selected={!active} onClick={onPick} sx={{ borderRadius: '10px' }}>
         <ListItemText primary="Giriş" slotProps={{ primary: { sx: { fontWeight: 600 } } }} />
       </ListItemButton>
       {list.map((c) => (
-        <ListItemButton key={c.slug} component={RouterLink} to={`/yardim/${c.slug}`} selected={active === c.slug} onClick={onPick} sx={{ borderRadius: 2 }}>
+        <ListItemButton key={c.slug} component={RouterLink} to={`/yardim/${c.slug}`} selected={active === c.slug} onClick={onPick} sx={{ borderRadius: '10px' }}>
           <ListItemText primary={`${c.number ? `${c.number}. ` : ''}${c.title}`} slotProps={{ primary: { sx: { fontWeight: 600 } } }} />
         </ListItemButton>
       ))}
@@ -105,12 +105,12 @@ export function HelpPage() {
           {debounced.trim().length >= 2 ? (
             <>
               <Typography variant="h5" sx={{ mb: 2 }}>“{debounced.trim()}” için sonuçlar</Typography>
-              {hits.length === 0 ? <Typography color="text.secondary">Sonuç bulunamadı. Farklı bir kelime deneyin.</Typography> : (
+              {hits.length === 0 ? <Typography color="textSecondary">Sonuç bulunamadı. Farklı bir kelime deneyin.</Typography> : (
                 <List disablePadding>
                   {hits.map((h) => (
                     <ListItemButton key={`${h.chapter.slug}#${h.section.id}`} component={RouterLink}
                       to={`/yardim/${h.chapter.slug}${h.section.level > 1 ? `#${h.section.id}` : ''}`} onClick={() => setQuery('')}
-                      sx={{ borderRadius: 2, alignItems: 'flex-start' }}>
+                      sx={{ borderRadius: '10px', alignItems: 'flex-start' }}>
                       <ListItemText primary={`${h.chapter.title} › ${h.section.title}`} secondary={h.snippet}
                         slotProps={{ primary: { sx: { fontWeight: 600 } } }} />
                     </ListItemButton>
@@ -125,7 +125,7 @@ export function HelpPage() {
                 Rolünüzün görebildiği tüm bölümler aşağıda. Yazdırma penceresinde hedef olarak “PDF olarak kaydet”i seçin.
               </Alert>
               <Typography variant="h3" sx={{ mb: 1 }}>Siteteskop Kullanım Kılavuzu</Typography>
-              <Typography color="text.secondary" sx={{ mb: 4 }}>{printDate}</Typography>
+              <Typography color="textSecondary" sx={{ mb: 4 }}>{printDate}</Typography>
               {visible.map((c) => (
                 <Box key={c.slug} className="print-break" sx={{ mb: 6 }}><ManualContent markdown={c.body} /></Box>
               ))}
@@ -144,7 +144,7 @@ export function HelpPage() {
           ) : (
             <>
               <Typography variant="h4" sx={{ mb: 1 }}>Hoş geldiniz</Typography>
-              <Typography color="text.secondary" sx={{ mb: 3, maxWidth: 720 }}>
+              <Typography color="textSecondary" sx={{ mb: 3, maxWidth: 720 }}>
                 Bu kılavuz, rolünüzle kullanabileceğiniz sayfaları anlatır. Bir bölüm seçin ya da soldaki kutuda arayın.
                 Uygulamada sayfa başlıklarının yanındaki <b>?</b> simgesi, o sayfanın yardım bölümünü doğrudan açar.
               </Typography>
@@ -153,7 +153,7 @@ export function HelpPage() {
                   <Card key={c.slug} variant="outlined">
                     <CardActionArea component={RouterLink} to={`/yardim/${c.slug}`} sx={{ p: 2, height: '100%' }}>
                       <Typography sx={{ fontWeight: 700 }}>{c.number ? `${c.number}. ` : ''}{c.title}</Typography>
-                      <Typography variant="body2" color="text.secondary">
+                      <Typography variant="body2" color="textSecondary">
                         {c.sections.filter((s) => s.level === 2).slice(0, 4).map((s) => s.title).join(' · ')}
                       </Typography>
                     </CardActionArea>

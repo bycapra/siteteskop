@@ -1,6 +1,8 @@
+import { CountTile } from '../../shared/ui/CountTile'
 import { useState } from 'react'
 import { Box, Card, MenuItem, Pagination, Skeleton, Stack, TextField, Typography } from '@mui/material'
 import HistoryIcon from '@mui/icons-material/HistoryOutlined'
+import { FilterBar } from '../../shared/ui/FilterBar'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { fmtDay, occurrenceStatusLabels, occurrenceStatuses, todayIso } from '../../shared/i18n/tr'
 import type { OccurrenceStatus } from '../../shared/api/types'
@@ -9,15 +11,6 @@ import { useWorkTaskAssignees, useWorkTaskHistory, useWorkTasks } from './querie
 
 const PAGE_SIZE = 50
 const monthStart = () => `${todayIso().slice(0, 8)}01`
-
-function Count({ label, value, color }: { label: string; value: number | undefined; color: string }) {
-  return (
-    <Box sx={{ p: 1.5, borderRadius: 2.5, border: 1, borderColor: 'divider', bgcolor: '#fff' }}>
-      <Typography variant="h5" sx={{ fontWeight: 800, color, fontVariantNumeric: 'tabular-nums' }}>{value ?? '–'}</Typography>
-      <Typography variant="body2" color="text.secondary">{label}</Typography>
-    </Box>
-  )
-}
 
 /** Geçmiş: tarih aralığı, görev, kişi ve durum süzgeçleri; durum sayıları. */
 export function HistoryTab() {
@@ -37,29 +30,29 @@ export function HistoryTab() {
 
   return (
     <>
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2 }}>
+      <FilterBar>
         <TextField type="date" size="small" label="Başlangıç" value={from} onChange={(e) => { setFrom(e.target.value); reset() }}
           slotProps={{ inputLabel: { shrink: true } }} />
         <TextField type="date" size="small" label="Bitiş" value={to} onChange={(e) => { setTo(e.target.value); reset() }}
           slotProps={{ inputLabel: { shrink: true }, htmlInput: { max: todayIso() } }} />
-        <TextField select size="small" label="Görev" value={taskId} onChange={(e) => { setTaskId(e.target.value); reset() }} sx={{ minWidth: 200 }}>
+        <TextField select size="small" label="Görev" value={taskId} onChange={(e) => { setTaskId(e.target.value); reset() }}>
           <MenuItem value="">Tümü</MenuItem>
           {(tasks.data?.items ?? []).map((t) => <MenuItem key={t.id} value={t.id}>{t.title}</MenuItem>)}
         </TextField>
-        <TextField select size="small" label="Kişi" value={userId} onChange={(e) => { setUserId(e.target.value); reset() }} sx={{ minWidth: 180 }}>
+        <TextField select size="small" label="Kişi" value={userId} onChange={(e) => { setUserId(e.target.value); reset() }}>
           <MenuItem value="">Herkes</MenuItem>
           {(people.data ?? []).map((p) => <MenuItem key={p.userId} value={p.userId}>{p.fullName}</MenuItem>)}
         </TextField>
-        <TextField select size="small" label="Durum" value={status} onChange={(e) => { setStatus(e.target.value as OccurrenceStatus | ''); reset() }} sx={{ minWidth: 150 }}>
+        <TextField select size="small" label="Durum" value={status} onChange={(e) => { setStatus(e.target.value as OccurrenceStatus | ''); reset() }}>
           <MenuItem value="">Tümü</MenuItem>
           {occurrenceStatuses.map((s) => <MenuItem key={s} value={s}>{occurrenceStatusLabels[s]}</MenuItem>)}
         </TextField>
-      </Stack>
+      </FilterBar>
       <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, 1fr)' }, mb: 2 }}>
-        <Count label="Yapıldı" value={c?.done} color="#047857" />
-        <Count label="Geç yapıldı" value={c?.late} color="#B45309" />
-        <Count label="Atlandı / iptal" value={c?.skipped} color="#475569" />
-        <Count label="Kaçırıldı" value={c?.missed} color="#B91C1C" />
+        <CountTile label="Yapıldı" value={c?.done} color="success.main" />
+        <CountTile label="Geç yapıldı" value={c?.late} color="warning.main" />
+        <CountTile label="Atlandı / iptal" value={c?.skipped} color="text.secondary" />
+        <CountTile label="Kaçırıldı" value={c?.missed} color="error.main" />
       </Box>
       <Card>
         {history.isLoading ? <Skeleton variant="rounded" height={160} /> : !history.data?.items.length ? (
@@ -70,7 +63,7 @@ export function HistoryTab() {
             <Typography sx={{ width: 110, fontVariantNumeric: 'tabular-nums' }}>{fmtDay(o.date)}</Typography>
             <Box sx={{ flex: 1 }}>
               <Typography sx={{ fontWeight: 600 }}>{o.title}</Typography>
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 {o.assigneeName ?? 'atanmamış'}
                 {o.record && ` · ${o.record.byName}${o.record.doneOn !== o.date ? ` (${fmtDay(o.record.doneOn)})` : ''}`}
                 {o.record?.note && ` · “${o.record.note}”`}

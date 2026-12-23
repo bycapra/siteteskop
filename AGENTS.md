@@ -483,7 +483,9 @@ tests use a temp folder).
   `@kilavuz` Vite alias, `react-markdown` + `remark-gfm`), chapters filtered by the frontmatter `roller`, search, print view
   `/yardim/tumu` ("PDF olarak kaydet"), "Word olarak indir" when the docx exists (`npm run kilavuz:docx` makes it locally in
   `public/kilavuz/`, gitignored). `PageHeader`'s `help` prop adds the "?" link to a chapter/anchor (GitHub-style heading ids).
-- Design: blue palette (primary `#2563EB`, navy sidebar), Inter + Plus Jakarta Sans. Turkish UI; enum labels in `shared/i18n/tr.ts`.
+- Design: blue palette (primary `#2563EB`, navy sidebar), Inter + Plus Jakarta Sans. List filters go in `shared/ui/FilterBar` (search field gets `className="search"`),
+  KPI cards use `StatCard`, small counters `CountTile`; filled `Chip` colors are soft tones from the theme. MUI 9 pitfalls: `Typography` needs `color="textSecondary"`
+  (`"text.secondary"` is silently ignored there), and a numeric `borderRadius` in `sx` is multiplied by 12, so write `'10px'`. `PageHeader` sets the tab title. Turkish UI; enum labels in `shared/i18n/tr.ts`.
 - New backend modules (dues, collections, ...) get a matching `src/modules/<feature>` folder + nav item in `AppLayout.tsx`.
 
 ## User manual (`kullanim_kilavuzu/`)

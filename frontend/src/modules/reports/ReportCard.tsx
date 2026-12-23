@@ -46,12 +46,12 @@ export function ReportCard({ title, description, url, params, disabledReason, ch
     <Card sx={{ p: 3, display: 'flex', flexDirection: 'column', gap: 2 }}>
       <Box>
         <Typography variant="h6">{title}</Typography>
-        <Typography variant="body2" color="text.secondary">{description}</Typography>
+        <Typography variant="body2" color="textSecondary">{description}</Typography>
       </Box>
       {children}
       <Box sx={{ flexGrow: 1 }} />
       {error && <Alert severity="error" onClose={() => setError(null)}>{error}</Alert>}
-      {disabledReason && <Typography variant="body2" color="text.secondary">{disabledReason}</Typography>}
+      {disabledReason && <Typography variant="body2" color="textSecondary">{disabledReason}</Typography>}
       <Stack direction="row" spacing={1}>
         {button('pdf', 'PDF indir', <PdfIcon />)}
         {button('xlsx', 'Excel indir', <ExcelIcon />)}

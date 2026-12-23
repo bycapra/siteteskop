@@ -13,6 +13,7 @@ import { api } from '../../shared/api/client'
 import { getErrorMessage } from '../../shared/api/errors'
 import type { Block, LedgerSummary, PagedResult, UnitBalance } from '../../shared/api/types'
 import { useSite } from '../../shared/site/SiteContext'
+import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { StatCard } from '../../shared/ui/StatCard'
@@ -20,10 +21,10 @@ import { useDebounced } from '../../shared/ui/useDebounced'
 import { fmtDay, fmtMoney, unitTypeLabels } from '../../shared/i18n/tr'
 
 export function BalanceText({ value }: { value: number }) {
-  if (value === 0) return <Typography component="span" color="text.secondary">—</Typography>
+  if (value === 0) return <Typography component="span" variant="inherit" color="textSecondary">—</Typography>
   return value > 0
-    ? <Typography component="span" sx={{ fontWeight: 700, color: 'error.main' }}>{fmtMoney(value)}</Typography>
-    : <Typography component="span" sx={{ fontWeight: 700, color: 'success.main' }}>Avans {fmtMoney(-value)}</Typography>
+    ? <Typography component="span" variant="inherit" sx={{ fontWeight: 700, color: 'error.main' }}>{fmtMoney(value)}</Typography>
+    : <Typography component="span" variant="inherit" sx={{ fontWeight: 700, color: 'success.main' }}>Avans {fmtMoney(-value)}</Typography>
 }
 
 /** Daire carileri: bölüm bakiyeleri, vadesi geçmiş borç ve işleyen gecikme tazminatı. */
@@ -64,7 +65,7 @@ export function LedgerPage() {
       renderCell: (p) => (
         <Stack sx={{ justifyContent: 'center', height: '100%' }}>
           <Typography sx={{ fontWeight: 600 }} noWrap>{p.row.blockName} / {p.row.unitNumber}</Typography>
-          <Typography variant="caption" color="text.secondary">{unitTypeLabels[p.row.unitType] ?? p.row.unitType} · {p.row.floor}. kat</Typography>
+          <Typography variant="caption" color="textSecondary">{unitTypeLabels[p.row.unitType] ?? p.row.unitType} · {p.row.floor}. kat</Typography>
         </Stack>
       ) },
     { field: 'balance', headerName: 'Bakiye', width: 170, type: 'number', renderCell: (p) => <BalanceText value={p.row.balance} /> },
@@ -78,7 +79,7 @@ export function LedgerPage() {
     <>
       <PageHeader help="06-tahsilat-ve-daire-carileri#daire-carileri" title="Daire Carileri" subtitle={activeSite?.name} />
 
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' }, mb: 3 }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', lg: 'repeat(4, 1fr)' }, mb: 3 }}>
         <StatCard label="Açık borç" icon={<WalletIcon />} loading={summary.isLoading}
           value={s ? fmtMoney(s.openPrincipal) : '—'} hint={s ? `${s.debtorCount} borçlu bölüm` : undefined} />
         <StatCard label="Vadesi geçmiş" icon={<WarningIcon />} loading={summary.isLoading} value={s ? fmtMoney(s.overduePrincipal) : '—'}
@@ -87,28 +88,28 @@ export function LedgerPage() {
         <StatCard label="Avans" icon={<SavingsIcon />} loading={summary.isLoading} value={s ? fmtMoney(s.advance) : '—'} />
       </Box>
 
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2, alignItems: { md: 'center' } }}>
-        <TextField placeholder="Bölüm ara…" value={search} onChange={(e) => { setSearch(e.target.value); resetPage() }} sx={{ maxWidth: { md: 260 } }}
+      <FilterBar>
+        <TextField className="search" placeholder="Bölüm ara…" value={search} onChange={(e) => { setSearch(e.target.value); resetPage() }}
           slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }, htmlInput: { 'aria-label': 'Bölüm ara' } }} />
-        <TextField select label="Blok" value={blockId} onChange={(e) => { setBlockId(e.target.value); resetPage() }} sx={{ minWidth: 160 }}>
+        <TextField select label="Blok" value={blockId} onChange={(e) => { setBlockId(e.target.value); resetPage() }}>
           <MenuItem value="">Tümü</MenuItem>
           {(blocks.data ?? []).map((b) => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
         </TextField>
-        <TextField select label="Sıralama" value={sort} onChange={(e) => { setSort(e.target.value as 'unit' | 'debt'); resetPage() }} sx={{ minWidth: 180 }}>
+        <TextField select label="Sıralama" value={sort} onChange={(e) => { setSort(e.target.value as 'unit' | 'debt'); resetPage() }}>
           <MenuItem value="unit">Blok / numara</MenuItem>
           <MenuItem value="debt">En çok borçlu önce</MenuItem>
         </TextField>
         <FormControlLabel control={<Switch checked={onlyDebtors} onChange={(e) => { setOnlyDebtors(e.target.checked); resetPage() }} />} label="Yalnızca borçlular" />
-      </Stack>
+      </FilterBar>
       {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
-      <Box sx={{ bgcolor: 'background.paper', borderRadius: 3 }}>
+      <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
         <DataGrid rows={q.data?.items ?? []} columns={columns} getRowId={(r) => r.unitId} loading={q.isLoading || q.isFetching}
           rowCount={q.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging}
           pageSizeOptions={[25, 50, 100]} disableRowSelectionOnClick disableColumnFilter disableColumnSorting autoHeight rowHeight={56}
           onRowClick={(p) => nav(`/cari/${p.id}`)}
           localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
           slots={{ noRowsOverlay: () => <EmptyState icon={<WalletIcon />} title="Bölüm bulunamadı" text="Filtreleri değiştirin." /> }}
-          sx={{ '& .MuiDataGrid-row': { cursor: 'pointer' }, '& .MuiDataGrid-row:hover': { bgcolor: '#F4F8FF' }, '& .MuiDataGrid-cell:focus': { outline: 'none' }, '& .fee': { color: 'warning.dark' } }} />
+          sx={{ '& .MuiDataGrid-row': { cursor: 'pointer' }, '& .fee': { color: 'warning.dark' } }} />
       </Box>
     </>
   )

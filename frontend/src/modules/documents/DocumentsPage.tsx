@@ -21,6 +21,7 @@ import { useSite } from '../../shared/site/SiteContext'
 import { documentVisibilities, documentVisibilityLabels, fmtDate, fmtDay, fmtSize } from '../../shared/i18n/tr'
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog'
 import { EmptyState } from '../../shared/ui/EmptyState'
+import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { useDebounced } from '../../shared/ui/useDebounced'
 import { DocumentCategoriesDialog } from './DocumentCategoriesDialog'
@@ -83,7 +84,7 @@ function Documents() {
     <Box sx={{ minWidth: 0, flex: 1, lineHeight: 1.35, overflowWrap: 'anywhere', whiteSpace: 'normal' }}>
       <Typography variant="body2" sx={{ fontWeight: 600 }}>{row.title}</Typography>
       {row.description && <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{row.description}</Typography>}
-      <Typography variant="caption" color="text.secondary" component="p">{row.fileName} · Yüklendi: {fmtDate(row.createdAt)}</Typography>
+      <Typography variant="caption" color="textSecondary" component="p">{row.fileName} · Yüklendi: {fmtDate(row.createdAt)}</Typography>
     </Box>
   )
 
@@ -109,19 +110,19 @@ function Documents() {
         <Button variant="contained" startIcon={<UploadIcon />} onClick={() => { setEditing(null); setFormOpen(true) }}>Belge yükle</Button>
       </>} />
 
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2 }}>
-        <TextField placeholder="Başlık, açıklama veya dosya adı ara…" value={search} onChange={(e) => { setSearch(e.target.value); resetPage() }} sx={{ maxWidth: { md: 360 } }}
+      <FilterBar>
+        <TextField className="search" placeholder="Başlık, açıklama veya dosya adı ara…" value={search} onChange={(e) => { setSearch(e.target.value); resetPage() }}
           slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }, htmlInput: { 'aria-label': 'Belge ara' } }} />
-        <TextField select label="Kategori" value={categoryId} onChange={(e) => { setCategoryId(e.target.value); resetPage() }} sx={{ maxWidth: { md: 220 } }}>
+        <TextField select label="Kategori" value={categoryId} onChange={(e) => { setCategoryId(e.target.value); resetPage() }}>
           <MenuItem value="">Tümü</MenuItem>
           {(categories.data ?? []).map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
         </TextField>
-        {isFinance && <TextField select label="Kimler görebilir" value={visibility} sx={{ maxWidth: { md: 200 } }}
+        {isFinance && <TextField select label="Kimler görebilir" value={visibility}
           onChange={(e) => { setVisibility(e.target.value as DocumentVisibility | ''); resetPage() }}>
           <MenuItem value="">Tümü</MenuItem>
           {documentVisibilities.map((v) => <MenuItem key={v} value={v}>{documentVisibilityLabels[v]}</MenuItem>)}
         </TextField>}
-      </Stack>
+      </FilterBar>
 
       {loadError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(loadError)}</Alert>}
       {actionError && <Alert severity="error" sx={{ mb: 2 }} onClose={() => { download.reset(); del.reset() }}>{getErrorMessage(actionError)}</Alert>}
@@ -134,7 +135,7 @@ function Documents() {
               <Card key={row.id} sx={{ p: 2 }}>
                 <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>{summary(row)}{actions(row)}</Stack>
                 <Stack direction="row" sx={{ mt: 1, gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <Typography variant="caption" color="text.secondary">{row.categoryName} · Belge tarihi: {fmtDay(row.documentDate)} · {fmtSize(row.size)}</Typography>
+                  <Typography variant="caption" color="textSecondary">{row.categoryName} · Belge tarihi: {fmtDay(row.documentDate)} · {fmtSize(row.size)}</Typography>
                   {isFinance && visibilityChip(row)}
                 </Stack>
               </Card>
@@ -146,12 +147,12 @@ function Documents() {
           )}
         </>
       ) : (
-        <Box sx={{ bgcolor: 'background.paper', borderRadius: 3 }}>
+        <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
           <DataGrid rows={items} columns={columns} loading={documents.isLoading || documents.isFetching}
             rowCount={documents.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging}
             pageSizeOptions={[25, 50, 100]} disableRowSelectionOnClick disableColumnFilter autoHeight getRowHeight={() => 'auto'}
             localeText={trTR.components.MuiDataGrid.defaultProps.localeText} slots={{ noRowsOverlay: () => empty }}
-            sx={{ '--DataGrid-overlayHeight': '300px', '& .MuiDataGrid-cell': { display: 'flex', alignItems: 'center', py: 1.25 }, '& .MuiDataGrid-cell:focus': { outline: 'none' } }} />
+            sx={{ '--DataGrid-overlayHeight': '300px', '& .MuiDataGrid-cell': { display: 'flex', alignItems: 'center', py: 1.25 } }} />
         </Box>
       )}
 

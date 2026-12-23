@@ -15,7 +15,7 @@ import { PaymentStatusChip } from './PaymentStatusChip'
 function Info({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <Box>
-      <Typography variant="caption" color="text.secondary">{label}</Typography>
+      <Typography variant="caption" color="textSecondary">{label}</Typography>
       <Typography sx={{ fontWeight: 600 }}>{value}</Typography>
     </Box>
   )
@@ -74,13 +74,13 @@ export function PaymentDetailDialog({ id, onClose, onOpen }: { id: string | null
               {p.payerName && <Info label="Ödeyen" value={p.payerName} />}
               {p.reference && <Info label="Referans" value={p.reference} />}
             </Box>
-            {p.description && <Typography color="text.secondary" sx={{ mb: 2, whiteSpace: 'pre-line' }}>{p.description}</Typography>}
-            <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 1 }}>
+            {p.description && <Typography color="textSecondary" sx={{ mb: 2, whiteSpace: 'pre-line' }}>{p.description}</Typography>}
+            <Typography variant="caption" color="textSecondary" component="p" sx={{ mb: 1 }}>
               {p.createdByName ?? 'Sistem'} tarafından {fmtDate(p.createdAt)} tarihinde kaydedildi.
             </Typography>
 
             {q.data!.allocations.length > 0 ? (
-              <Box sx={{ maxHeight: 300, overflow: 'auto', border: 1, borderColor: 'divider', borderRadius: 2 }}>
+              <Box sx={{ maxHeight: 300, overflow: 'auto', border: 1, borderColor: 'divider', borderRadius: '10px' }}>
                 <Table size="small" stickyHeader>
                   <TableHead>
                     <TableRow><TableCell>Borç</TableCell><TableCell>Son ödeme</TableCell><TableCell>Tür</TableCell><TableCell align="right">Tutar</TableCell></TableRow>
@@ -98,7 +98,7 @@ export function PaymentDetailDialog({ id, onClose, onOpen }: { id: string | null
                 </Table>
               </Box>
             ) : (
-              <Typography color="text.secondary">Mahsup yok.</Typography>
+              <Typography color="textSecondary">Mahsup yok.</Typography>
             )}
 
             {reversing && (

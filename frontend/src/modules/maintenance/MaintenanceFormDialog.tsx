@@ -122,21 +122,21 @@ export function MaintenanceFormDialog({ open, request, onClose, onSaved }: Props
             {activeCategories.map((c) => <MenuItem key={c.id} value={c.id}>{c.name}</MenuItem>)}
           </TextField>
           <Box>
-            <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 0.5 }}>Öncelik</Typography>
+            <Typography variant="caption" color="textSecondary" component="p" sx={{ mb: 0.5 }}>Öncelik</Typography>
             <ToggleButtonGroup exclusive size="small" color="primary" value={priority} onChange={(_, v: MaintenancePriority | null) => v && setPriority(v)}>
               {maintenancePriorities.map((p) => <ToggleButton key={p} value={p} sx={{ px: 1.75 }}>{maintenancePriorityLabels[p]}</ToggleButton>)}
             </ToggleButtonGroup>
           </Box>
 
           <Box className="full">
-            <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 0.5 }}>Nerede</Typography>
+            <Typography variant="caption" color="textSecondary" component="p" sx={{ mb: 0.5 }}>Nerede</Typography>
             <ToggleButtonGroup exclusive size="small" color="primary" value={common ? 'common' : 'unit'} sx={{ mb: 1.5 }}
               onChange={(_, v: string | null) => v && setCommon(v === 'common')}>
               <ToggleButton value="unit" sx={{ px: 2 }} disabled={!hasOwnUnit}>{isStaff ? 'Bağımsız bölüm' : 'Dairem / bölümüm'}</ToggleButton>
               <ToggleButton value="common" sx={{ px: 2 }}>Ortak alan</ToggleButton>
             </ToggleButtonGroup>
             {!isStaff && !hasOwnUnit && units.isSuccess && (
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
+              <Typography variant="body2" color="textSecondary" sx={{ mb: 1.5 }}>
                 Size bağlı bir bağımsız bölüm olmadığı için yalnızca ortak alan talebi açabilirsiniz.
               </Typography>
             )}
@@ -154,7 +154,7 @@ export function MaintenanceFormDialog({ open, request, onClose, onSaved }: Props
                 slotProps={{ htmlInput: { maxLength: 200 } }} />
             </Box>
             {common && (
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+              <Typography variant="body2" color="textSecondary" sx={{ mt: 1 }}>
                 Ortak alan talepleri sitedeki bütün sakinlere görünür; adınız gösterilmez.
               </Typography>
             )}
@@ -171,11 +171,11 @@ export function MaintenanceFormDialog({ open, request, onClose, onSaved }: Props
             </Stack>
             {(fileError || fe.files) && <Alert severity="error" sx={{ mb: 1 }}>{fileError ?? fe.files}</Alert>}
             {pending.length === 0 ? (
-              <Typography variant="body2" color="text.secondary">
+              <Typography variant="body2" color="textSecondary">
                 Sorunun fotoğrafı işi hızlandırır. Görsel, PDF veya ofis belgesi ekleyebilirsiniz (dosya başına en fazla 10 MB).
               </Typography>
             ) : (
-              <List dense disablePadding sx={{ border: 1, borderColor: 'divider', borderRadius: 2 }}>
+              <List dense disablePadding sx={{ border: 1, borderColor: 'divider', borderRadius: '10px' }}>
                 {pending.map((f, i) => (
                   <ListItem key={`${f.name}-${i}`} secondaryAction={
                     <Tooltip title="Kaldır"><IconButton edge="end" aria-label={`${f.name} kaldır`} onClick={() => setPending((p) => p.filter((_, j) => j !== i))}><DeleteIcon fontSize="small" /></IconButton></Tooltip>}>

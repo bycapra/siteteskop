@@ -43,7 +43,7 @@ export function RecordDialog({ occurrence, kind, onClose }: { occurrence: Occurr
       <DialogTitle>{skip ? (o?.kind === 'OneOff' ? 'İşi iptal et' : 'Atla') : 'Yapıldı'}</DialogTitle>
       <DialogContent>
         <Stack spacing={2} sx={{ pt: 1 }}>
-          <Typography color="text.secondary">{o?.title} · {fmtDay(o?.date ?? null)}</Typography>
+          <Typography color="textSecondary">{o?.title} · {fmtDay(o?.date ?? null)}</Typography>
           {error && <Alert severity="error">{error}</Alert>}
           <TextField label={skip ? 'Not (zorunlu)' : 'Not (isteğe bağlı)'} value={note} onChange={(e) => setNote(e.target.value)}
             multiline minRows={2} slotProps={{ htmlInput: { maxLength: 1000 } }} autoFocus />

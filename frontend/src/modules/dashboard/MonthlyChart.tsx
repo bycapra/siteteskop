@@ -28,17 +28,18 @@ export function MonthlyChart({ ledger, cash, loading, period, onPeriod }: {
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, mb: 1 }}>
         <Box>
           <Typography variant="h6">Aylık tahakkuk, tahsilat ve gider</Typography>
-          <Typography variant="body2" color="text.secondary">İptal edilen kayıtlar düşülmüş tutarlar</Typography>
+          <Typography variant="body2" color="textSecondary">İptal edilen kayıtlar düşülmüş tutarlar</Typography>
         </Box>
         <ToggleButtonGroup size="small" exclusive value={period} onChange={(_, v: Period | null) => v && onPeriod(v)} aria-label="Dönem">
-          {PERIODS.map((p) => <ToggleButton key={p} value={p} sx={{ px: 1.5 }}>Son {p} ay</ToggleButton>)}
+          {PERIODS.map((p) => <ToggleButton key={p} value={p} sx={{ px: { xs: 1, sm: 1.5 }, fontSize: { xs: 12.5, sm: 13 }, whiteSpace: 'nowrap' }}>Son {p} ay</ToggleButton>)}
         </ToggleButtonGroup>
       </Stack>
       {loading ? <LinearProgress sx={{ my: 6 }} /> : empty ? (
-        <Typography color="text.secondary" sx={{ py: 6, textAlign: 'center' }}>Seçilen dönemde tahakkuk, tahsilat ya da gider yok.</Typography>
+        <Typography color="textSecondary" sx={{ py: 6, textAlign: 'center' }}>Seçilen dönemde tahakkuk, tahsilat ya da gider yok.</Typography>
       ) : (
         <BarChart
           height={320}
+          grid={{ horizontal: true }}
           xAxis={[{ scaleType: 'band', data: months.map((m) => label(m.month)) }]}
           yAxis={[{ valueFormatter: (v: number) => v.toLocaleString('tr-TR', { notation: 'compact' }), width: 56 }]}
           series={[

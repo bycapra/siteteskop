@@ -23,7 +23,7 @@ Dairedeki su kaçağı, yanmayan merdiven lambası, çalışmayan asansör gibi 
 Her talebin bir numarası (#1, #2…), durumu, önceliği, kategorisi ve yeri olur. Talebin altındaki **Geçmiş ve yazışma**
 bölümünde yapılan her şey tarih sırasıyla görünür: durum değişiklikleri, atamalar, mesajlar.
 
-Liste sayfasında talepler kart olarak görünür. **Yüksek** öncelikli talepler turuncu, **Acil** olanlar kırmızı bir şeritle
+Liste sayfasında talepler kart olarak görünür. **Yüksek** öncelikli talepler turuncu, **Acil** olanlar kırmızı bir etiketle
 gösterilir. Karta tıklayınca talebin ayrıntı sayfası açılır.
 
 Sol menüdeki **Arıza & Talepler** yazısının yanındaki sayı:

@@ -44,7 +44,7 @@ export function FinanceOverview() {
 
   return (
     <Stack spacing={3}>
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(4, 1fr)' } }}>
+      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr 1fr', lg: 'repeat(4, 1fr)' } }}>
         <StatCard label="Açık borç" value={fmtMoney(s?.openPrincipal ?? 0)} icon={<AccountBalanceWalletIcon />} loading={summary.isLoading}
           hint={s ? `${fmtNumber(s.debtorCount)} borçlu bölüm` : undefined} />
         <StatCard label="Vadesi geçmiş" value={fmtMoney(s?.overduePrincipal ?? 0)} icon={<ReportIcon />} loading={summary.isLoading}
@@ -64,14 +64,14 @@ export function FinanceOverview() {
             <Button component={RouterLink} to="/cari" size="small">Tümü</Button>
           </Stack>
           {debtors.isLoading ? <LinearProgress /> : !debtors.data?.length ? (
-            <Typography color="text.secondary">Borçlu bölüm yok.</Typography>
+            <Typography color="textSecondary">Borçlu bölüm yok.</Typography>
           ) : (
             <List disablePadding>
               {debtors.data.map((u) => (
-                <ListItemButton key={u.unitId} onClick={() => navigate(`/cari/${u.unitId}`)} sx={{ borderRadius: 2, px: 1 }}>
+                <ListItemButton key={u.unitId} onClick={() => navigate(`/cari/${u.unitId}`)} sx={{ borderRadius: '10px', px: 1, mx: -1 }}>
                   <ListItemText primary={`${u.blockName} / ${u.unitNumber}`}
                     secondary={u.overduePrincipal > 0 ? `Vadesi geçmiş: ${fmtMoney(u.overduePrincipal)}` : 'Vadesi geçmiş borç yok'} />
-                  <Typography sx={{ fontWeight: 700, color: 'error.main' }}>{fmtMoney(u.balance + u.lateFeeDue)}</Typography>
+                  <Typography sx={{ fontWeight: 700, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: 'error.main' }}>{fmtMoney(u.balance + u.lateFeeDue)}</Typography>
                 </ListItemButton>
               ))}
             </List>
@@ -79,16 +79,16 @@ export function FinanceOverview() {
         </Card>
 
         <Card sx={{ p: 3 }}>
-          <Typography variant="h6" sx={{ mb: 1 }}>Son hareketler</Typography>
+          <Typography variant="h6" sx={{ mb: 1, minHeight: 40, display: 'flex', alignItems: 'center' }}>Son hareketler</Typography>
           {payments.isLoading || entries.isLoading ? <LinearProgress /> : movements.length === 0 ? (
-            <Typography color="text.secondary">Henüz tahsilat ya da gider/gelir kaydı yok.</Typography>
+            <Typography color="textSecondary">Henüz tahsilat ya da gider/gelir kaydı yok.</Typography>
           ) : (
             <List disablePadding>
               {movements.map((m) => (
-                <ListItemButton key={m.key} onClick={() => navigate(m.to)} sx={{ borderRadius: 2, px: 1 }}>
+                <ListItemButton key={m.key} onClick={() => navigate(m.to)} sx={{ borderRadius: '10px', px: 1, mx: -1 }}>
                   <ListItemText primary={m.text} secondary={`${fmtDay(m.date)} · ${m.sub}`}
                     slotProps={{ primary: { noWrap: true }, secondary: { noWrap: true } }} sx={{ minWidth: 0, mr: 1 }} />
-                  <Typography sx={{ fontWeight: 700, whiteSpace: 'nowrap', color: m.amount < 0 ? 'error.main' : 'success.main' }}>
+                  <Typography sx={{ fontWeight: 700, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', color: m.amount < 0 ? 'error.main' : 'success.main' }}>
                     {m.amount > 0 ? '+' : ''}{fmtMoney(m.amount)}
                   </Typography>
                 </ListItemButton>

@@ -107,7 +107,7 @@ export function AnnouncementFormDialog({ open, announcement, onClose, onSaved }:
             error={!!fe.body} helperText={fe.body ?? `${body.length} / 10.000`} slotProps={{ htmlInput: { maxLength: 10000 } }} />
 
           <Box>
-            <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 0.5 }}>Önem</Typography>
+            <Typography variant="caption" color="textSecondary" component="p" sx={{ mb: 0.5 }}>Önem</Typography>
             <ToggleButtonGroup exclusive size="small" color="primary" value={importance} onChange={(_, v: AnnouncementImportance | null) => v && setImportance(v)}>
               {importances.map((i) => <ToggleButton key={i} value={i} sx={{ px: 2 }}>{importanceLabels[i]}</ToggleButton>)}
             </ToggleButtonGroup>
@@ -116,7 +116,7 @@ export function AnnouncementFormDialog({ open, announcement, onClose, onSaved }:
             label="Sabitle (yayındayken listenin en üstünde kalır)" />
 
           <Box className="full">
-            <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 0.5 }}>Kimlere</Typography>
+            <Typography variant="caption" color="textSecondary" component="p" sx={{ mb: 0.5 }}>Kimlere</Typography>
             <ToggleButtonGroup exclusive size="small" color="primary" value={targetBlocks ? 'blocks' : 'all'} sx={{ mb: targetBlocks ? 1.5 : 0 }}
               onChange={(_, v: string | null) => v && setTargetBlocks(v === 'blocks')}>
               <ToggleButton value="all" sx={{ px: 2 }}>Tüm site</ToggleButton>
@@ -146,11 +146,11 @@ export function AnnouncementFormDialog({ open, announcement, onClose, onSaved }:
           </Stack>
           {(fileError || fe.files) && <Alert severity="error" sx={{ mb: 1 }}>{fileError ?? fe.files}</Alert>}
           {visibleExisting.length + pending.length === 0 ? (
-            <Typography variant="body2" color="text.secondary">
+            <Typography variant="body2" color="textSecondary">
               PDF, görsel, Word, Excel veya PowerPoint ekleyebilirsiniz (dosya başına en fazla 10 MB, toplam {MAX_FILES} dosya).
             </Typography>
           ) : (
-            <List dense disablePadding sx={{ border: 1, borderColor: 'divider', borderRadius: 2 }}>
+            <List dense disablePadding sx={{ border: 1, borderColor: 'divider', borderRadius: '10px' }}>
               {visibleExisting.map((x) => (
                 <ListItem key={x.id} secondaryAction={
                   <Tooltip title="Kaldır"><IconButton edge="end" aria-label={`${x.fileName} kaldır`} onClick={() => setRemoved((r) => [...r, x.id])}><DeleteIcon fontSize="small" /></IconButton></Tooltip>}>

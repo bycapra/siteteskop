@@ -100,4 +100,4 @@ export const placeText = (unit: { blockName: string; number: string } | null, lo
 export const isActiveStatus = (s: MaintenanceStatus) => s === 'Open' || s === 'InProgress' || s === 'Resolved'
 
 /** Kart kenarındaki öncelik rengi. */
-export const priorityAccent: Record<MaintenancePriority, string> = { Low: 'transparent', Normal: 'transparent', High: '#F59E0B', Urgent: '#DC2626' }
+export const priorityAccent: Record<MaintenancePriority, string> = { Low: 'divider', Normal: 'divider', High: 'divider', Urgent: '#F5A3A3' }

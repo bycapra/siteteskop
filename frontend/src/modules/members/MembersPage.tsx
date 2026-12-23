@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { DataGrid, type GridColDef, type GridRowSelectionModel } from '@mui/x-data-grid'
 import { trTR } from '@mui/x-data-grid/locales'
-import { Alert, Avatar, Box, Button, Chip, IconButton, InputAdornment, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material'
+import { Alert, Box, Button, Chip, IconButton, InputAdornment, MenuItem, Stack, TextField, Tooltip } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import EditIcon from '@mui/icons-material/EditOutlined'
 import PersonRemoveIcon from '@mui/icons-material/PersonRemoveOutlined'
@@ -14,6 +14,7 @@ import { getErrorMessage } from '../../shared/api/errors'
 import type { Member, Resident, SiteRole } from '../../shared/api/types'
 import { useAuth } from '../../shared/auth/AuthContext'
 import { useSite } from '../../shared/site/SiteContext'
+import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { displayPhone } from '../../shared/ui/phone'
 import { EmptyState } from '../../shared/ui/EmptyState'
@@ -62,26 +63,21 @@ export function MembersPage() {
   })
 
   const columns: GridColDef<Member>[] = [
-    { field: 'fullName', headerName: 'Ad soyad', flex: 1, minWidth: 160,
-      renderCell: (p) => (
-        <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', height: '100%' }}>
-          <Avatar sx={{ width: 32, height: 32, fontSize: 13, bgcolor: '#DBEAFE', color: 'primary.dark', fontWeight: 700 }}>{p.value?.[0]?.toUpperCase()}</Avatar>
-          <Typography sx={{ fontWeight: 600 }}>{p.value}</Typography>
-        </Stack>
-      ) },
-    { field: 'email', headerName: 'E-posta', flex: 1, minWidth: 170 },
+    { field: 'fullName', headerName: 'Ad soyad', flex: 1, minWidth: 170,
+      renderCell: (p) => <Box component="span" title={p.value} sx={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.value}</Box> },
+    { field: 'email', headerName: 'E-posta', flex: 1, minWidth: 160 },
     { field: 'phoneNumber', headerName: 'Telefon', width: 140, valueFormatter: (v: string | null) => displayPhone(v) },
-    { field: 'role', headerName: 'Rol', width: 120, renderCell: (p) => <Chip size="small" color="primary" variant="outlined" label={roleLabels[p.value as SiteRole]} /> },
-    { field: 'units', headerName: 'Bağımsız bölüm', flex: 1, minWidth: 150, sortable: false,
+    { field: 'role', headerName: 'Rol', width: 115, renderCell: (p) => <Chip size="small" color="primary" variant="outlined" label={roleLabels[p.value as SiteRole]} /> },
+    { field: 'units', headerName: 'Bağımsız bölüm', flex: 1, minWidth: 130, sortable: false,
       valueGetter: (_v, m) => (unitsByUser.get(m.userId) ?? []).map((r) => `${r.blockName} / ${r.unitNumber} (${residencyLabels[r.type]})`).join(', ') || '—' },
-    { field: 'isActive', headerName: 'Durum', width: 90, renderCell: (p) => <Chip size="small" color={p.value ? 'success' : 'default'} label={p.value ? 'Aktif' : 'Pasif'} /> },
-    { field: 'createdAt', headerName: 'Eklenme', width: 110, valueFormatter: (v: string) => fmtDate(v) },
+    { field: 'isActive', headerName: 'Durum', width: 75, renderCell: (p) => <Chip size="small" color={p.value ? 'success' : 'default'} label={p.value ? 'Aktif' : 'Pasif'} /> },
+    { field: 'createdAt', headerName: 'Eklenme', width: 105, valueFormatter: (v: string) => fmtDate(v) },
   ]
   if (canManage)
     columns.push({
-      field: 'actions', headerName: '', width: 130, sortable: false, disableColumnMenu: true,
+      field: 'actions', headerName: '', width: 140, sortable: false, disableColumnMenu: true,
       renderCell: (p) => (
-        <Stack direction="row">
+        <Stack direction="row" sx={{ alignItems: 'center', height: '100%' }}>
           <Tooltip title="Bağımsız bölümlere bağla"><IconButton size="small" aria-label={`${p.row.fullName} bağımsız bölümleri`} onClick={() => setResidentsOf({ kind: 'member', member: p.row })}><HomeWorkIcon fontSize="small" /></IconButton></Tooltip>
           {p.row.userId !== user?.id && <>
           <Tooltip title="Rolü değiştir"><IconButton size="small" aria-label={`${p.row.fullName} rolünü değiştir`} onClick={() => { setEditing(p.row); setFormOpen(true) }}><EditIcon fontSize="small" /></IconButton></Tooltip>
@@ -95,25 +91,24 @@ export function MembersPage() {
     <>
       <PageHeader help="04-sakinler-ve-uyeler" title="Sakinler & Üyeler" subtitle={activeSite?.name}
         actions={canManage && <Button variant="contained" startIcon={<AddIcon />} onClick={() => { setEditing(null); setFormOpen(true) }}>Üye ekle</Button>} />
-      <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2 }}>
-        <TextField placeholder="Ad veya e-posta ara…" value={search} onChange={(e) => setSearch(e.target.value)} sx={{ maxWidth: { md: 320 } }}
+      <FilterBar>
+        <TextField className="search" placeholder="Ad veya e-posta ara…" value={search} onChange={(e) => setSearch(e.target.value)}
           slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }, htmlInput: { 'aria-label': 'Üye ara' } }} />
-        <TextField select label="Rol" value={role} onChange={(e) => setRole(e.target.value as SiteRole | '')} sx={{ maxWidth: { md: 220 } }}>
+        <TextField select label="Rol" value={role} onChange={(e) => setRole(e.target.value as SiteRole | '')}>
           <MenuItem value="">Tümü</MenuItem>
           {siteRoles.map((r) => <MenuItem key={r} value={r}>{roleLabels[r]}</MenuItem>)}
         </TextField>
-      </Stack>
+      </FilterBar>
       {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
       {del.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(del.error)}</Alert>}
       {canManage && <BulkBar count={selectedIds.length} noun="üye" confirmLabel="Siteden çıkar" loading={bulk.isPending} error={bulk.error} onClear={clearSelection}
         confirmText={`${selectedIds.length} üye bu siteden çıkarılacak. Güncel sakinlik kayıtları bugünün tarihiyle kapatılır (geçmiş korunur). Kullanıcı hesapları silinmez.`} onConfirm={() => bulk.mutate(selectedIds)} />}
-      <Box sx={{ bgcolor: 'background.paper', borderRadius: 3 }}>
+      <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
         <DataGrid checkboxSelection={canManage} rowSelectionModel={selection} onRowSelectionModelChange={setSelection}
           isRowSelectable={(p) => p.row.userId !== user?.id} rows={q.data ?? []} getRowId={(r) => r.membershipId} columns={columns} loading={q.isLoading} autoHeight rowHeight={56}
           disableRowSelectionOnClick disableColumnFilter pageSizeOptions={[25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25 } } }}
           localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
-          slots={{ noRowsOverlay: () => <EmptyState icon={<GroupsIcon />} title="Üye bulunamadı" /> }}
-          sx={{ '& .MuiDataGrid-row:hover': { bgcolor: '#F4F8FF' }, '& .MuiDataGrid-cell:focus': { outline: 'none' } }} />
+          slots={{ noRowsOverlay: () => <EmptyState icon={<GroupsIcon />} title="Üye bulunamadı" /> }} />
       </Box>
       <ResidentsDialog target={residentsOf} onClose={() => setResidentsOf(null)} />
       <MemberFormDialog open={formOpen} member={editing} onClose={() => setFormOpen(false)} />

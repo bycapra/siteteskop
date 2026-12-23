@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link as RouterLink } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { isAxiosError } from 'axios'
 import {
-  Alert, Box, Button, Card, FormControlLabel, IconButton, Skeleton, Stack, Switch, Tooltip, Typography,
+  Alert, Box, Button, Card, FormControlLabel, IconButton, Link, Skeleton, Stack, Switch, Tooltip, Typography,
 } from '@mui/material'
 import CheckIcon from '@mui/icons-material/Check'
 import NoteAddIcon from '@mui/icons-material/NoteAddOutlined'
@@ -26,7 +26,6 @@ function Row({ o, today, busy, onAction }: {
   o: Occurrence; today: string; busy: boolean
   onAction: (o: Occurrence, action: 'done' | 'note' | 'skip' | 'undo') => void
 }) {
-  const nav = useNavigate()
   const { canManage } = useSite()
   const canMark = useCanMark()
   const open = OPEN.includes(o.status)
@@ -34,13 +33,13 @@ function Row({ o, today, busy, onAction }: {
   return (
     <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5}
       sx={{ px: 2, py: 1.5, alignItems: { sm: 'center' }, borderBottom: 1, borderColor: 'divider', opacity: open ? 1 : 0.8 }}>
-      <Box sx={{ flex: 1, minWidth: 0, cursor: 'pointer' }} onClick={() => nav(`/gorevler/${o.taskId}`)}>
+      <Box sx={{ flex: 1, minWidth: 0 }}>
         <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 0.75 }}>
           <OccurrenceChip status={o.status} daysOverdue={o.daysOverdue} />
-          <Typography sx={{ fontWeight: 700 }}>{o.title}</Typography>
-          {o.location && <Typography color="text.secondary">({o.location})</Typography>}
+          <Link component={RouterLink} to={`/gorevler/${o.taskId}`} color="inherit" underline="hover" sx={{ fontWeight: 700 }}>{o.title}</Link>
+          {o.location && <Typography color="textSecondary">({o.location})</Typography>}
         </Stack>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
+        <Typography variant="body2" color="textSecondary" sx={{ mt: 0.25 }}>
           {when} · {o.assigneeName ?? 'atanmamış'}
           {o.record && ` · ${o.record.byName}`}
           {o.record?.note && ` · “${o.record.note}”`}

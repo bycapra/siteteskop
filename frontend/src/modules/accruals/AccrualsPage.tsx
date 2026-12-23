@@ -11,6 +11,7 @@ import { api } from '../../shared/api/client'
 import { getErrorMessage } from '../../shared/api/errors'
 import type { Accrual, AccrualKind, AccrualStatus, PagedResult, Unit } from '../../shared/api/types'
 import { useSite } from '../../shared/site/SiteContext'
+import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { useDebounced } from '../../shared/ui/useDebounced'
@@ -55,7 +56,7 @@ export function AccrualsPage() {
       renderCell: (p) => (
         <Stack sx={{ justifyContent: 'center', height: '100%', opacity: p.row.status === 'Active' ? 1 : 0.7 }}>
           <Typography sx={{ fontWeight: 600 }} noWrap>{p.row.title}</Typography>
-          {p.row.reversalReason && <Typography variant="caption" color="text.secondary" noWrap>Gerekçe: {p.row.reversalReason}</Typography>}
+          {p.row.reversalReason && <Typography variant="caption" color="textSecondary" noWrap>Gerekçe: {p.row.reversalReason}</Typography>}
         </Stack>
       ) },
     { field: 'kind', headerName: 'Tür', width: 105, renderCell: (p) => <Chip size="small" variant="outlined" color="primary" label={accrualKindLabels[p.value as AccrualKind]} /> },
@@ -79,31 +80,31 @@ export function AccrualsPage() {
         <Card><EmptyState icon={<ReceiptLongIcon />} title="Önce bağımsız bölüm ekleyin" text="Tahakkuklar bağımsız bölümlere yazılır. “Bloklar” veya “Bağımsız Bölümler” sayfasından bölüm oluşturabilirsiniz." /></Card>
       ) : (
         <>
-          <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ mb: 2 }}>
-            <TextField placeholder="Başlık ara…" value={search} onChange={(e) => { setSearch(e.target.value); resetPage() }} sx={{ maxWidth: { md: 280 } }}
+          <FilterBar>
+            <TextField className="search" placeholder="Başlık ara…" value={search} onChange={(e) => { setSearch(e.target.value); resetPage() }}
               slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }, htmlInput: { 'aria-label': 'Tahakkuk ara' } }} />
-            <TextField select label="Tür" value={kind} onChange={(e) => { setKind(e.target.value as AccrualKind | ''); resetPage() }} sx={{ maxWidth: { md: 170 } }}>
+            <TextField select label="Tür" value={kind} onChange={(e) => { setKind(e.target.value as AccrualKind | ''); resetPage() }}>
               <MenuItem value="">Tümü</MenuItem>
               {accrualKinds.map((k) => <MenuItem key={k} value={k}>{accrualKindLabels[k]}</MenuItem>)}
             </TextField>
-            <TextField select label="Yıl" value={year} onChange={(e) => { setYear(e.target.value === '' ? '' : Number(e.target.value)); resetPage() }} sx={{ maxWidth: { md: 130 } }}>
+            <TextField select label="Yıl" value={year} onChange={(e) => { setYear(e.target.value === '' ? '' : Number(e.target.value)); resetPage() }}>
               <MenuItem value="">Tümü</MenuItem>
               {Array.from({ length: 6 }, (_, i) => thisYear + 1 - i).map((y) => <MenuItem key={y} value={y}>{y}</MenuItem>)}
             </TextField>
-            <TextField select label="Durum" value={status} onChange={(e) => { setStatus(e.target.value as AccrualStatus | ''); resetPage() }} sx={{ maxWidth: { md: 170 } }}>
+            <TextField select label="Durum" value={status} onChange={(e) => { setStatus(e.target.value as AccrualStatus | ''); resetPage() }}>
               <MenuItem value="">Tümü</MenuItem>
               {statuses.map((s) => <MenuItem key={s} value={s}>{accrualStatusLabels[s]}</MenuItem>)}
             </TextField>
-          </Stack>
+          </FilterBar>
           {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
-          <Box sx={{ bgcolor: 'background.paper', borderRadius: 3 }}>
+          <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
             <DataGrid rows={q.data?.items ?? []} columns={columns} loading={q.isLoading || q.isFetching}
               rowCount={q.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging}
               pageSizeOptions={[25, 50, 100]} disableRowSelectionOnClick disableColumnFilter disableColumnSorting autoHeight rowHeight={56}
               onRowDoubleClick={(p) => setDetailId(String(p.id))}
               localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
               slots={{ noRowsOverlay: () => <EmptyState icon={<ReceiptLongIcon />} title="Tahakkuk bulunamadı" text="Filtreleri değiştirin veya yeni tahakkuk oluşturun." /> }}
-              sx={{ '& .MuiDataGrid-row:hover': { bgcolor: '#F4F8FF' }, '& .MuiDataGrid-cell:focus': { outline: 'none' }, '& .negative': { color: 'warning.dark' } }} />
+              sx={{ '& .negative': { color: 'warning.dark' } }} />
           </Box>
         </>
       )}

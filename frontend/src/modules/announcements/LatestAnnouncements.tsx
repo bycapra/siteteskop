@@ -26,11 +26,11 @@ export function LatestAnnouncements({ limit = 4 }: { limit?: number }) {
         <Button size="small" component={RouterLink} to="/duyurular">Tümü</Button>
       </Stack>
       {q.isLoading ? <LinearProgress /> : !q.data?.length ? (
-        <Typography color="text.secondary">Yayında duyuru yok.</Typography>
+        <Typography color="textSecondary">Yayında duyuru yok.</Typography>
       ) : (
         <List disablePadding>
           {q.data.map((a) => (
-            <ListItemButton key={a.id} onClick={() => nav('/duyurular')} sx={{ borderRadius: 2, px: 1 }}>
+            <ListItemButton key={a.id} onClick={() => nav('/duyurular')} sx={{ borderRadius: '10px', px: 1, mx: -1 }}>
               <ListItemText
                 primary={
                   <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 0.5 }}>

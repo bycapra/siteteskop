@@ -27,14 +27,14 @@ roller: herkes
 
 ## Ekranın bölümleri
 
-- **Sol menü:** Rolünüze göre yalnızca kullanabileceğiniz sayfalar görünür. **Yönetim** başlığının altında Siteler ve
-  Kullanıcılar bulunur. Mobilde menüyü sol üstteki ☰ simgesiyle açarsınız.
+- **Sol menü:** Rolünüze göre yalnızca kullanabileceğiniz sayfalar görünür. Sayfalar **Günlük işler**, **Site yapısı**,
+  **Mali işler** ve **Yönetim** başlıkları altında toplanır. **Yönetim** altında Siteler ve Kullanıcılar bulunur. Mobilde menüyü sol üstteki ☰ simgesiyle açarsınız.
 - **Üst çubuk, site seçici:** Birden fazla siteye üyeyseniz, hangi sitede çalıştığınızı buradan seçersiniz.
   Tüm sayfalar seçili sitenin verisini gösterir. Site değiştirdiğinizde ekrandaki bilgiler o siteye göre yenilenir.
 - **Üst çubuk, rol etiketi:** Seçili sitedeki rolünüzü gösterir (ör. *Site Yöneticisi*).
 - **Listeler:** Tablolarda arama kutusu ve filtreler bulunur. Sayfa başına 25, 50 veya 100 satır gösterebilirsiniz.
   Satırın sonundaki göz simgesi (**Detay**) kaydın ayrıntısını açar. Bazı listelerde satıra çift tıklamak da aynı işi görür.
-- **Yardım:** Sol menüdeki **Yardım › Kullanım Kılavuzu** bu kılavuzu uygulamanın içinde açar. Yalnızca rolünüzün
+- **Yardım:** Sol menünün en altındaki **Kullanım Kılavuzu** bu kılavuzu uygulamanın içinde açar. Yalnızca rolünüzün
   kullanabildiği bölümler listelenir. Soldaki **Kılavuzda ara…** kutusuyla bütün bölümlerde arama yapabilirsiniz.
   Sayfa başlıklarının yanındaki **?** simgesi, o sayfayı anlatan bölümü doğrudan açar.
 - **Kılavuzu indirme:** Kullanım Kılavuzu sayfasındaki **PDF olarak kaydet** butonu, görebildiğiniz bütün bölümleri tek
@@ -51,7 +51,7 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Genel Bakış: site yapısı | ✅ | ✅ | ✅ | ✅ | – |
 | Genel Bakış: mali özet, aylık grafik | ✅ | ✅ | ✅ | – | – |
 | Genel Bakış: kendi bölümünün borcu, son duyurular | – | – | – | – | ✅ |
-| Yardım › Kullanım Kılavuzu | ✅ | ✅ | ✅ | ✅ | ✅ (kendisini ilgilendiren bölümler) |
+| Kullanım Kılavuzu | ✅ | ✅ | ✅ | ✅ | ✅ (kendisini ilgilendiren bölümler) |
 | Duyurular: **okuma** | ✅ | ✅ | ✅ | ✅ | ✅ (kendisine gidenler) |
 | Duyurular: **yayınlama, düzenleme, silme, kim okudu** | ✅ | ✅ | ✅ | ✅ | – |
 | **Rezervasyonlar** · Kendi adına rezervasyon ve iptal | ✅ | ✅ | ✅ | ✅ | ✅ |
