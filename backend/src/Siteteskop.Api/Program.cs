@@ -10,6 +10,7 @@ using Scalar.AspNetCore;
 using Serilog;
 using Siteteskop.Api.Infrastructure;
 using Siteteskop.Modules.Announcements;
+using Siteteskop.Modules.Documents;
 using Siteteskop.Modules.Dues;
 using Siteteskop.Modules.Maintenance;
 using Siteteskop.Modules.Reservations;
@@ -39,6 +40,7 @@ IModule[] modules =
     new MaintenanceModule(),
     new ReservationsModule(),
     new WorkTasksModule(),
+    new DocumentsModule(),
 ];
 
 var builder = WebApplication.CreateBuilder(args);

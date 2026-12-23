@@ -615,3 +615,15 @@ export interface WorkTaskInput {
   weekdays: number[] | null; monthDay: number | null; intervalDays: number | null; dueDate: string | null
   startDate: string | null; endDate: string | null; assigneeUserId: string | null
 }
+
+// ---------- Belgeler (belge arşivi) ----------
+
+export type DocumentVisibility = 'Management' | 'Residents'
+export interface DocumentCategory { id: string; name: string; isActive: boolean; sortOrder: number; inUse: boolean }
+export interface ArchiveDocument {
+  id: string; title: string; categoryId: string; categoryName: string; documentDate: string; description: string | null
+  visibility: DocumentVisibility; fileName: string; contentType: string; size: number; createdAt: string
+}
+export interface DocumentInput {
+  title: string; categoryId: string; documentDate: string; description: string | null; visibility: DocumentVisibility
+}

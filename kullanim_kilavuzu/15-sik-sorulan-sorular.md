@@ -3,7 +3,7 @@ baslik: Sık sorulan sorular
 roller: herkes
 ---
 
-# 14. Sık sorulan sorular
+# 15. Sık sorulan sorular
 
 [← İçindekiler](README.md)
 
@@ -111,3 +111,13 @@ o günkü kurala göre kalır. Böylece geçmişteki "yapıldı / kaçırıldı"
 ### Görevli dün yaptığı işi bugün işaretledi, neden "Geç yapıldı" yazıyor?
 İş, ait olduğu günden sonra işaretlendiği için **Geç yapıldı** olarak görünür ve işaretleme tarihi saklanır. İş yapılmış
 sayılır, kaçırılanlara eklenmez. En çok 30 gün öncesinin işi işaretlenebilir.
+
+### Yüklediğim belgeyi sakinler göremiyor.
+Yeni belge **Sadece yönetim** olarak gelir. [Belgeler](14-belgeler.md) sayfasında belgenin **Düzenle** simgesine basın ve
+**Kimler görebilir** alanında **Sakinlere açık** seçin.
+
+### Belgeyi yanlış dosyayla yükledim.
+Yüklenmiş dosya değiştirilemez. Site yöneticisi belgeyi siler, sonra doğru dosya yeniden yüklenir.
+
+### Taranmış belgem 10 MB'tan büyük, yükleyemiyorum.
+Belgeyi daha düşük çözünürlükte (ör. 150-200 dpi) yeniden tarayın ya da bölümlere ayırıp ayrı belgeler olarak yükleyin.

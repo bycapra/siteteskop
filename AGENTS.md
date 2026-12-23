@@ -86,6 +86,7 @@ backend/
       Reservations/            common areas and hourly reservations
       Maintenance/             maintenance requests (arıza/talep): status flow, assignment, comments/internal notes, attachments, expense links
       WorkTasks/               work tasks (görevler): calendar/interval/one-off tasks, marking done/skipped, today/history/summary
+      Documents/               document archive (belgeler): categories, per-document visibility, one file each
   tests/Siteteskop.IntegrationTests/
 ```
 
@@ -203,8 +204,8 @@ tests use a temp folder).
 - Central Package Management: add `<PackageReference Include="X" />` **without a version** in the csproj
   and put the version in `backend/Directory.Packages.props`.
 - Stay on **.NET 10**. NuGet already offers 11.x packages that do not support net10.0, so pin 10.x
-  versions explicitly. Microsoft packages are pinned to `10.0.16` (security fixes; its dependencies were
-  published late, so 10.0.15 was used before). `CentralPackageTransitivePinningEnabled` is on: a `PackageVersion`
+  versions explicitly. Microsoft packages are pinned to `10.0.16` (security fixes).
+  `CentralPackageTransitivePinningEnabled` is on: a `PackageVersion`
   entry also pins that package when it comes in transitively (used for `Microsoft.Bcl.Cryptography`, pulled in by
   `Microsoft.IdentityModel.Tokens`). Keep `dotnet build` free of NuGet audit warnings (NU190x). Npgsql EF `10.0.4`, EFCore.NamingConventions `10.0.1`, Serilog.AspNetCore `10.0.0`.
 
@@ -372,6 +373,23 @@ tests use a temp folder).
 - Frontend `/gorevler` (`modules/work-tasks`): tabs Bugün / Görevler (SiteManager) / Geçmiş, detail `/gorevler/:id`, nav badge
   `openForMe`, `WorkTasksWidget` on the staff dashboard; call `invalidateWorkTasks(qc)` (`shared/api/invalidate.ts`) after changes.
 
+## Documents (belgeler, belge arşivi)
+
+- Module `Documents`. `Document` (`ITenantEntity`, editable, soft delete): title, `CategoryId`, `DocumentDate`, description,
+  `Visibility` Management | Residents, and exactly one file (`IFileStorage` + `UploadRules`; never replaced after upload).
+  `DocumentCategory` is site-defined with lazy defaults like Maintenance; a used category cannot be deleted (409), an
+  inactive one is accepted only for a document already in it.
+- Visibility has one source, `DocumentAccess.VisibleDocuments`: SiteManager, Accountant and SuperAdmin see everything;
+  **Staff**, Owner and Tenant see only `Residents` documents (user decision). Hidden → 404, never 403. The category list
+  for them contains only categories that have a document they can see, so a name does not reveal a hidden document.
+  `Management` is enum value 0 on purpose: a request without `visibility` must not open the document.
+- Endpoints `/api/documents` (group `SiteMember`): list (paged; `search`, `categoryId`, `visibility`; newest `DocumentDate`
+  first), `GET {id}`, `GET {id}/file`, `POST` (multipart: fields + one file in `files`, one request, so no document without a
+  file; SiteFinance), `PUT {id}` (JSON, SiteFinance), `DELETE {id}` (SiteManagement). `/api/document-categories` (writes SiteFinance).
+- `DocumentRequest` is a property record: the minimal API form mapper treats positional constructor parameters as required.
+- Hand-written FKs in `AddDocuments`: `site_id → sites` (2 tables).
+- Frontend `/belgeler` (`modules/documents`) for every member; call `invalidateDocuments(qc)` (`shared/api/invalidate.ts`) after changes.
+
 ## Reservations (ortak alan rezervasyonları)
 
 - `Reservations` owns tenant-scoped `CommonArea` and `Reservation`. SiteMember reads the calendar, books for self
@@ -436,7 +454,7 @@ tests use a temp folder).
   ✅ Collections & unit ledger (tahsilat/cari) · ✅ Expenses & cash/bank (gider, kasa/banka) ·
   ✅ Announcements (duyurular) · ✅ Dashboard (genel bakış)
 - **Phase 2:** ✅ Maintenance requests (arıza/talep) · ✅ Common-area reservations · ✅ Reports (PDF/Excel) ·
-  ✅ Staff/tasks (work tasks) · Document archive
+  ✅ Staff/tasks (work tasks) · ✅ Document archive
 - **Phase 3:** Online payment · SMS/e-mail/push · Polls & general assembly · Visitors/parcels ·
   Meter-based cost sharing · Resident mobile app
 
@@ -460,7 +478,7 @@ tests use a temp folder).
   composer with internal note + files, status buttons from `actions.transitions`, assignment dialog, image thumbnails,
   finance-only "Masraf" card linking Gelir-Gider expenses (reuses `CashEntryFormDialog`), categories dialog; nav badge =
   open count for staff / awaiting confirmation for residents; `MaintenanceWidget` on the dashboard; hooks in
-  `modules/maintenance/queries.ts`, call `invalidateMaintenance(qc)` after changes); Reports (`/raporlar`, see "Reports" above); Work tasks (`/gorevler`, see "Work tasks" above); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+  `modules/maintenance/queries.ts`, call `invalidateMaintenance(qc)` after changes); Reports (`/raporlar`, see "Reports" above); Work tasks (`/gorevler`, see "Work tasks" above); Documents (`/belgeler`, see "Documents" above); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
   Help (`/yardim`, `/yardim/:slug`, `modules/help`): renders `kullanim_kilavuzu/*.md` (imported at build time through the
   `@kilavuz` Vite alias, `react-markdown` + `remark-gfm`), chapters filtered by the frontmatter `roller`, search, print view
   `/yardim/tumu` ("PDF olarak kaydet"), "Word olarak indir" when the docx exists (`npm run kilavuz:docx` makes it locally in
@@ -474,7 +492,7 @@ tests use a temp folder).
   bottom of `kullanim_kilavuzu/README.md`.
 - **Keep it in sync in the same change:** any user-visible feature that is added, changed or removed updates the manual.
   A new module gets a new `NN-<name>.md` file plus rows in the README's contents and module-status tables; update the
-  role table in `01-baslarken.md`, `14-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
+  role table in `01-baslarken.md`, `15-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
   chapter: renumber it when a new module chapter is added (it has no `help=` links).
 - Button/field names are written in **bold** exactly as on screen, so re-check labels in the frontend when they change.
 - Every chapter starts with frontmatter `baslik` (title in the Help menu) and `roller`

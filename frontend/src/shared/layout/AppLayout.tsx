@@ -23,6 +23,7 @@ import MenuBookIcon from '@mui/icons-material/MenuBookOutlined'
 import EventIcon from '@mui/icons-material/EventAvailableOutlined'
 import BuildIcon from '@mui/icons-material/BuildOutlined'
 import TaskIcon from '@mui/icons-material/TaskAltOutlined'
+import FolderIcon from '@mui/icons-material/FolderOutlined'
 import { useUnreadAnnouncements } from '../../modules/announcements/queries'
 import { useMaintenanceSummary } from '../../modules/maintenance/queries'
 import { useWorkTaskSummary } from '../../modules/work-tasks/queries'
@@ -38,6 +39,7 @@ interface NavItem { to: string; label: string; icon: ReactNode; show: (s: Return
 const mainNav: NavItem[] = [
   { to: '/', label: 'Genel Bakış', icon: <DashboardOutlined />, show: () => true },
   { to: '/duyurular', label: 'Duyurular', icon: <CampaignIcon />, show: (s) => !!s.activeSite, badge: 'announcements' },
+  { to: '/belgeler', label: 'Belgeler', icon: <FolderIcon />, show: (s) => !!s.activeSite },
   { to: '/talepler', label: 'Arıza & Talepler', icon: <BuildIcon />, show: (s) => !!s.activeSite, badge: 'maintenance' },
   { to: '/gorevler', label: 'Görevler', icon: <TaskIcon />, show: (s) => s.isStaff, badge: 'workTasks' },
   { to: '/rezervasyonlar', label: 'Rezervasyonlar', icon: <EventIcon />, show: (s) => !!s.activeSite },

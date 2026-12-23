@@ -14,6 +14,7 @@ roller: herkes
 | **Avans** | Bölümün borcundan fazla ödenmiş tutar. Sonraki tahakkuklara kendiliğinden mahsup edilir. Bakiyede eksi olarak görünür. |
 | **Bağımsız bölüm** | Tapuda ayrı kaydı olan birim: daire, dükkan, ofis, depo, otopark. Aidat borcu bölüme yazılır. |
 | **Bakiye** | Bölümün güncel hesabı. Artı ise borç, eksi ise avanstır. Kasa ve banka hesaplarında ise hesaptaki para miktarıdır. |
+| **Belge tarihi** | Belgenin üzerindeki tarih (ör. toplantının ya da sözleşmenin günü). Yüklendiği gün değildir. |
 | **Brüt / net m²** | Bölümün brüt (duvarlar dahil) ve net (kullanım) alanı. Net alan brütten büyük olamaz. |
 | **Cari (daire carisi)** | Bir bölümün borç-alacak hesabı ve hareket dökümü (ekstre). |
 | **Devreden bakiye** | Ekstrede, seçilen dönem başlamadan önceki bütün hareketlerin bakiyesi. Dönem hareketleri bu tutarın üzerine eklenir. |
@@ -34,6 +35,7 @@ roller: herkes
 | **Ortak alan talebi** | Bir bölüme değil sitenin ortak alanına (asansör, otopark, bahçe…) ait arıza/talep. Bütün sakinlere görünür. |
 | **Rezervasyon** | Ortak alanın bir saatliğine bir üyeye ayrılması. |
 | **Sabit duyuru** | Yayında olduğu sürece listenin en üstünde kalan duyuru. |
+| **Sadece yönetim / Sakinlere açık** | Bir belgeyi kimlerin göreceği. *Sadece yönetim* belgesini site yöneticisi ve muhasebeci, *Sakinlere açık* belgeyi sitenin bütün üyeleri görür. |
 | **Son ödeme tarihi (vade)** | Bu tarihten sonra ödenmeyen anaparaya gecikme tazminatı işlemeye başlar. |
 | **Talep sahibi** | Arıza/talebi açan ya da adına açılan sakin. Çözülen talebi o onaylar veya itiraz eder. |
 | **Tahakkuk** | Bölümlere borç yazma işlemi (aidat, ek ödeme vb.). |

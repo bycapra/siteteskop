@@ -1,6 +1,6 @@
 import type {
   AccrualKind, AccrualStatus, AllocationKind, AmountBasis, AnnouncementImportance, AnnouncementStatus, CashAccountType, MaintenanceEventKind, MaintenancePriority, MaintenanceStatus, CashEntryKind, CashEntryStatus, DistributionMethod, LedgerEntryType, ManagementType, PaymentMethod,
-  PaymentStatus, ResidencyType, SiteRole, UnitType, OccurrenceStatus, ScheduleFrequency, WorkTaskKind,
+  DocumentVisibility, PaymentStatus, ResidencyType, SiteRole, UnitType, OccurrenceStatus, ScheduleFrequency, WorkTaskKind,
 } from '../api/types'
 
 export const roleLabels: Record<SiteRole | 'SuperAdmin', string> = {
@@ -133,3 +133,8 @@ export const maintenanceEventKindLabels: Record<MaintenanceEventKind, string> = 
   Comment: 'Yorum', InternalNote: 'İç not', StatusChange: 'Durum değişikliği', Assignment: 'Atama',
   ExpenseLinked: 'Gider bağlandı', ExpenseUnlinked: 'Gider bağlantısı kaldırıldı',
 }
+
+// ---------- Belgeler ----------
+
+export const documentVisibilityLabels: Record<DocumentVisibility, string> = { Management: 'Sadece yönetim', Residents: 'Sakinlere açık' }
+export const documentVisibilities: DocumentVisibility[] = ['Management', 'Residents']

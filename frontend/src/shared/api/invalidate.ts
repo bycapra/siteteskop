@@ -15,3 +15,8 @@ export function invalidateLedger(qc: QueryClient) {
 export function invalidateWorkTasks(qc: QueryClient) {
   void qc.invalidateQueries({ queryKey: ['workTasks'] })
 }
+
+/** Belge listesini ve kategorilerini yeniler (kategorinin "Kullanılıyor" bilgisi belgelere bağlıdır). */
+export function invalidateDocuments(qc: QueryClient) {
+  void qc.invalidateQueries({ queryKey: ['documents'] })
+}

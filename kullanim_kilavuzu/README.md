@@ -23,7 +23,8 @@ muhasebeciler, personel, sakinler ve sistem yöneticileri içindir. Her bölüm 
 | 11 | [Ortak alan rezervasyonları](11-rezervasyonlar.md) | Rezervasyonlar | Herkes, alan ayarları yöneticilere açık |
 | 12 | [Raporlar](12-raporlar.md): gelir-gider tablosu, borçlu listesi, ekstre, tahsilat dökümü (PDF/Excel) | Raporlar | Yönetici, muhasebeci; sakin yalnız kendi ekstresi |
 | 13 | [Görevler](13-gorevler.md): tekrar eden ve tek seferlik işlerin takibi | Görevler | Yönetici, muhasebeci, personel |
-| 14 | [Sık sorulan sorular](14-sik-sorulan-sorular.md) | – | Herkes |
+| 14 | [Belgeler](14-belgeler.md): yönetim planı, genel kurul kararları, sözleşmeler | Belgeler | Herkes görür; yönetici, muhasebeci yükler |
+| 15 | [Sık sorulan sorular](15-sik-sorulan-sorular.md) | – | Herkes |
 | – | [Sözlük](sozluk.md): tahakkuk, mahsup, avans, arsa payı… | – | Herkes |
 
 ## Modül durumu
@@ -41,7 +42,7 @@ muhasebeciler, personel, sakinler ve sistem yöneticileri içindir. Her bölüm 
 | Ortak alan rezervasyonu | ✅ Kullanımda |
 | Raporlar (PDF/Excel: gelir-gider, borçlu listesi, ekstre, tahsilat dökümü) | ✅ Kullanımda |
 | Görevler (tekrar eden ve tek seferlik işler, işaretleme, geçmiş) | ✅ Kullanımda |
-| Belge arşivi | 🗓️ Sonraki aşama |
+| Belgeler (belge arşivi, belge başına görünürlük) | ✅ Kullanımda |
 | Online ödeme, SMS/e-posta bildirimi, sakin mobil uygulaması | 🗓️ Sonraki aşama |
 
 ## Önemli ilke: mali kayıtlar silinmez, iptal edilir

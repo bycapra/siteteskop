@@ -21,6 +21,7 @@ import { CashAccountsPage } from '../modules/treasury/CashAccountsPage'
 import { CashEntriesPage } from '../modules/treasury/CashEntriesPage'
 import { ReportsPage } from '../modules/reports/ReportsPage'
 import { AnnouncementsPage } from '../modules/announcements/AnnouncementsPage'
+import { DocumentsPage } from '../modules/documents/DocumentsPage'
 import { ReservationsPage } from '../modules/reservations/ReservationsPage'
 import { MaintenancePage } from '../modules/maintenance/MaintenancePage'
 import { MaintenanceDetailPage } from '../modules/maintenance/MaintenanceDetailPage'
@@ -52,6 +53,7 @@ export function App() {
                 <Route element={<SiteProvider><AppLayout /></SiteProvider>}>
                   <Route index element={<DashboardPage />} />
                   <Route path="duyurular" element={<AnnouncementsPage />} />
+                  <Route path="belgeler" element={<DocumentsPage />} />
                   <Route path="rezervasyonlar" element={<ReservationsPage />} />
                   <Route path="talepler" element={<MaintenancePage />} />
                   <Route path="talepler/:id" element={<MaintenanceDetailPage />} />
