@@ -12,7 +12,11 @@ public sealed record DocumentRequest
     public string? Title { get; init; }
     public Guid CategoryId { get; init; }
     public DateOnly? DocumentDate { get; init; }
-    public string? Description { get; init; }
+
+    /// <summary>Tarayıcı çok parçalı formda satır sonunu CRLF gönderir; uzunluk sınırı ekrandakiyle aynı sayılsın diye LF yapılır.</summary>
+    public string? Description { get; init => field = value?.ReplaceLineEndings("\n"); }
+
+
     public DocumentVisibility Visibility { get; init; } = DocumentVisibility.Management;
 }
 

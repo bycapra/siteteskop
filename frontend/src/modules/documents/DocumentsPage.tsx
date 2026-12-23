@@ -51,13 +51,17 @@ function Documents() {
 
   const documents = useDocuments({ search: debounced, categoryId, visibility, ...paging })
   const categories = useDocumentCategories()
-  const download = useMutation({ mutationFn: (d: ArchiveDocument) => downloadFile(`/api/documents/${d.id}/file`, {}) })
+  const download = useMutation({
+    mutationFn: (d: ArchiveDocument) => downloadFile(`/api/documents/${d.id}/file`, {}),
+    // Belge bu arada gizlenmiş ya da silinmiş olabilir: liste güncellensin.
+    onError: () => invalidateDocuments(qc),
+  })
   const del = useMutation({
     mutationFn: (id: string) => api.delete(`/api/documents/${id}`),
-    onSuccess: () => invalidateDocuments(qc),
-    onSettled: () => setDeleting(null),
+    onSettled: () => { invalidateDocuments(qc); setDeleting(null) },
   })
-  const error = documents.error ?? download.error ?? del.error
+  const loadError = documents.error ?? categories.error
+  const actionError = download.error ?? del.error
   const resetPage = () => setPaging((p) => ({ ...p, page: 0 }))
   const filtered = !!(debounced || categoryId || visibility)
 
@@ -119,7 +123,8 @@ function Documents() {
         </TextField>}
       </Stack>
 
-      {error && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(error)}</Alert>}
+      {loadError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(loadError)}</Alert>}
+      {actionError && <Alert severity="error" sx={{ mb: 2 }} onClose={() => { download.reset(); del.reset() }}>{getErrorMessage(actionError)}</Alert>}
       {small ? (
         <>
           {documents.isLoading && <LinearProgress />}

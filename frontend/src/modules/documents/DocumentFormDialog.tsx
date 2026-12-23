@@ -18,6 +18,8 @@ export function DocumentFormDialog({ document: doc, onClose }: Props) {
   const fileInput = useRef<HTMLInputElement>(null)
   const categories = useDocumentCategories()
   const [title, setTitle] = useState(doc?.title ?? '')
+  // Dosya adından doldurulan başlık; kullanıcı değiştirmediyse başka dosya seçilince yenilenir.
+  const [autoTitle, setAutoTitle] = useState('')
   const [categoryId, setCategoryId] = useState(doc?.categoryId ?? '')
   const [documentDate, setDocumentDate] = useState(doc?.documentDate ?? todayIso())
   const [description, setDescription] = useState(doc?.description ?? '')
@@ -42,9 +44,13 @@ export function DocumentFormDialog({ document: doc, onClose }: Props) {
     if (!picked) return
     const problem = checkFile(picked)
     setFileError(problem)
+    // Reddedilen seçim önceki dosyayı da kaldırır; yoksa "Yükle" yanlışlıkla eskisini gönderir.
+    setFile(problem ? null : picked)
     if (problem) return
-    setFile(picked)
-    if (!title.trim()) setTitle(picked.name.normalize('NFC').replace(/\.[^.]+$/, '').slice(0, 200))
+    if (!title.trim() || title === autoTitle) {
+      const name = picked.name.normalize('NFC').replace(/\.[^.]+$/, '').slice(0, 200)
+      setTitle(name); setAutoTitle(name)
+    }
   }
 
   const submit = () => {
@@ -65,6 +71,7 @@ export function DocumentFormDialog({ document: doc, onClose }: Props) {
   return (
     <FormDialog open title={doc ? 'Belgeyi düzenle' : 'Belge yükle'} submitLabel={doc ? 'Kaydet' : 'Yükle'}
       submitting={save.isPending} error={general} onClose={onClose} onSubmit={submit}>
+      {categories.isError && <Alert severity="error" sx={{ mb: 2 }}>Kategoriler yüklenemedi: {getErrorMessage(categories.error)}</Alert>}
       <FormGrid>
         <Box className="full">
           {doc ? (

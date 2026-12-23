@@ -253,6 +253,29 @@ public sealed class DocumentTests(ApiFixture api)
             Assert.Equal(["Yönetim Planı"], Titles(await ListAsync(manager, $"?search={Uri.EscapeDataString(search)}")));
     }
 
+    /// <summary>Tarayıcı çok parçalı formda satır sonunu CRLF yapar; kullanıcının saydığı 2000 karakter aşılmış sayılmamalı.</summary>
+    [Fact]
+    public async Task Multiline_description_at_limit_is_accepted()
+    {
+        var (_, manager) = await SiteAsync();
+        var category = await CategoryAsync(manager, "Diğer");
+        var text = string.Join('\n', Enumerable.Repeat(new string('a', 99), 20)) + "b"; // 2000 karakter, 19 satır sonu
+        Assert.Equal(2000, text.Length);
+        var doc = await UploadAsync(manager, category, "Uzun", description: text.Replace("\n", "\r\n"));
+        Assert.Equal(text, doc.GetProperty("description").GetString());
+        await AssertErrorAsync(await manager.PostAsync(Url, Form(category, description: text + "c", files: ("a.pdf", Pdf))), "description");
+    }
+
+    /// <summary>Gün önce yazılan tarih, gün ve ay yer değiştirerek sessizce kaydedilmemeli.</summary>
+    [Fact]
+    public async Task Form_date_must_be_iso()
+    {
+        var (_, manager) = await SiteAsync();
+        var category = await CategoryAsync(manager, "Diğer");
+        await AssertErrorAsync(await manager.PostAsync(Url, Form(category, date: "10.05.2026", files: ("a.pdf", Pdf))), "documentDate");
+        Assert.Equal(0, (await ListAsync(manager)).GetProperty("totalCount").GetInt32());
+    }
+
     [Fact]
     public async Task Isolation()
     {

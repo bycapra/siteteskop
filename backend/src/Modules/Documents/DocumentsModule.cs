@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentValidation;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -6,6 +7,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Siteteskop.Modules.Documents.Application;
+using Siteteskop.Shared.Errors;
 using Siteteskop.Shared.Modules;
 using Siteteskop.Shared.Security;
 using Siteteskop.Shared.Web;
@@ -39,8 +41,11 @@ public sealed class DocumentsModule : IModule
                 return Results.File(content, type, name);
             })
             .WithSummary("Belgenin dosyasını indir.");
-        g.MapPost("/", async ([FromForm] DocumentRequest req, IFormFileCollection files, DocumentService svc, CancellationToken ct) =>
+        g.MapPost("/", async ([FromForm] DocumentRequest req, IFormFileCollection files, HttpRequest http, DocumentService svc, CancellationToken ct) =>
             {
+                // Form eşleyici "10.05.2026" değerini 5 Ekim diye okur; yalnızca yıl-ay-gün kabul edilir.
+                if (!DateOnly.TryParseExact(http.Form["documentDate"], "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _))
+                    throw new AppValidationException("documentDate", "Belge tarihi yıl-ay-gün biçiminde olmalıdır (ör. 2026-05-10).");
                 var created = await svc.CreateAsync(req, files, ct);
                 return Results.Created($"/api/documents/{created.Id}", created);
             })
