@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
-import { trTR } from '@mui/x-data-grid/locales'
-import {
-  Alert, Box, Button, Card, Chip, IconButton, InputAdornment, LinearProgress, MenuItem, Stack, TablePagination, TextField, Tooltip, Typography,
-  useMediaQuery, useTheme,
-} from '@mui/material'
+import { type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
+import { Alert, Box, Button, Chip, IconButton, InputAdornment, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material'
 import UploadIcon from '@mui/icons-material/UploadFileOutlined'
 import DownloadIcon from '@mui/icons-material/FileDownloadOutlined'
 import EditIcon from '@mui/icons-material/EditOutlined'
@@ -20,6 +16,7 @@ import type { ArchiveDocument, DocumentVisibility } from '../../shared/api/types
 import { useSite } from '../../shared/site/SiteContext'
 import { documentVisibilities, documentVisibilityLabels, fmtDate, fmtDay, fmtSize } from '../../shared/i18n/tr'
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog'
+import { DataList, type CardContent } from '../../shared/ui/DataList'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
@@ -38,8 +35,6 @@ export function DocumentsPage() {
 function Documents() {
   const qc = useQueryClient()
   const { activeSite, isFinance, canManage } = useSite()
-  const theme = useTheme()
-  const small = useMediaQuery(theme.breakpoints.down('md'))
   const [search, setSearch] = useState('')
   const debounced = useDebounced(search)
   const [categoryId, setCategoryId] = useState('')
@@ -68,11 +63,11 @@ function Documents() {
 
   const actions = (row: ArchiveDocument) => (
     <Stack direction="row" sx={{ alignItems: 'center', flexShrink: 0 }}>
-      <Tooltip title="İndir"><span><IconButton size={small ? 'medium' : 'small'} color="primary" aria-label={`${row.title} indir`} disabled={download.isPending}
+      <Tooltip title="İndir"><span><IconButton size="small" color="primary" aria-label={`${row.title} indir`} disabled={download.isPending}
         onClick={() => download.mutate(row)}><DownloadIcon fontSize="small" /></IconButton></span></Tooltip>
-      {isFinance && <Tooltip title="Düzenle"><IconButton size={small ? 'medium' : 'small'} aria-label={`${row.title} düzenle`}
+      {isFinance && <Tooltip title="Düzenle"><IconButton size="small" aria-label={`${row.title} düzenle`}
         onClick={() => { setEditing(row); setFormOpen(true) }}><EditIcon fontSize="small" /></IconButton></Tooltip>}
-      {canManage && <Tooltip title="Sil"><IconButton size={small ? 'medium' : 'small'} color="error" aria-label={`${row.title} sil`}
+      {canManage && <Tooltip title="Sil"><IconButton size="small" color="error" aria-label={`${row.title} sil`}
         onClick={() => setDeleting(row)}><DeleteIcon fontSize="small" /></IconButton></Tooltip>}
     </Stack>
   )
@@ -80,13 +75,23 @@ function Documents() {
     <Chip size="small" variant="outlined" color={row.visibility === 'Residents' ? 'success' : 'default'} label={documentVisibilityLabels[row.visibility]} />
   )
   // Açıklama kısaltılmaz: ayrıntı ekranı yok, telefonda üzerine gelince çıkan ipucu da görünmez.
+  const description = (row: ArchiveDocument) => <>
+    {row.description && <Typography variant="body2" color="textPrimary" sx={{ whiteSpace: 'pre-line' }}>{row.description}</Typography>}
+    <Typography variant="caption" color="textSecondary" component="p">{row.fileName} · Yüklendi: {fmtDate(row.createdAt)}</Typography>
+  </>
   const summary = (row: ArchiveDocument) => (
     <Box sx={{ minWidth: 0, flex: 1, lineHeight: 1.35, overflowWrap: 'anywhere', whiteSpace: 'normal' }}>
       <Typography variant="body2" sx={{ fontWeight: 600 }}>{row.title}</Typography>
-      {row.description && <Typography variant="body2" sx={{ whiteSpace: 'pre-line' }}>{row.description}</Typography>}
-      <Typography variant="caption" color="textSecondary" component="p">{row.fileName} · Yüklendi: {fmtDate(row.createdAt)}</Typography>
+      {description(row)}
     </Box>
   )
+  const card = (row: ArchiveDocument): CardContent => ({
+    title: row.title,
+    subtitle: description(row),
+    details: [['Kategori', row.categoryName], ['Belge tarihi', fmtDay(row.documentDate)], ['Boyut', fmtSize(row.size)]],
+    chips: isFinance && visibilityChip(row),
+    actions: actions(row),
+  })
 
   const columns: GridColDef<ArchiveDocument>[] = [
     { field: 'title', headerName: 'Belge', flex: 1, minWidth: 240, sortable: false, renderCell: ({ row }) => summary(row) },
@@ -126,35 +131,10 @@ function Documents() {
 
       {loadError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(loadError)}</Alert>}
       {actionError && <Alert severity="error" sx={{ mb: 2 }} onClose={() => { download.reset(); del.reset() }}>{getErrorMessage(actionError)}</Alert>}
-      {small ? (
-        <>
-          {documents.isLoading && <LinearProgress />}
-          {documents.isSuccess && items.length === 0 && <Card>{empty}</Card>}
-          <Stack spacing={1.5}>
-            {items.map((row) => (
-              <Card key={row.id} sx={{ p: 2 }}>
-                <Stack direction="row" spacing={1} sx={{ alignItems: 'flex-start' }}>{summary(row)}{actions(row)}</Stack>
-                <Stack direction="row" sx={{ mt: 1, gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <Typography variant="caption" color="textSecondary">{row.categoryName} · Belge tarihi: {fmtDay(row.documentDate)} · {fmtSize(row.size)}</Typography>
-                  {isFinance && visibilityChip(row)}
-                </Stack>
-              </Card>
-            ))}
-          </Stack>
-          {(documents.data?.totalCount ?? 0) > paging.pageSize && (
-            <TablePagination component="div" count={documents.data?.totalCount ?? 0} page={paging.page} rowsPerPage={paging.pageSize} rowsPerPageOptions={[]}
-              onPageChange={(_, page) => setPaging((p) => ({ ...p, page }))} labelDisplayedRows={({ from, to, count }) => `${from}–${to} / ${count}`} />
-          )}
-        </>
-      ) : (
-        <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
-          <DataGrid rows={items} columns={columns} loading={documents.isLoading || documents.isFetching}
-            rowCount={documents.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging}
-            pageSizeOptions={[25, 50, 100]} disableRowSelectionOnClick disableColumnFilter autoHeight getRowHeight={() => 'auto'}
-            localeText={trTR.components.MuiDataGrid.defaultProps.localeText} slots={{ noRowsOverlay: () => empty }}
-            sx={{ '--DataGrid-overlayHeight': '300px', '& .MuiDataGrid-cell': { display: 'flex', alignItems: 'center', py: 1.25 } }} />
-        </Box>
-      )}
+      <DataList rows={items} columns={columns} loading={documents.isLoading || documents.isFetching}
+        rowCount={documents.data?.totalCount ?? 0} paginationMode="server" paging={paging} onPagingChange={setPaging} getRowHeight={() => 'auto'}
+        card={card} empty={documents.isError ? null : empty}
+        sx={{ '--DataGrid-overlayHeight': '300px', '& .MuiDataGrid-cell': { display: 'flex', alignItems: 'center', py: 1.25 } }} />
 
       {isFinance && formOpen && <DocumentFormDialog document={editing} onClose={() => setFormOpen(false)} />}
       {isFinance && <DocumentCategoriesDialog open={categoriesOpen} onClose={() => setCategoriesOpen(false)} />}

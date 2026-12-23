@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
-import { trTR } from '@mui/x-data-grid/locales'
+import { type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
 import { Alert, Box, Button, Card, IconButton, InputAdornment, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import SearchIcon from '@mui/icons-material/Search'
@@ -13,6 +12,7 @@ import type { PagedResult, Payment, PaymentMethod, PaymentStatus, Unit } from '.
 import { useSite } from '../../shared/site/SiteContext'
 import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
+import { DataList, type CardContent } from '../../shared/ui/DataList'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { useDebounced } from '../../shared/ui/useDebounced'
 import { fmtDay, fmtMoney, paymentMethodLabels, paymentMethods, paymentStatusLabels } from '../../shared/i18n/tr'
@@ -87,6 +87,23 @@ export function PaymentsPage() {
       renderCell: (p) => <Tooltip title="Detay"><IconButton size="small" aria-label="Tahsilat detayı" onClick={() => setDetailId(p.row.id)}><VisibilityIcon fontSize="small" /></IconButton></Tooltip> },
   ]
 
+  const card = (r: Payment): CardContent => ({
+    title: `${r.blockName} / ${r.unitNumber}`,
+    subtitle: r.reversalReason ? `Gerekçe: ${r.reversalReason}` : r.payerName,
+    value: <Box component="span" sx={{ color: r.amount < 0 ? 'warning.dark' : undefined }}>{fmtMoney(r.amount)}</Box>,
+    details: [
+      ['Tarih', fmtDay(r.paymentDate)],
+      ['Makbuz', r.receiptNo && `#${r.receiptNo}`],
+      ['Yöntem / hesap', `${paymentMethodLabels[r.method]} · ${r.accountName}`],
+      // Anapara çoğunlukla tutarın aynısıdır; yalnızca ayrıştığında yazılır.
+      ['Anapara', r.principalAmount !== 0 && r.principalAmount !== r.amount && fmtMoney(r.principalAmount)],
+      ['Tazminat', r.lateFeeAmount !== 0 && fmtMoney(r.lateFeeAmount)],
+      ['Avans', r.advanceAmount !== 0 && fmtMoney(r.advanceAmount)],
+    ],
+    chips: r.status !== 'Active' && <PaymentStatusChip status={r.status} />,
+    muted: r.status !== 'Active',
+  })
+
   return (
     <>
       <PageHeader help="06-tahsilat-ve-daire-carileri" title="Tahsilatlar" subtitle={activeSite?.name}
@@ -111,15 +128,11 @@ export function PaymentsPage() {
             <TextField type="date" label="Bitiş" value={to} onChange={(e) => { setTo(e.target.value); resetPage() }} slotProps={{ inputLabel: { shrink: true } }} />
           </FilterBar>
           {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
-          <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
-            <DataGrid rows={q.data?.items ?? []} columns={columns} loading={q.isLoading || q.isFetching}
-              rowCount={q.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging}
-              pageSizeOptions={[25, 50, 100]} disableRowSelectionOnClick disableColumnFilter disableColumnSorting autoHeight rowHeight={56}
-              onRowDoubleClick={(p) => setDetailId(String(p.id))}
-              localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
-              slots={{ noRowsOverlay: () => <EmptyState icon={<PaymentsIcon />} title="Tahsilat bulunamadı" text="Filtreleri değiştirin veya yeni tahsilat kaydedin." /> }}
-              sx={{ '& .negative': { color: 'warning.dark' } }} />
-          </Box>
+          <DataList rows={q.data?.items ?? []} columns={columns} loading={q.isLoading || q.isFetching}
+            rowCount={q.data?.totalCount ?? 0} paginationMode="server" paging={paging} onPagingChange={setPaging} disableColumnSorting
+            onRowDoubleClick={(p) => setDetailId(String(p.id))} onOpen={(r) => setDetailId(r.id)} card={card}
+            empty={<EmptyState icon={<PaymentsIcon />} title="Tahsilat bulunamadı" text="Filtreleri değiştirin veya yeni tahsilat kaydedin." />}
+            sx={{ '& .negative': { color: 'warning.dark' } }} />
         </>
       )}
 

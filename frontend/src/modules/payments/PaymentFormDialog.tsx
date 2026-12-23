@@ -152,14 +152,17 @@ export function PaymentFormDialog({ open, unit: presetUnit, onClose, onCreated }
                 <Box sx={{ maxHeight: 240, overflow: 'auto', border: 1, borderColor: 'divider', borderRadius: '10px' }}>
                   <Table size="small" stickyHeader>
                     <TableHead>
-                      <TableRow><TableCell>Borç</TableCell><TableCell>Son ödeme</TableCell><TableCell>Tür</TableCell><TableCell align="right">Tutar</TableCell></TableRow>
+                      <TableRow><TableCell>Borç</TableCell><TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>Son ödeme</TableCell><TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>Tür</TableCell><TableCell align="right">Tutar</TableCell></TableRow>
                     </TableHead>
                     <TableBody>
                       {p.allocations.map((a, i) => (
                         <TableRow key={i}>
-                          <TableCell>{a.title}</TableCell>
-                          <TableCell>{fmtDay(a.dueDate)}</TableCell>
-                          <TableCell>{allocationKindLabels[a.kind]}</TableCell>
+                          <TableCell>
+                            {a.title}
+                            <Typography variant="body2" color="textSecondary" sx={{ display: { sm: 'none' } }}>{allocationKindLabels[a.kind]} · {fmtDay(a.dueDate)}</Typography>
+                          </TableCell>
+                          <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>{fmtDay(a.dueDate)}</TableCell>
+                          <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>{allocationKindLabels[a.kind]}</TableCell>
                           <TableCell align="right" sx={{ fontWeight: 600 }}>{fmtMoney(a.amount)}</TableCell>
                         </TableRow>
                       ))}

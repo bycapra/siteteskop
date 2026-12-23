@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { DataGrid, type GridColDef, type GridRowSelectionModel } from '@mui/x-data-grid'
-import { trTR } from '@mui/x-data-grid/locales'
+import { type GridColDef, type GridPaginationModel, type GridRowSelectionModel } from '@mui/x-data-grid'
 import { Alert, Box, Button, Chip, IconButton, InputAdornment, MenuItem, Stack, TextField, Tooltip } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import EditIcon from '@mui/icons-material/EditOutlined'
@@ -17,6 +16,7 @@ import { useSite } from '../../shared/site/SiteContext'
 import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
 import { displayPhone } from '../../shared/ui/phone'
+import { DataList, type CardContent } from '../../shared/ui/DataList'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog'
 import { useDebounced } from '../../shared/ui/useDebounced'
@@ -33,11 +33,13 @@ export function MembersPage() {
   const [search, setSearch] = useState('')
   const debounced = useDebounced(search)
   const [role, setRole] = useState<SiteRole | ''>('')
+  const [paging, setPaging] = useState<GridPaginationModel>({ page: 0, pageSize: 25 })
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Member | null>(null)
   const [removing, setRemoving] = useState<Member | null>(null)
   const [residentsOf, setResidentsOf] = useState<ResidentsTarget | null>(null)
   const [selection, setSelection] = useState<GridRowSelectionModel>({ type: 'include', ids: new Set() })
+  const resetPage = () => setPaging((p) => ({ ...p, page: 0 }))
   const selectedIds = [...selection.ids].map(String)
   const clearSelection = () => setSelection({ type: 'include', ids: new Set() })
   const bulk = useBulkDelete({ url: '/api/members/bulk-delete', invalidate: ['members', 'residents'], onDone: clearSelection })
@@ -62,39 +64,55 @@ export function MembersPage() {
     onError: () => setRemoving(null),
   })
 
+  const unitsText = (m: Member) => (unitsByUser.get(m.userId) ?? []).map((r) => `${r.blockName} / ${r.unitNumber} (${residencyLabels[r.type]})`).join(', ')
+  const roleChip = (m: Member) => <Chip size="small" color="primary" variant="outlined" label={roleLabels[m.role]} />
+  const activeChip = (m: Member) => <Chip size="small" color={m.isActive ? 'success' : 'default'} label={m.isActive ? 'Aktif' : 'Pasif'} />
+  const actions = (r: Member) => (
+    <Stack direction="row" sx={{ alignItems: 'center', height: '100%' }}>
+      <Tooltip title="Bağımsız bölümlere bağla"><IconButton size="small" aria-label={`${r.fullName} bağımsız bölümleri`} onClick={() => setResidentsOf({ kind: 'member', member: r })}><HomeWorkIcon fontSize="small" /></IconButton></Tooltip>
+      {r.userId !== user?.id && <>
+      <Tooltip title="Rolü değiştir"><IconButton size="small" aria-label={`${r.fullName} rolünü değiştir`} onClick={() => { setEditing(r); setFormOpen(true) }}><EditIcon fontSize="small" /></IconButton></Tooltip>
+      <Tooltip title="Siteden çıkar"><IconButton size="small" color="error" aria-label={`${r.fullName} siteden çıkar`} onClick={() => setRemoving(r)}><PersonRemoveIcon fontSize="small" /></IconButton></Tooltip>
+      </>}
+    </Stack>
+  )
+
   const columns: GridColDef<Member>[] = [
     { field: 'fullName', headerName: 'Ad soyad', flex: 1, minWidth: 170,
       renderCell: (p) => <Box component="span" title={p.value} sx={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.value}</Box> },
     { field: 'email', headerName: 'E-posta', flex: 1, minWidth: 160 },
     { field: 'phoneNumber', headerName: 'Telefon', width: 140, valueFormatter: (v: string | null) => displayPhone(v) },
-    { field: 'role', headerName: 'Rol', width: 115, renderCell: (p) => <Chip size="small" color="primary" variant="outlined" label={roleLabels[p.value as SiteRole]} /> },
+    { field: 'role', headerName: 'Rol', width: 115, renderCell: (p) => roleChip(p.row) },
     { field: 'units', headerName: 'Bağımsız bölüm', flex: 1, minWidth: 130, sortable: false,
-      valueGetter: (_v, m) => (unitsByUser.get(m.userId) ?? []).map((r) => `${r.blockName} / ${r.unitNumber} (${residencyLabels[r.type]})`).join(', ') || '—' },
-    { field: 'isActive', headerName: 'Durum', width: 75, renderCell: (p) => <Chip size="small" color={p.value ? 'success' : 'default'} label={p.value ? 'Aktif' : 'Pasif'} /> },
+      valueGetter: (_v, m) => unitsText(m) || '—' },
+    { field: 'isActive', headerName: 'Durum', width: 75, renderCell: (p) => activeChip(p.row) },
     { field: 'createdAt', headerName: 'Eklenme', width: 105, valueFormatter: (v: string) => fmtDate(v) },
   ]
   if (canManage)
     columns.push({
       field: 'actions', headerName: '', width: 140, sortable: false, disableColumnMenu: true,
-      renderCell: (p) => (
-        <Stack direction="row" sx={{ alignItems: 'center', height: '100%' }}>
-          <Tooltip title="Bağımsız bölümlere bağla"><IconButton size="small" aria-label={`${p.row.fullName} bağımsız bölümleri`} onClick={() => setResidentsOf({ kind: 'member', member: p.row })}><HomeWorkIcon fontSize="small" /></IconButton></Tooltip>
-          {p.row.userId !== user?.id && <>
-          <Tooltip title="Rolü değiştir"><IconButton size="small" aria-label={`${p.row.fullName} rolünü değiştir`} onClick={() => { setEditing(p.row); setFormOpen(true) }}><EditIcon fontSize="small" /></IconButton></Tooltip>
-          <Tooltip title="Siteden çıkar"><IconButton size="small" color="error" aria-label={`${p.row.fullName} siteden çıkar`} onClick={() => setRemoving(p.row)}><PersonRemoveIcon fontSize="small" /></IconButton></Tooltip>
-          </>}
-        </Stack>
-      ),
+      renderCell: (p) => actions(p.row),
     })
+
+  const card = (m: Member): CardContent => ({
+    title: m.fullName,
+    subtitle: m.email,
+    details: [
+      ['Bağımsız bölüm', unitsText(m), 'wide'],
+      ['Telefon', m.phoneNumber && displayPhone(m.phoneNumber), 'wide'],
+    ],
+    chips: <>{roleChip(m)}{!m.isActive && activeChip(m)}</>,
+    actions: canManage && actions(m),
+  })
 
   return (
     <>
       <PageHeader help="04-sakinler-ve-uyeler" title="Sakinler & Üyeler" subtitle={activeSite?.name}
         actions={canManage && <Button variant="contained" startIcon={<AddIcon />} onClick={() => { setEditing(null); setFormOpen(true) }}>Üye ekle</Button>} />
       <FilterBar>
-        <TextField className="search" placeholder="Ad veya e-posta ara…" value={search} onChange={(e) => setSearch(e.target.value)}
+        <TextField className="search" placeholder="Ad veya e-posta ara…" value={search} onChange={(e) => { setSearch(e.target.value); resetPage() }}
           slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon /></InputAdornment> }, htmlInput: { 'aria-label': 'Üye ara' } }} />
-        <TextField select label="Rol" value={role} onChange={(e) => setRole(e.target.value as SiteRole | '')}>
+        <TextField select label="Rol" value={role} onChange={(e) => { setRole(e.target.value as SiteRole | ''); resetPage() }}>
           <MenuItem value="">Tümü</MenuItem>
           {siteRoles.map((r) => <MenuItem key={r} value={r}>{roleLabels[r]}</MenuItem>)}
         </TextField>
@@ -103,13 +121,9 @@ export function MembersPage() {
       {del.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(del.error)}</Alert>}
       {canManage && <BulkBar count={selectedIds.length} noun="üye" confirmLabel="Siteden çıkar" loading={bulk.isPending} error={bulk.error} onClear={clearSelection}
         confirmText={`${selectedIds.length} üye bu siteden çıkarılacak. Güncel sakinlik kayıtları bugünün tarihiyle kapatılır (geçmiş korunur). Kullanıcı hesapları silinmez.`} onConfirm={() => bulk.mutate(selectedIds)} />}
-      <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
-        <DataGrid checkboxSelection={canManage} rowSelectionModel={selection} onRowSelectionModelChange={setSelection}
-          isRowSelectable={(p) => p.row.userId !== user?.id} rows={q.data ?? []} getRowId={(r) => r.membershipId} columns={columns} loading={q.isLoading} autoHeight rowHeight={56}
-          disableRowSelectionOnClick disableColumnFilter pageSizeOptions={[25, 50, 100]} initialState={{ pagination: { paginationModel: { pageSize: 25 } } }}
-          localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
-          slots={{ noRowsOverlay: () => <EmptyState icon={<GroupsIcon />} title="Üye bulunamadı" /> }} />
-      </Box>
+      <DataList rows={q.data ?? []} columns={columns} getRowId={(r) => r.membershipId} loading={q.isLoading} paging={paging} onPagingChange={setPaging}
+        selection={canManage ? { model: selection, onChange: setSelection, canSelect: (m) => m.userId !== user?.id } : undefined} card={card}
+        empty={<EmptyState icon={<GroupsIcon />} title="Üye bulunamadı" />} />
       <ResidentsDialog target={residentsOf} onClose={() => setResidentsOf(null)} />
       <MemberFormDialog open={formOpen} member={editing} onClose={() => setFormOpen(false)} />
       <ConfirmDialog open={!!removing} title="Üyeyi çıkar" confirmLabel="Çıkar" loading={del.isPending}

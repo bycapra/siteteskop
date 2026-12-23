@@ -62,7 +62,7 @@ bu sayfa önce bölüm eklemenizi ister.
 
 Sütunlar: **Başlık**, **Tür**, **Dönem**, **Son ödeme**, **Dağıtım**, **Bölüm** (sayısı), **Toplam**, **Durum**.
 Listeyi **Başlık ara…** kutusuyla ve **Tür**, **Yıl**, **Durum** filtreleriyle süzebilirsiniz. Detay için satırdaki göz simgesine
-basın ya da satıra çift tıklayın.
+basın ya da satıra çift tıklayın (telefonda karta dokunun).
 
 **Durumlar**
 

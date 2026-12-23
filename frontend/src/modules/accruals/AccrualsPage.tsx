@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
-import { trTR } from '@mui/x-data-grid/locales'
+import { type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
 import { Alert, Box, Button, Card, Chip, IconButton, InputAdornment, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import SearchIcon from '@mui/icons-material/Search'
@@ -13,6 +12,7 @@ import type { Accrual, AccrualKind, AccrualStatus, PagedResult, Unit } from '../
 import { useSite } from '../../shared/site/SiteContext'
 import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
+import { DataList, type CardContent } from '../../shared/ui/DataList'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { useDebounced } from '../../shared/ui/useDebounced'
 import { accrualKindLabels, accrualKinds, accrualStatusLabels, fmtDay, fmtMoney, fmtPeriod, methodLabels } from '../../shared/i18n/tr'
@@ -71,6 +71,22 @@ export function AccrualsPage() {
       renderCell: (p) => <Tooltip title="Detay"><IconButton size="small" aria-label={`${p.row.title} detayı`} onClick={() => setDetailId(p.row.id)}><VisibilityIcon fontSize="small" /></IconButton></Tooltip> },
   ]
 
+  const card = (r: Accrual): CardContent => ({
+    title: r.title,
+    subtitle: r.reversalReason && `Gerekçe: ${r.reversalReason}`,
+    value: <Box component="span" sx={{ color: r.totalAmount < 0 ? 'warning.dark' : undefined }}>{fmtMoney(r.totalAmount)}</Box>,
+    details: [
+      ['Son ödeme', fmtDay(r.dueDate)],
+      ['Dönem', r.periodYear && fmtPeriod(r.periodYear, r.periodMonth)],
+      ['Dağıtım', `${methodLabels[r.method]} · ${r.unitCount} bölüm`],
+    ],
+    chips: <>
+      <Chip size="small" variant="outlined" color="primary" label={accrualKindLabels[r.kind]} />
+      {r.status !== 'Active' && <AccrualStatusChip status={r.status} />}
+    </>,
+    muted: r.status !== 'Active',
+  })
+
   return (
     <>
       <PageHeader help="05-aidat-ve-tahakkuk" title="Aidat & Tahakkuk" subtitle={activeSite?.name}
@@ -97,15 +113,11 @@ export function AccrualsPage() {
             </TextField>
           </FilterBar>
           {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
-          <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
-            <DataGrid rows={q.data?.items ?? []} columns={columns} loading={q.isLoading || q.isFetching}
-              rowCount={q.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging}
-              pageSizeOptions={[25, 50, 100]} disableRowSelectionOnClick disableColumnFilter disableColumnSorting autoHeight rowHeight={56}
-              onRowDoubleClick={(p) => setDetailId(String(p.id))}
-              localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
-              slots={{ noRowsOverlay: () => <EmptyState icon={<ReceiptLongIcon />} title="Tahakkuk bulunamadı" text="Filtreleri değiştirin veya yeni tahakkuk oluşturun." /> }}
-              sx={{ '& .negative': { color: 'warning.dark' } }} />
-          </Box>
+          <DataList rows={q.data?.items ?? []} columns={columns} loading={q.isLoading || q.isFetching}
+            rowCount={q.data?.totalCount ?? 0} paginationMode="server" paging={paging} onPagingChange={setPaging} disableColumnSorting
+            onRowDoubleClick={(p) => setDetailId(String(p.id))} onOpen={(r) => setDetailId(r.id)} card={card}
+            empty={<EmptyState icon={<ReceiptLongIcon />} title="Tahakkuk bulunamadı" text="Filtreleri değiştirin veya yeni tahakkuk oluşturun." />}
+            sx={{ '& .negative': { color: 'warning.dark' } }} />
         </>
       )}
 

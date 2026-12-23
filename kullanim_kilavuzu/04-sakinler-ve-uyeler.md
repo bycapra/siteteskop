@@ -46,7 +46,7 @@ Satırdaki kalem simgesine (**Rolü değiştir**) tıklayın, yeni rolü seçip 
 
 ## Siteden çıkarma
 
-Satırdaki kişi-eksi simgesine (**Siteden çıkar**) tıklayıp onaylayın. Birden fazla üyeyi onay kutularıyla seçip alttaki
+Satırdaki kişi-eksi simgesine (**Siteden çıkar**) tıklayıp onaylayın. Birden fazla üyeyi onay kutularıyla seçip listenin üstündeki
 çubuktan **Siteden çıkar** ile toplu olarak da çıkarabilirsiniz.
 
 - Kişinin **kullanıcı hesabı silinmez.** Yalnızca bu siteye erişimi kalkar. Başka sitelerdeki üyelikleri sürer.

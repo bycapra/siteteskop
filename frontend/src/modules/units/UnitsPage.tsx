@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { DataGrid, type GridColDef, type GridPaginationModel, type GridRowSelectionModel } from '@mui/x-data-grid'
-import { trTR } from '@mui/x-data-grid/locales'
-import { Alert, Badge, Box, Button, Card, Chip, IconButton, InputAdornment, MenuItem, Stack, TextField, Tooltip } from '@mui/material'
+import { type GridColDef, type GridPaginationModel, type GridRowSelectionModel } from '@mui/x-data-grid'
+import { Alert, Badge, Button, Card, Chip, IconButton, InputAdornment, MenuItem, Stack, TextField, Tooltip } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import EditIcon from '@mui/icons-material/EditOutlined'
 import DeleteIcon from '@mui/icons-material/DeleteOutlined'
@@ -15,6 +14,7 @@ import type { Block, PagedResult, Resident, Unit, UnitType } from '../../shared/
 import { useSite } from '../../shared/site/SiteContext'
 import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
+import { DataList, type CardContent } from '../../shared/ui/DataList'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { ConfirmDialog } from '../../shared/ui/ConfirmDialog'
 import { fmtNumber, unitTypeLabels, unitTypes } from '../../shared/i18n/tr'
@@ -67,6 +67,25 @@ export function UnitsPage() {
     onSuccess: () => { ['units', 'blocks', 'residents'].forEach((k) => void qc.invalidateQueries({ queryKey: [k] })); setDeleting(null) },
   })
 
+  const landShare = (r: Unit) => (r.landShareNumerator && r.landShareDenominator ? `${r.landShareNumerator}/${r.landShareDenominator}` : null)
+  const residentNames = (r: Unit) => (residentsByUnit.get(r.id) ?? []).map((x) => x.fullName).join(', ')
+  const actions = (r: Unit) => {
+    const count = residentsByUnit.get(r.id)?.length ?? 0
+    return (
+      <Stack direction="row" sx={{ alignItems: 'center' }}>
+        {canManage && <>
+          <Tooltip title="Düzenle"><IconButton size="small" aria-label={`${r.number} düzenle`} onClick={() => { setEditing(r); setFormOpen(true) }}><EditIcon fontSize="small" /></IconButton></Tooltip>
+          <Tooltip title="Sil"><IconButton size="small" color="error" aria-label={`${r.number} sil`} onClick={() => setDeleting(r)}><DeleteIcon fontSize="small" /></IconButton></Tooltip>
+        </>}
+        <Tooltip title={count ? `${count} sakin — listeyi gör` : 'Sakinleri gör'}>
+          <IconButton size="small" color="primary" aria-label={`${r.number} sakinlerini göster`} onClick={() => setResidentsOf({ kind: 'unit', unit: r })}>
+            <Badge badgeContent={count} color="primary" max={9}><GroupsIcon fontSize="small" /></Badge>
+          </IconButton>
+        </Tooltip>
+      </Stack>
+    )
+  }
+
   const columns: GridColDef<Unit>[] = [
     { field: 'blockName', headerName: 'Blok', width: 130 },
     { field: 'number', headerName: 'No', width: 90, renderCell: (p) => <b>{p.value}</b> },
@@ -76,32 +95,28 @@ export function UnitsPage() {
     { field: 'grossArea', headerName: 'Brüt m²', width: 110, valueFormatter: (v: number | null) => (v == null ? '—' : fmtNumber(v, 2)) },
     { field: 'netArea', headerName: 'Net m²', width: 110, valueFormatter: (v: number | null) => (v == null ? '—' : fmtNumber(v, 2)) },
     { field: 'landShare', headerName: 'Arsa payı', width: 120, sortable: false,
-      valueGetter: (_v, r) => (r.landShareNumerator && r.landShareDenominator ? `${r.landShareNumerator}/${r.landShareDenominator}` : '—') },
+      valueGetter: (_v, r) => landShare(r) ?? '—' },
     { field: 'residents', headerName: 'Sakinler', flex: 1, minWidth: 200, sortable: false,
-      valueGetter: (_v, r) => (residentsByUnit.get(r.id) ?? []).map((x) => x.fullName).join(', ') || '—' },
+      valueGetter: (_v, r) => residentNames(r) || '—' },
   ]
   columns.push({
     field: 'actions', headerName: '', width: canManage ? 150 : 70, sortable: false, filterable: false, disableColumnMenu: true,
-    renderCell: (p) => {
-      const count = residentsByUnit.get(p.row.id)?.length ?? 0
-      return (
-        <Stack direction="row" sx={{ alignItems: 'center' }}>
-          {canManage && <>
-            <Tooltip title="Düzenle"><IconButton size="small" aria-label={`${p.row.number} düzenle`} onClick={() => { setEditing(p.row); setFormOpen(true) }}><EditIcon fontSize="small" /></IconButton></Tooltip>
-            <Tooltip title="Sil"><IconButton size="small" color="error" aria-label={`${p.row.number} sil`} onClick={() => setDeleting(p.row)}><DeleteIcon fontSize="small" /></IconButton></Tooltip>
-          </>}
-          <Tooltip title={count ? `${count} sakin — listeyi gör` : 'Sakinleri gör'}>
-            <IconButton size="small" color="primary" aria-label={`${p.row.number} sakinlerini göster`} onClick={() => setResidentsOf({ kind: 'unit', unit: p.row })}>
-              <Badge badgeContent={count} color="primary" max={9}><GroupsIcon fontSize="small" /></Badge>
-            </IconButton>
-          </Tooltip>
-        </Stack>
-      )
-    },
+    renderCell: (p) => actions(p.row),
   })
 
   const noBlocks = blocks.isSuccess && blocks.data.length === 0
   const resetPage = () => setPaging((p) => ({ ...p, page: 0 }))
+
+  const card = (r: Unit): CardContent => ({
+    title: `${r.blockName} / ${r.number}`,
+    subtitle: [unitTypeLabels[r.type], `${r.floor}. kat`, r.roomCount].filter(Boolean).join(' · '),
+    details: [
+      ['Brüt / net m²', (r.grossArea != null || r.netArea != null) && [r.grossArea, r.netArea].map((v) => (v == null ? '—' : fmtNumber(v, 2))).join(' / ')],
+      ['Arsa payı', landShare(r)],
+      ['Sakinler', residentNames(r), 'wide'],
+    ],
+    actions: actions(r),
+  })
 
   return (
     <>
@@ -129,15 +144,10 @@ export function UnitsPage() {
           {canManage && <BulkBar count={selectedIds.length} noun="bağımsız bölüm" loading={bulk.isPending} error={bulk.error} onClear={clearSelection}
             confirmText={`${selectedIds.length} bağımsız bölüm ve bunlara bağlı sakin kayıtları silinecek. Bu işlem geri alınamaz.`}
             onConfirm={() => bulk.mutate(selectedIds)} />}
-          <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
-            <DataGrid checkboxSelection={canManage} rowSelectionModel={selection} onRowSelectionModelChange={setSelection} keepNonExistentRowsSelected
-              rows={units.data?.items ?? []} columns={columns} loading={units.isLoading || units.isFetching}
-              rowCount={units.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging}
-              pageSizeOptions={[25, 50, 100]} disableRowSelectionOnClick disableColumnFilter autoHeight rowHeight={52}
-              localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
-              slots={{ noRowsOverlay: () => <EmptyState icon={<MeetingRoomIcon />} title="Bağımsız bölüm bulunamadı" text="Filtreleri değiştirin veya yeni birim ekleyin." /> }}
-            />
-          </Box>
+          <DataList rows={units.data?.items ?? []} columns={columns} loading={units.isLoading || units.isFetching} rowHeight={52}
+            rowCount={units.data?.totalCount ?? 0} paginationMode="server" paging={paging} onPagingChange={setPaging} keepNonExistentRowsSelected
+            selection={canManage ? { model: selection, onChange: setSelection } : undefined} card={card}
+            empty={<EmptyState icon={<MeetingRoomIcon />} title="Bağımsız bölüm bulunamadı" text="Filtreleri değiştirin veya yeni birim ekleyin." />} />
         </>
       )}
 

@@ -49,7 +49,7 @@ Tek seferde en fazla 500 bölüm oluşturabilirsiniz.
 
 - Kalem simgesi (**Düzenle**) bloğun bilgilerini değiştirir.
 - Çöp kutusu simgesi (**Sil**) bloğu siler. **İçinde bağımsız bölüm olan blok silinemez.** Önce bölümleri silin.
-- **Toplu silme:** **Tümünü seç** ya da kartlardaki onay kutularıyla birden fazla blok seçin. Alttaki çubuktan **Sil**'e basın.
+- **Toplu silme:** **Tümünü seç** ya da kartlardaki onay kutularıyla birden fazla blok seçin. Listenin üstündeki çubuktan **Sil**'e basın.
   Seçilenlerden biri bile silinemiyorsa (içinde bölüm varsa) **hiçbiri silinmez.**
 
 ---
@@ -83,5 +83,5 @@ Satırdaki kişi simgesi bölümün sakinlerini (malik / kiracı) gösteren penc
 ### Silme
 
 - Satırdaki çöp kutusu simgesi bölümü siler. **Bölüme bağlı sakin kayıtları da silinir.**
-- **Toplu silme:** Satırların başındaki onay kutularıyla seçip alttaki çubuktan **Sil**'e basın.
+- **Toplu silme:** Satırların başındaki onay kutularıyla seçip listenin üstündeki çubuktan **Sil**'e basın.
 - **Tahakkuk veya tahsilat kaydı olan bölüm silinemez.** Bu kural mali geçmişi korur.

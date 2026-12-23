@@ -93,7 +93,7 @@ Kırmızı tutar **borç**, yeşil *Avans* ise fazla ödeme demektir. Filtreler:
 
 ### Bölüm carisi
 
-Listede bir satıra tıklayınca bölümün carisi açılır:
+Listede bir satıra (telefonda karta) dokununca ya da tıklayınca bölümün carisi açılır:
 
 - **Kartlar:** **Bakiye**, **Vadesi geçmiş**, **Gecikme tazminatı**, **Ödenecek** (bugün ödenmesi gereken tutar; avans varsa düşülmüş olarak).
 - **Açık borçlar:** her borç için tutar, ödenen, kalan, gecikme gün sayısı ve tazminat.

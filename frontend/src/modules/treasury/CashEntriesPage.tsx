@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
-import { trTR } from '@mui/x-data-grid/locales'
+import { type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
 import { Alert, Box, Button, IconButton, InputAdornment, MenuItem, Stack, TextField, Tooltip, Typography } from '@mui/material'
 import AddIcon from '@mui/icons-material/Add'
 import SearchIcon from '@mui/icons-material/Search'
@@ -18,6 +17,7 @@ import type { CashEntry, CashEntryKind, CashEntryPage, CashEntryStatus } from '.
 import { useSite } from '../../shared/site/SiteContext'
 import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
+import { DataList, type CardContent } from '../../shared/ui/DataList'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { StatCard } from '../../shared/ui/StatCard'
 import { useDebounced } from '../../shared/ui/useDebounced'
@@ -63,6 +63,11 @@ export function CashEntriesPage() {
   })
   const t = q.data?.totals
 
+  const signedAmount = (r: CashEntry) => {
+    const signed = r.kind === 'Expense' ? -r.amount : r.amount
+    return <Typography component="span" sx={{ fontWeight: 600, color: signed < 0 ? 'error.main' : 'success.main' }}>{fmtMoney(signed)}</Typography>
+  }
+
   const columns: GridColDef<CashEntry>[] = [
     { field: 'date', headerName: 'Tarih', width: 115, valueFormatter: (v: string) => fmtDay(v) },
     { field: 'description', headerName: 'Açıklama', flex: 1.4, minWidth: 200,
@@ -77,20 +82,26 @@ export function CashEntriesPage() {
     { field: 'categoryName', headerName: 'Kategori', width: 150 },
     { field: 'accountName', headerName: 'Hesap', width: 140 },
     { field: 'amount', headerName: 'Tutar', width: 140, type: 'number',
-      renderCell: (p) => {
-        const signed = p.row.kind === 'Expense' ? -p.row.amount : p.row.amount
-        return <Typography component="span" sx={{ fontWeight: 600, color: signed < 0 ? 'error.main' : 'success.main' }}>{fmtMoney(signed)}</Typography>
-      } },
+      renderCell: (p) => signedAmount(p.row) },
     { field: 'status', headerName: 'Durum', width: 125, renderCell: (p) => <CashEntryStatusChip status={p.value as CashEntryStatus} /> },
     { field: 'actions', headerName: '', width: 60, sortable: false, disableColumnMenu: true,
       renderCell: (p) => <Tooltip title="Detay"><IconButton size="small" aria-label="Kayıt detayı" onClick={() => setDetailId(p.row.id)}><VisibilityIcon fontSize="small" /></IconButton></Tooltip> },
   ]
 
+  const card = (r: CashEntry): CardContent => ({
+    title: r.description,
+    subtitle: r.reversalReason ? `Gerekçe: ${r.reversalReason}` : r.counterparty,
+    value: signedAmount(r),
+    details: [['Tarih', fmtDay(r.date)], ['Hesap', r.accountName], ['Kategori', r.categoryName]],
+    chips: r.status !== 'Active' && <CashEntryStatusChip status={r.status} />,
+    muted: r.status !== 'Active',
+  })
+
   return (
     <>
       <PageHeader help="07-kasa-banka-gelir-gider#gelir--gider" title="Gelir & Gider" subtitle={activeSite?.name}
         actions={
-          <Stack direction="row" spacing={1}>
+          <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
             <Button startIcon={<CategoryIcon />} onClick={() => setCategoriesOpen(true)}>Kategoriler</Button>
             <Button variant="outlined" startIcon={<AddIcon />} onClick={() => setFormKind('Income')}>Gelir</Button>
             <Button variant="contained" startIcon={<AddIcon />} onClick={() => setFormKind('Expense')}>Gider</Button>
@@ -126,14 +137,10 @@ export function CashEntriesPage() {
         <TextField type="date" label="Bitiş" value={to} onChange={(e) => { setTo(e.target.value); resetPage() }} slotProps={{ inputLabel: { shrink: true } }} />
       </FilterBar>
       {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
-      <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
-        <DataGrid rows={q.data?.items ?? []} columns={columns} loading={q.isLoading || q.isFetching}
-          rowCount={q.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging}
-          pageSizeOptions={[25, 50, 100]} disableRowSelectionOnClick disableColumnFilter disableColumnSorting autoHeight rowHeight={56}
-          onRowDoubleClick={(p) => setDetailId(String(p.id))}
-          localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
-          slots={{ noRowsOverlay: () => <EmptyState icon={<ReceiptIcon />} title="Kayıt bulunamadı" text="Filtreleri değiştirin veya yeni gider/gelir kaydedin." /> }} />
-      </Box>
+      <DataList rows={q.data?.items ?? []} columns={columns} loading={q.isLoading || q.isFetching}
+        rowCount={q.data?.totalCount ?? 0} paginationMode="server" paging={paging} onPagingChange={setPaging} disableColumnSorting
+        onRowDoubleClick={(p) => setDetailId(String(p.id))} onOpen={(r) => setDetailId(r.id)} card={card}
+        empty={<EmptyState icon={<ReceiptIcon />} title="Kayıt bulunamadı" text="Filtreleri değiştirin veya yeni gider/gelir kaydedin." />} />
 
       <CashEntryFormDialog open={!!formKind} initialKind={formKind ?? 'Expense'} onClose={() => setFormKind(null)} onCreated={(e) => setDetailId(e.id)} />
       <CashEntryDetailDialog id={detailId} onClose={() => setDetailId(null)} onOpen={setDetailId} />

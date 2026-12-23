@@ -34,6 +34,8 @@ roller: herkes
 - **Üst çubuk, rol etiketi:** Seçili sitedeki rolünüzü gösterir (ör. *Site Yöneticisi*).
 - **Listeler:** Tablolarda arama kutusu ve filtreler bulunur. Sayfa başına 25, 50 veya 100 satır gösterebilirsiniz.
   Satırın sonundaki göz simgesi (**Detay**) kaydın ayrıntısını açar. Bazı listelerde satıra çift tıklamak da aynı işi görür.
+  Telefonda ve dar ekranda tablo yerine her kayıt için bir **kart** görünür: ayrıntıyı açmak için karta dokunun. Toplu seçim olan
+  listelerde kartın onay kutusunu ya da **Bu sayfadakileri seç**'i kullanın.
 - **Yardım:** Sol menünün en altındaki **Kullanım Kılavuzu** bu kılavuzu uygulamanın içinde açar. Yalnızca rolünüzün
   kullanabildiği bölümler listelenir. Soldaki **Kılavuzda ara…** kutusuyla bütün bölümlerde arama yapabilirsiniz.
   Sayfa başlıklarının yanındaki **?** simgesi, o sayfayı anlatan bölümü doğrudan açar.

@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { DataGrid, type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
-import { trTR } from '@mui/x-data-grid/locales'
+import { type GridColDef, type GridPaginationModel } from '@mui/x-data-grid'
 import { Alert, Box, FormControlLabel, InputAdornment, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material'
 import SearchIcon from '@mui/icons-material/Search'
 import WalletIcon from '@mui/icons-material/AccountBalanceWalletOutlined'
@@ -15,6 +14,7 @@ import type { Block, LedgerSummary, PagedResult, UnitBalance } from '../../share
 import { useSite } from '../../shared/site/SiteContext'
 import { FilterBar } from '../../shared/ui/FilterBar'
 import { PageHeader } from '../../shared/ui/PageHeader'
+import { DataList, type CardContent } from '../../shared/ui/DataList'
 import { EmptyState } from '../../shared/ui/EmptyState'
 import { StatCard } from '../../shared/ui/StatCard'
 import { useDebounced } from '../../shared/ui/useDebounced'
@@ -75,6 +75,17 @@ export function LedgerPage() {
     { field: 'lastPaymentDate', headerName: 'Son ödeme', width: 120, valueFormatter: (v: string | null) => fmtDay(v) },
   ]
 
+  const card = (r: UnitBalance): CardContent => ({
+    title: `${r.blockName} / ${r.unitNumber}`,
+    subtitle: `${unitTypeLabels[r.unitType] ?? r.unitType} · ${r.floor}. kat`,
+    value: r.balance === 0 ? <Typography component="span" color="textSecondary">Borç yok</Typography> : <BalanceText value={r.balance} />,
+    details: [
+      ['Vadesi geçmiş', r.overduePrincipal > 0 && fmtMoney(r.overduePrincipal)],
+      ['İşleyen tazminat', r.lateFeeDue > 0 && <Box component="span" sx={{ color: 'warning.dark' }}>{fmtMoney(r.lateFeeDue)}</Box>],
+      ['Son ödeme', r.lastPaymentDate && fmtDay(r.lastPaymentDate)],
+    ],
+  })
+
   return (
     <>
       <PageHeader help="06-tahsilat-ve-daire-carileri#daire-carileri" title="Daire Carileri" subtitle={activeSite?.name} />
@@ -102,15 +113,11 @@ export function LedgerPage() {
         <FormControlLabel control={<Switch checked={onlyDebtors} onChange={(e) => { setOnlyDebtors(e.target.checked); resetPage() }} />} label="Yalnızca borçlular" />
       </FilterBar>
       {q.isError && <Alert severity="error" sx={{ mb: 2 }}>{getErrorMessage(q.error)}</Alert>}
-      <Box sx={{ bgcolor: 'background.paper', borderRadius: '14px' }}>
-        <DataGrid rows={q.data?.items ?? []} columns={columns} getRowId={(r) => r.unitId} loading={q.isLoading || q.isFetching}
-          rowCount={q.data?.totalCount ?? 0} paginationMode="server" paginationModel={paging} onPaginationModelChange={setPaging}
-          pageSizeOptions={[25, 50, 100]} disableRowSelectionOnClick disableColumnFilter disableColumnSorting autoHeight rowHeight={56}
-          onRowClick={(p) => nav(`/cari/${p.id}`)}
-          localeText={trTR.components.MuiDataGrid.defaultProps.localeText}
-          slots={{ noRowsOverlay: () => <EmptyState icon={<WalletIcon />} title="Bölüm bulunamadı" text="Filtreleri değiştirin." /> }}
-          sx={{ '& .MuiDataGrid-row': { cursor: 'pointer' }, '& .fee': { color: 'warning.dark' } }} />
-      </Box>
+      <DataList rows={q.data?.items ?? []} columns={columns} getRowId={(r) => r.unitId} loading={q.isLoading || q.isFetching}
+        rowCount={q.data?.totalCount ?? 0} paginationMode="server" paging={paging} onPagingChange={setPaging} disableColumnSorting
+        onRowClick={(p) => nav(`/cari/${p.id}`)} onOpen={(r) => nav(`/cari/${r.unitId}`)} card={card}
+        empty={<EmptyState icon={<WalletIcon />} title="Bölüm bulunamadı" text="Filtreleri değiştirin." />}
+        sx={{ '& .MuiDataGrid-row': { cursor: 'pointer' }, '& .fee': { color: 'warning.dark' } }} />
     </>
   )
 }
