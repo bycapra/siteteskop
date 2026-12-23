@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Siteteskop.Modules.Documents.Domain;
@@ -39,7 +40,7 @@ public sealed class DocumentService(AppDbContext db, ITenantContext tenant, IFil
             q = q.Where(d => d.Visibility == visibility);
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
-            var pattern = $"%{query.Search.Trim()}%";
+            var pattern = $"%{Nfc(query.Search)}%";
             q = q.Where(d => EF.Functions.ILike(d.Title, pattern) || EF.Functions.ILike(d.FileName, pattern)
                              || (d.Description != null && EF.Functions.ILike(d.Description, pattern)));
         }
@@ -71,7 +72,7 @@ public sealed class DocumentService(AppDbContext db, ITenantContext tenant, IFil
 
         await using var stream = file.OpenReadStream();
         var key = await files.SaveAsync(SiteId, stream, ct);
-        var doc = new Document { FileName = name, ContentType = type, Size = file.Length, StorageKey = key };
+        var doc = new Document { FileName = Nfc(name), ContentType = type, Size = file.Length, StorageKey = key };
         Apply(doc, request);
         db.Add(doc);
         try
@@ -117,12 +118,18 @@ public sealed class DocumentService(AppDbContext db, ITenantContext tenant, IFil
             throw new AppValidationException("categoryId", "Pasif kategori seçilemez.");
     }
 
+    /// <summary>
+    /// macOS dosya adları ayrışık Unicode (NFD: "o" + noktalar) gelebilir; ekranda aynı görünür ama arama eşleşmez.
+    /// Saklanan metin ve arama hep birleşik biçimdedir (NFC).
+    /// </summary>
+    private static string Nfc(string text) => text.Trim().Normalize(NormalizationForm.FormC);
+
     private static void Apply(Document doc, DocumentRequest request)
     {
-        doc.Title = request.Title!.Trim();
+        doc.Title = Nfc(request.Title!);
         doc.CategoryId = request.CategoryId;
         doc.DocumentDate = request.DocumentDate!.Value;
-        doc.Description = string.IsNullOrWhiteSpace(request.Description) ? null : request.Description.Trim();
+        doc.Description = string.IsNullOrWhiteSpace(request.Description) ? null : Nfc(request.Description);
         doc.Visibility = request.Visibility;
     }
 

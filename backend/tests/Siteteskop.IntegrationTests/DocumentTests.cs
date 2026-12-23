@@ -238,6 +238,21 @@ public sealed class DocumentTests(ApiFixture api)
         Assert.Equal(["Yeni toplantı", "Eski toplantı"], Titles(await ListAsync(manager, $"?categoryId={a}")));
     }
 
+    /// <summary>macOS dosya adlarını ayrışık Unicode (NFD) verebilir; ekranda aynı görünür ama arama bulamazdı.</summary>
+    [Fact]
+    public async Task Decomposed_turkish_text_is_searchable()
+    {
+        var (_, manager) = await SiteAsync();
+        var category = await CategoryAsync(manager, "Diğer");
+        var nfd = "Yönetim Planı".Normalize(NormalizationForm.FormD);
+        var doc = await UploadAsync(manager, category, nfd, description: "Güncel sürüm".Normalize(NormalizationForm.FormD), fileName: $"{nfd}.pdf");
+
+        Assert.Equal("Yönetim Planı", doc.GetProperty("title").GetString());
+        Assert.Equal("Yönetim Planı.pdf", doc.GetProperty("fileName").GetString());
+        foreach (var search in new[] { "yönetim", "güncel", "yönetim".Normalize(NormalizationForm.FormD) })
+            Assert.Equal(["Yönetim Planı"], Titles(await ListAsync(manager, $"?search={Uri.EscapeDataString(search)}")));
+    }
+
     [Fact]
     public async Task Isolation()
     {

@@ -31,7 +31,7 @@ Sistem yöneticisi site yöneticisinin yapabildiği her şeyi yapabilir.
 
 1. **Belgeler** menüsünü açın. Belgeler belge tarihine göre sıralanır, en yenisi üsttedir.
 2. Arama kutusuna başlıktan, açıklamadan ya da dosya adından bir kelime yazın. İsterseniz **Kategori** seçin.
-3. Belgenin satırındaki **İndir** simgesine basın.
+3. Belgenin başlığının altında açıklaması, dosya adı ve yüklendiği gün yazar. **İndir** simgesine basın.
 
 ### Belge yükleme
 

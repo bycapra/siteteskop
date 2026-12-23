@@ -44,7 +44,7 @@ export function DocumentFormDialog({ document: doc, onClose }: Props) {
     setFileError(problem)
     if (problem) return
     setFile(picked)
-    if (!title.trim()) setTitle(picked.name.replace(/\.[^.]+$/, '').slice(0, 200))
+    if (!title.trim()) setTitle(picked.name.normalize('NFC').replace(/\.[^.]+$/, '').slice(0, 200))
   }
 
   const submit = () => {
