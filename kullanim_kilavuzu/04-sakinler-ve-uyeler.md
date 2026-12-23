@@ -31,7 +31,8 @@ Sütunlar: **Ad soyad**, **E-posta**, **Telefon**, **Rol**, **Bağımsız bölü
 2. **E-posta** girin.
    - Bu e-posta sistemde **kayıtlıysa** kişi yalnızca siteye eklenir. Ad ve şifre gerekmez.
    - **Kayıtlı değilse** **Ad soyad** ve **Geçici şifre** girerek yeni bir kullanıcı oluşturursunuz. Geçici şifreyi kişiye
-     iletin. Şifre en az 8 karakter olmalı, rakam ve küçük harf içermelidir.
+     iletin. Şifre en az 8 karakter olmalı, rakam ve küçük harf içermelidir. Şifreyi elle yazabilir ya da **Şifre oluştur**'a
+     basarak rastgele bir şifre ürettirebilirsiniz. Kaydetmeden önce kopyalama simgesiyle kopyalayın; şifre sonradan görüntülenemez.
 3. **Telefon** isteğe bağlıdır ve `(5xx) xxx xx xx` biçimindedir.
 4. **Rol** seçin.
 5. İsteğe bağlı **Bağımsız bölüm** alanından kişiyi hemen bir bölüme bağlayabilirsiniz:

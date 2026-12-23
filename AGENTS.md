@@ -447,6 +447,7 @@ tests use a temp folder).
 - Phones (`AppUser.PhoneNumber` for members/users, `Site.Phone`): optional string, must be `(999) 999 99 99`
   (`PhoneRules` in `Shared/Validation`: `.TurkishPhone()` + `Normalize`); empty → null. Frontend uses `shared/ui/PhoneField`
   (input mask) + `phoneSchema`; forms load existing values through `formatPhone`, grids show them via `displayPhone`.
+- Setting a password for someone else (user and member forms) uses `shared/ui/PasswordField` (typed by hand or "Şifre oluştur"; show/copy). Generated in the browser by `shared/ui/password.ts`.
 
 ## Roadmap
 

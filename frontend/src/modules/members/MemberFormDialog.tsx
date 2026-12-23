@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { Alert, MenuItem, TextField, Typography } from '@mui/material'
 import { api } from '../../shared/api/client'
 import type { Member, ResidencyType, SiteRole } from '../../shared/api/types'
+import { PasswordField } from '../../shared/ui/PasswordField'
 import { PhoneField } from '../../shared/ui/PhoneField'
 import { phoneSchema } from '../../shared/ui/phone'
 import { FormDialog, FormGrid } from '../../shared/ui/FormDialog'
@@ -79,8 +80,10 @@ export function MemberFormDialog({ open, member, onClose }: { open: boolean; mem
             <Controller name="phoneNumber" control={control} render={({ field }) => (
               <PhoneField label="Telefon" name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} {...f('phoneNumber')} />
             )} />
-            <TextField className="full" label="Geçici şifre (yeni kullanıcı için)" type="password" autoComplete="new-password" {...register('password')} {...f('password')}
-              helperText={errors.password?.message ?? 'En az 8 karakter, rakam ve küçük harf içermeli.'} />
+            <Controller name="password" control={control} render={({ field }) => (
+              <PasswordField className="full" label="Geçici şifre (yeni kullanıcı için)"
+                name={field.name} value={field.value} onChange={field.onChange} onBlur={field.onBlur} inputRef={field.ref} {...f('password')} />
+            )} />
           </>
         )}
         <Controller name="role" control={control} render={({ field }) => (
