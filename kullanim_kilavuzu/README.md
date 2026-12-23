@@ -43,7 +43,8 @@ muhasebeciler, personel, sakinler ve sistem yöneticileri içindir. Her bölüm 
 | Raporlar (PDF/Excel: gelir-gider, borçlu listesi, ekstre, tahsilat dökümü) | ✅ Kullanımda |
 | Görevler (tekrar eden ve tek seferlik işler, işaretleme, geçmiş) | ✅ Kullanımda |
 | Belgeler (belge arşivi, belge başına görünürlük) | ✅ Kullanımda |
-| Online ödeme, SMS/e-posta bildirimi, sakin mobil uygulaması | 🗓️ Sonraki aşama |
+| Anket ve genel kurul, ziyaretçi/kargo takibi, sayaca göre gider paylaşımı | 🗓️ Sonraki aşama |
+| SMS/e-posta bildirimi, online ödeme, sakin mobil uygulaması | 🗓️ Daha sonraki aşama |
 
 ## Önemli ilke: mali kayıtlar silinmez, iptal edilir
 

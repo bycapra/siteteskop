@@ -455,8 +455,8 @@ tests use a temp folder).
   ✅ Announcements (duyurular) · ✅ Dashboard (genel bakış)
 - **Phase 2:** ✅ Maintenance requests (arıza/talep) · ✅ Common-area reservations · ✅ Reports (PDF/Excel) ·
   ✅ Staff/tasks (work tasks) · ✅ Document archive
-- **Phase 3:** Online payment · SMS/e-mail/push · Polls & general assembly · Visitors/parcels ·
-  Meter-based cost sharing · Resident mobile app
+- **Phase 3:** Polls & general assembly · Visitors/parcels · Meter-based cost sharing
+- **Phase 4** (each needs separate work beyond the module itself): SMS/e-mail/push · Online payment · Resident mobile app
 
 ## Frontend (`frontend/`)
 
