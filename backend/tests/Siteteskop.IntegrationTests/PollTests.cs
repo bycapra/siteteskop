@@ -195,6 +195,49 @@ public sealed class PollTests(ApiFixture api)
         await AssertStatusAsync(HttpStatusCode.Forbidden, VoteAsync(s.Manager, poll.Id(), s.Units[0], Option(poll, 0)));
     }
 
+    private static JsonElement MyUnit(JsonElement poll) => Assert.Single(poll.GetProperty("myUnits").EnumerateArray());
+
+    /// <summary>Yönetici kendini oylamadan sonra bir daireye bağlayarak o dairenin oyunu okuyamamalı.</summary>
+    [Fact]
+    public async Task Choice_is_hidden_from_someone_linked_after_the_vote()
+    {
+        var s = await ScenarioAsync();
+        var ended = await PublishedAsync(s.Manager);
+        var cancelled = await PublishedAsync(s.Manager);
+        var open = await PublishedAsync(s.Manager);
+        foreach (var p in new[] { ended, cancelled, open })
+            (await VoteAsync(s.Owner, p.Id(), s.Units[0], Option(p, 0))).EnsureSuccessStatusCode();
+
+        await LiveInAsync(s.Admin, s.Units[0], s.ManagerId, "Owner");
+        await s.Manager.PostOkAsync($"{Url}/{ended.Id()}/close", new { });
+        await s.Manager.PostOkAsync($"{Url}/{cancelled.Id()}/cancel", new { });
+
+        foreach (var p in new[] { ended, cancelled, open })
+        {
+            var hidden = MyUnit(await GetAsync(s.Manager, p.Id()));
+            Assert.True(hidden.GetProperty("voted").GetBoolean());
+            Assert.Equal(JsonValueKind.Null, hidden.GetProperty("optionId").ValueKind);
+            Assert.Equal(Option(p, 0), MyUnit(await GetAsync(s.Owner, p.Id())).Id("optionId"));
+        }
+
+        // Kendi verdiği oyu görür; ondan önce bağlı olan malik de dairenin yeni seçimini görür.
+        var mine = await (await VoteAsync(s.Manager, open.Id(), s.Units[0], Option(open, 1))).ReadJsonAsync();
+        Assert.Equal(Option(open, 1), MyUnit(mine).Id("optionId"));
+        Assert.Equal(Option(open, 1), MyUnit(await GetAsync(s.Owner, open.Id())).Id("optionId"));
+    }
+
+    /// <summary>Kiracı dairesini satın alınca aynı bölümde iki güncel kaydı olabilir; tek oy, tek kart.</summary>
+    [Fact]
+    public async Task Two_current_records_for_one_unit_are_one_vote()
+    {
+        var s = await ScenarioAsync();
+        await api.ExecuteSqlAsync("UPDATE unit_residents SET move_out_date = current_date + 30 WHERE unit_id = $1 AND user_id = $2",
+            s.Units[1], s.TenantId);
+        await LiveInAsync(s.Admin, s.Units[1], s.TenantId, "Owner");
+        var poll = await PublishedAsync(s.Manager);
+        Assert.Equal(s.Units[1], MyUnit(await GetAsync(s.Tenant, poll.Id())).Id("unitId"));
+    }
+
     [Fact]
     public async Task Owner_of_two_units_votes_for_each()
     {

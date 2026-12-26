@@ -130,5 +130,6 @@ yalnız maliklere açılmış olabilir. Bkz. [Anketler](15-anketler.md).
 Anket bitene kadar evet. Dairenizde oy hakkı olan başka biri de seçimi değiştirebilir, son seçim geçerlidir.
 
 ### Yönetici ankette neyi seçtiğimi görür mü?
-Hayır, hiçbir ekranda görünmez. Yönetici önce yalnızca katılımı, anket bitince seçeneklerin toplamını görür. Seçiminiz, siz
-değiştirebilesiniz diye dairenizle birlikte sistemde saklanır. Çok az daire oy verdiyse toplamlardan tahmin edilebilir.
+Yönetici sizin dairenize bağlı değilse göremez: önce yalnızca katılımı, anket bitince seçeneklerin toplamını görür. Daireye
+siz oy verirken zaten bağlı olan herkes (ör. aynı dairenin maliki) seçimi görür. Seçiminiz, siz değiştirebilesiniz diye
+dairenizle birlikte sistemde saklanır. Çok az daire oy verdiyse toplamlardan tahmin edilebilir.

@@ -73,7 +73,7 @@ public sealed class PollService(
         var poll = await FindVisibleAsync(id, mine, ct);
         var options = await db.Set<PollOption>().AsNoTracking().Where(o => o.PollId == id).OrderBy(o => o.SortOrder).ToListAsync(ct);
         var votes = await db.Set<PollVote>().AsNoTracking().Where(v => v.PollId == id)
-            .ToDictionaryAsync(v => v.UnitId, v => v.OptionId, ct);
+            .ToDictionaryAsync(v => v.UnitId, ct);
 
         var status = poll.StatusAt(clock.GetUtcNow());
         var ended = status == PollStatus.Ended;
@@ -83,12 +83,19 @@ public sealed class PollService(
             [.. options.Select(o =>
             {
                 if (!ended) return new PollOptionDto(o.Id, o.Text, null, null);
-                var count = votes.Values.Count(v => v == o.Id);
+                var count = votes.Values.Count(v => v.OptionId == o.Id);
                 return new PollOptionDto(o.Id, o.Text, count,
                     votes.Count == 0 ? 0 : Math.Round(count * 100m / votes.Count, 1, MidpointRounding.AwayFromZero));
             })],
-            [.. mine.Where(r => HasVote(poll, r)).OrderBy(r => r.BlockName).ThenBy(r => r.UnitNumber.Length).ThenBy(r => r.UnitNumber)
-                .Select(r => new MyPollUnitDto(r.UnitId, r.BlockName, r.UnitNumber, votes.TryGetValue(r.UnitId, out var o) ? o : null))]);
+            // Aynı kişinin bir bölümde iki güncel kaydı olabilir (ör. dairesini satın alan kiracı); bölüm bir kez gösterilir.
+            [.. mine.Where(r => HasVote(poll, r)).GroupBy(r => r.UnitId)
+                .OrderBy(g => g.First().BlockName).ThenBy(g => g.First().UnitNumber.Length).ThenBy(g => g.First().UnitNumber)
+                .Select(g =>
+                {
+                    var vote = votes.GetValueOrDefault(g.Key);
+                    return new MyPollUnitDto(g.Key, g.First().BlockName, g.First().UnitNumber, vote is not null,
+                        vote is not null && SeesChoice(vote, g) ? vote.OptionId : null);
+                })]);
     }
 
     // ------------------------------------------------------------------ yönetim
@@ -184,6 +191,13 @@ public sealed class PollService(
     // ------------------------------------------------------------------ yardımcılar
 
     private static bool HasVote(Poll poll, CurrentResidentInfo r) => r.IsOwner || poll.Audience == PollAudience.Residents;
+
+    /// <summary>
+    /// Bölümün seçimini oyu veren ve o sırada zaten bölüme bağlı olan görür. Sonradan bağlanan (yeni taşınan ya da
+    /// kendini daireye ekleyen yönetici) önceki seçimi göremez.
+    /// </summary>
+    private bool SeesChoice(PollVote vote, IEnumerable<CurrentResidentInfo> records) =>
+        (vote.UpdatedBy ?? vote.CreatedBy) == UserId || records.Any(r => r.RecordedAt <= (vote.UpdatedAt ?? vote.CreatedAt));
 
     private static bool Awaiting(Poll poll, IEnumerable<CurrentResidentInfo> mine, IReadOnlySet<Guid> voted) =>
         mine.Any(r => HasVote(poll, r) && !voted.Contains(r.UnitId));

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Link as RouterLink, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Alert, Box, Button, Card, FormControl, FormControlLabel, FormLabel, Radio, RadioGroup, Skeleton, Stack, TextField, Typography } from '@mui/material'
@@ -120,9 +120,16 @@ function VoteCard({ poll, unit }: { poll: Poll; unit: MyPollUnit }) {
   const qc = useQueryClient()
   // Boşsa dairenin kayıtlı seçimi gösterilir; başkası oyu değiştirirse yenilenen veri görünür.
   const [choice, setChoice] = useState<string | null>(null)
+  const { activeSite } = useSite()
+  const labelId = useId()
   const vote = useMutation({
-    mutationFn: (optionId: string) => api.put(`${pollsUrl}/${poll.id}/votes/${unit.unitId}`, { optionId }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['polls'] }).then(() => setChoice(null)),
+    mutationFn: async (optionId: string) => (await api.put<Poll>(`${pollsUrl}/${poll.id}/votes/${unit.unitId}`, { optionId })).data,
+    // Yanıt güncel anketi taşır: yenileme başarısız olsa da kaydedilen oy ekranda görünür.
+    onSuccess: (updated) => {
+      qc.setQueryData(['polls', activeSite?.id, 'detail', poll.id], updated)
+      setChoice(null)
+      invalidatePolls(qc)
+    },
     // Anket bu arada bitmiş ya da iptal edilmiş olabilir: güncel hali gösterilsin.
     onError: () => invalidatePolls(qc),
   })
@@ -131,9 +138,9 @@ function VoteCard({ poll, unit }: { poll: Poll; unit: MyPollUnit }) {
   const saved = poll.options.find((o) => o.id === unit.optionId)
   return (
     <Card component="form" sx={{ p: 2.5 }} onSubmit={(e) => { e.preventDefault(); if (selected) vote.mutate(selected) }}>
-      <FormControl sx={{ width: '100%' }}>
-        <FormLabel sx={{ typography: 'subtitle1', fontWeight: 700, color: 'text.primary' }}>{name}</FormLabel>
-        <RadioGroup value={selected ?? ''} onChange={(e) => setChoice(e.target.value)} sx={{ my: 1 }}>
+      <FormControl disabled={vote.isPending} sx={{ width: '100%' }}>
+        <FormLabel id={labelId} sx={{ typography: 'subtitle1', fontWeight: 700, color: 'text.primary' }}>{name}</FormLabel>
+        <RadioGroup aria-labelledby={labelId} value={selected ?? ''} onChange={(e) => setChoice(e.target.value)} sx={{ my: 1 }}>
           {poll.options.map((o) => (
             <FormControlLabel key={o.id} value={o.id} control={<Radio />} label={o.text} sx={{ overflowWrap: 'anywhere', '& .MuiFormControlLabel-label': { minWidth: 0 } }} />
           ))}
@@ -142,10 +149,11 @@ function VoteCard({ poll, unit }: { poll: Poll; unit: MyPollUnit }) {
       {vote.error && <Alert severity="error" sx={{ mb: 1.5 }}>{getErrorMessage(vote.error)}</Alert>}
       <Stack direction="row" spacing={2} sx={{ alignItems: 'center', flexWrap: 'wrap', rowGap: 1 }}>
         <Button type="submit" variant="contained" disabled={!selected || selected === unit.optionId || vote.isPending}>
-          {unit.optionId ? 'Oyu değiştir' : 'Oy ver'}
+          {unit.voted ? 'Oyu değiştir' : 'Oy ver'}
         </Button>
         <Typography variant="body2" color="textSecondary" role="status" sx={{ minWidth: 0, overflowWrap: 'anywhere' }}>
-          {saved ? `Kayıtlı oy: ${saved.text}` : 'Bu daire henüz oy vermedi.'}
+          {saved ? `Kayıtlı oy: ${saved.text}`
+            : unit.voted ? 'Bu daire oy verdi. Oy, siz daireye bağlanmadan önce verildiği için seçim gösterilmez.' : 'Bu daire henüz oy vermedi.'}
         </Typography>
       </Stack>
     </Card>

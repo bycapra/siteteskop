@@ -46,9 +46,11 @@ Anket bitene kadar başka bir seçenek işaretleyip **Oyu değiştir** diyebilir
 5. **Bitiş zamanı** seçin.
 6. Hemen açmak için **Yayınla**, sonra dönmek için **Taslak olarak kaydet** düğmesine basın. Taslağı sakinler görmez.
 
+Taslağı açtığınızda **Düzenle** ile değiştirebilir, **Yayınla** ile açabilir, **Sil** ile silebilirsiniz.
+
 ### Açık anketi yönetme
 
-Anketi açın ve sağ üstteki düğmeleri kullanın:
+Anketi açın ve sorunun yanındaki (telefonda altındaki) düğmeleri kullanın:
 
 - **Süreyi uzat:** bitişi ileri alır.
 - **Şimdi bitir:** oylamayı kapatır ve sonucu gösterir.
@@ -66,8 +68,8 @@ Biten anketi açın. Her seçeneğin kaç daireden oy aldığı ve yüzdesi yaza
 - **Birden çok dairesi olan** kişi her daire için ayrı oy verir.
 - Anket bitene kadar herkes, yönetici dahil, yalnızca katılımı görür (ör. "42 / 128 daire").
 - Katılımdaki ikinci sayı, oy hakkı olan sakini kayıtlı dairelerdir. Sakini kayıtlı olmayan daire oy veremez.
-- Hangi dairenin neyi seçtiği dairenin kendi sakinleri dışında hiçbir ekranda görünmez. Oy değiştirilebilsin diye seçim
-  daireyle birlikte sistemde saklanır.
+- Hangi dairenin neyi seçtiğini yalnızca o daireye bağlı kişiler görür. Daireye oydan sonra bağlanan kişi önceki seçimi
+  göremez, yalnızca dairenin oy verdiğini görür. Oy değiştirilebilsin diye seçim daireyle birlikte sistemde saklanır.
 - Yayınlanan anketin sorusu, seçenekleri ve kimlerin oy verebileceği değiştirilemez. Yayınlanan anket silinemez, iptal edilir.
 - Anket oyu bulunan bir bağımsız bölüm silinemez.
 

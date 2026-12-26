@@ -34,7 +34,8 @@ public sealed record PollListItem(
 public sealed record PollOptionDto(Guid Id, string Text, int? Votes, decimal? Percent);
 
 /// <summary>Kullanıcının bu ankette oy hakkı olan bölümü ve o bölümün şu anki seçimi.</summary>
-public sealed record MyPollUnitDto(Guid UnitId, string BlockName, string UnitNumber, Guid? OptionId);
+/// <param name="OptionId">Oy verilmişse ama kullanıcı daireye oydan sonra bağlanmışsa boş döner (<paramref name="Voted"/> yine doğrudur).</param>
+public sealed record MyPollUnitDto(Guid UnitId, string BlockName, string UnitNumber, bool Voted, Guid? OptionId);
 
 public sealed record PollDto(
     Guid Id,

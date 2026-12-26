@@ -80,5 +80,7 @@ public interface ISiteResidency
 
 /// <summary>Güncel bir sakinlik kaydı: kim, hangi bölümde, hangi blokta; malik mi kiracı mı.</summary>
 /// <param name="MoveInDate">Giriş tarihi; eski kayıtlarda boş olabilir.</param>
+/// <param name="RecordedAt">Kaydın son değiştiği an (sunucu saati). Yöneticinin yazdığı tarihlerin aksine geriye alınamaz.</param>
 public sealed record CurrentResidentInfo(
-    Guid UserId, Guid UnitId, Guid BlockId, string BlockName, string UnitNumber, bool IsOwner, DateOnly? MoveInDate);
+    Guid UserId, Guid UnitId, Guid BlockId, string BlockName, string UnitNumber, bool IsOwner, DateOnly? MoveInDate,
+    DateTimeOffset RecordedAt);

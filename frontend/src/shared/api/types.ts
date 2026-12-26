@@ -638,7 +638,8 @@ export interface PollListItem {
 }
 /** `votes` ve `percent` yalnızca biten ankette doludur. */
 export interface PollOption { id: string; text: string; votes: number | null; percent: number | null }
-export interface MyPollUnit { unitId: string; blockName: string; unitNumber: string; optionId: string | null }
+/** Oy, kullanıcı daireye bağlanmadan önce verildiyse `voted` doğru, `optionId` boştur. */
+export interface MyPollUnit { unitId: string; blockName: string; unitNumber: string; voted: boolean; optionId: string | null }
 export interface Poll {
   id: string; question: string; description: string | null; audience: PollAudience; status: PollStatus; endsAt: string
   publishedAt: string | null; endedAt: string | null; votedUnits: number; eligibleUnits: number; options: PollOption[]; myUnits: MyPollUnit[]

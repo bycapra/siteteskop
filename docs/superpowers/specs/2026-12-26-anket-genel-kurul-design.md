@@ -69,6 +69,8 @@ kişi bazında okunur, anket daire bazında oylanır.
   ayrı oy verir.
 - Aynı dairede oy hakkı olan birkaç kişi varsa **son verilen oy geçerlidir**; hepsi dairenin seçimini görür. Ekran bunu
   oydan önce söyler.
+  (İnceleme sonrası daraltıldı: daireye oydan sonra bağlanan kişi önceki seçimi göremez, yoksa yönetici kendini daireye
+  bağlayıp oyu okuyabilirdi.)
 - Bitişe kadar herkes, yönetici dahil, yalnız katılımı görür ("42 / 128 daire"). Ara sonuç gösterilmez: oy
   değiştirilebildiği için sayının değişmesi kimin ne seçtiğini ele verebilir.
 - Bitince seçenek başına daire sayısı ve yüzde görünür. Daire–seçenek eşleşmesi hiçbir uçtan dönmez.

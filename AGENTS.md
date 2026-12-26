@@ -399,7 +399,9 @@ tests use a temp folder).
 - The right to vote comes from the **current residency, not the role** (`ISiteResidency.ListCurrentAsync`): `Owners` = owner records,
   `Residents` = owners + tenants. One vote per unit; co-residents share it and the last choice counts.
 - **Privacy (user decision):** option counts are `null` until the poll has ended, for managers too, and stay `null` when cancelled.
-  No response maps a unit to an option except the caller's own units (`myUnits`). Do not add one, including in logs, exports or reports.
+  No response maps a unit to an option except the caller's own units (`myUnits`), and there only if the caller cast the vote or was
+  already linked when it was last changed (`SeesChoice`, `CurrentResidentInfo.RecordedAt`); otherwise a manager could link themselves
+  to a unit and read its vote. Do not add one, including in logs, exports or reports.
 - Visibility: SiteManager, Accountant and SuperAdmin see all; others only published polls they may vote in, otherwise 404.
 - `EligibleUnits` = units with an eligible current resident ∪ units that voted, so turnout never exceeds the total.
 - Published polls cannot be edited or deleted; only extended, closed or cancelled. Writes take `pg_advisory_xact_lock(0x504F4C, siteId hash)`
