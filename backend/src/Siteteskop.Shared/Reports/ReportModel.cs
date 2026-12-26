@@ -30,18 +30,24 @@ public sealed record ReportRow(IReadOnlyList<object?> Cells, bool Muted = false)
 /// <summary>Belgenin bir bölümü.</summary>
 public abstract record ReportSection;
 
+/// <param name="MinRowHeight">PDF'te satırın en az yüksekliği (punto); elle imza atılacak tabloda kullanılır.</param>
 public sealed record ReportTable(
     string? Title,
     IReadOnlyList<ReportColumn> Columns,
     IReadOnlyList<ReportRow> Rows,
     ReportRow? Total = null,
-    string EmptyText = "Kayıt yok.") : ReportSection;
+    string EmptyText = "Kayıt yok.",
+    float? MinRowHeight = null) : ReportSection;
 
 public sealed record ReportKeyValue(string Label, string Value);
 
 /// <summary>"Etiket: değer" satırları (ör. devreden bakiye).</summary>
 public sealed record ReportKeyValues(IReadOnlyList<ReportKeyValue> Items) : ReportSection;
 
+/// <summary>Başlıklı düz metin (ör. karar metni); satır sonları korunur.</summary>
+public sealed record ReportParagraph(string? Title, string? Text) : ReportSection;
+
+/// <summary>Soluk, eğik açıklama.</summary>
 public sealed record ReportNote(string Text) : ReportSection;
 
 /// <summary>Yan yana imza kutuları; her biri bir unvan (ör. "Yönetici", "Denetçi").</summary>

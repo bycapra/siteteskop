@@ -25,6 +25,7 @@ import BuildIcon from '@mui/icons-material/BuildOutlined'
 import TaskIcon from '@mui/icons-material/TaskAltOutlined'
 import FolderIcon from '@mui/icons-material/FolderOutlined'
 import PollIcon from '@mui/icons-material/HowToVoteOutlined'
+import AssemblyIcon from '@mui/icons-material/GavelOutlined'
 import { useUnreadAnnouncements } from '../../modules/announcements/queries'
 import { useMaintenanceSummary } from '../../modules/maintenance/queries'
 import { usePendingPollCount } from '../../modules/polls/queries'
@@ -44,6 +45,7 @@ const homeNav: NavItem[] = [
 const dailyNav: NavItem[] = [
   { to: '/duyurular', label: 'Duyurular', icon: <CampaignIcon />, show: (s) => !!s.activeSite, badge: 'announcements' },
   { to: '/anketler', label: 'Anketler', icon: <PollIcon />, show: (s) => !!s.activeSite, badge: 'polls' },
+  { to: '/genel-kurul', label: 'Genel Kurul', icon: <AssemblyIcon />, show: (s) => !!s.activeSite },
   { to: '/belgeler', label: 'Belgeler', icon: <FolderIcon />, show: (s) => !!s.activeSite },
   { to: '/talepler', label: 'Arıza & Talepler', icon: <BuildIcon />, show: (s) => !!s.activeSite, badge: 'maintenance' },
   { to: '/gorevler', label: 'Görevler', icon: <TaskIcon />, show: (s) => s.isStaff, badge: 'workTasks' },

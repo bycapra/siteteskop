@@ -3,7 +3,7 @@ baslik: Sık sorulan sorular
 roller: herkes
 ---
 
-# 16. Sık sorulan sorular
+# 17. Sık sorulan sorular
 
 [← İçindekiler](README.md)
 
@@ -133,3 +133,20 @@ Anket bitene kadar evet. Dairenizde oy hakkı olan başka biri de seçimi deği�
 Yönetici sizin dairenize bağlı değilse göremez: önce yalnızca katılımı, anket bitince seçeneklerin toplamını görür. Daireye
 siz oy verirken zaten bağlı olan herkes (ör. aynı dairenin maliki) seçimi görür. Seçiminiz, siz değiştirebilesiniz diye
 dairenizle birlikte sistemde saklanır. Çok az daire oy verdiyse toplamlardan tahmin edilebilir.
+
+### Genel kurulda uygulamadan oy verebilir miyim?
+Hayır. Oylar toplantıda verilir, yönetici sonuçları uygulamaya işler. Gelemiyorsanız yazılı vekâletname ile birini vekil
+gösterin. Bkz. [Genel kurul](16-genel-kurul.md).
+
+### Genel kurul sayfasında toplantıyı göremiyorum.
+Çağrısı yapılan toplantıyı yalnızca kat malikleri görür; yönetimin sizi dairenize malik olarak bağlamış olması gerekir. Kiracılar
+toplantı tamamlanınca kararları görür.
+
+### Uygulamadaki çağrı, maliklere yapılması gereken çağrının yerine geçer mi?
+Hayır. **Belgeler › Çağrı ve tebliğ listesi** belgesini basıp imza karşılığı verin ya da çağrıyı taahhütlü mektupla gönderin.
+
+### Beş dairem var ama üç oyum görünüyor.
+Bir malik, bütün oyların üçte birinden fazlasına sahip olamaz. Bölümü çok olan malikin oyu bu sınıra indirilir.
+
+### Tamamlanan genel kurulda yanlış karar yazmışım.
+Toplantıyı açıp **Düzeltmeye aç** düğmesine basın, gerekçe yazın, maddeyi düzeltin ve yeniden **Tamamla** deyin.

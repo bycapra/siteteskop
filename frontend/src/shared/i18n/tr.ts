@@ -1,4 +1,5 @@
 import type {
+  AssemblyEventKind, AssemblyKind, AssemblyResult, AssemblyStatus, DecisionType, QuorumState, VoteChoice,
   AccrualKind, AccrualStatus, AllocationKind, AmountBasis, AnnouncementImportance, AnnouncementStatus, CashAccountType, MaintenanceEventKind, MaintenancePriority, MaintenanceStatus, CashEntryKind, CashEntryStatus, DistributionMethod, LedgerEntryType, ManagementType, PaymentMethod,
   DocumentVisibility, PaymentStatus, PollAudience, PollStatus, ResidencyType, SiteRole, UnitType, OccurrenceStatus, ScheduleFrequency, WorkTaskKind,
 } from '../api/types'
@@ -145,3 +146,32 @@ export const pollAudienceLabels: Record<PollAudience, string> = { Residents: 'T�
 export const pollAudiences: PollAudience[] = ['Residents', 'Owners']
 export const pollStatusLabels: Record<PollStatus, string> = { Draft: 'Taslak', Open: 'Açık', Ended: 'Bitti', Cancelled: 'İptal' }
 export const pollStatuses: PollStatus[] = ['Open', 'Ended', 'Draft', 'Cancelled']
+
+// ---------- Genel kurul ----------
+
+export const assemblyKindLabels: Record<AssemblyKind, string> = { Ordinary: 'Olağan', Extraordinary: 'Olağanüstü' }
+export const assemblyKinds: AssemblyKind[] = ['Ordinary', 'Extraordinary']
+export const assemblyStatusLabels: Record<AssemblyStatus, string> = {
+  Draft: 'Taslak', Called: 'Çağrı yapıldı', Open: 'Toplantı açık', Completed: 'Tamamlandı', Cancelled: 'İptal',
+}
+export const assemblyStatuses: AssemblyStatus[] = ['Called', 'Open', 'Completed', 'Draft', 'Cancelled']
+export const decisionTypeLabels: Record<DecisionType, string> = {
+  Info: 'Bilgi (karar yok)', Ordinary: 'Olağan', Majority: 'Sayı ve arsa payı çoğunluğu', FourFifths: 'Beşte dört', Unanimous: 'Oybirliği',
+}
+export const decisionTypes: DecisionType[] = ['Ordinary', 'Majority', 'FourFifths', 'Unanimous', 'Info']
+export const decisionTypeHints: Record<DecisionType, string> = {
+  Info: 'Açılış, bilgilendirme gibi oylanmayan madde.',
+  Ordinary: 'Katılan oyların yarısından fazlası (işletme projesi, aidat gibi).',
+  Majority: 'Bütün maliklerin sayıca ve arsa payınca yarısından fazlası (yönetici ve denetçi seçimi, ortak yerde yenilik).',
+  FourFifths: 'Bütün maliklerin en az beşte dördü (yönetim planı değişikliği).',
+  Unanimous: 'Bütün malikler.',
+}
+export const voteChoiceLabels: Record<VoteChoice, string> = { Yes: 'Kabul', No: 'Ret', Abstain: 'Çekimser', Excluded: 'Oya katılamaz' }
+export const voteChoices: VoteChoice[] = ['Yes', 'No', 'Abstain', 'Excluded']
+export const assemblyResultLabels: Record<AssemblyResult, string> = { Accepted: 'Kabul edildi', Rejected: 'Reddedildi' }
+export const quorumLabels: Record<QuorumState, string> = {
+  Met: 'Yeter sayı var', NotMet: 'Yeter sayı yok', Unknown: 'Yeter sayı hesaplanamıyor', NotRequired: 'Yeter sayı aranmaz',
+}
+export const assemblyEventLabels: Record<AssemblyEventKind, string> = {
+  Called: 'Çağrı yapıldı', Started: 'Toplantı başladı', Adjourned: 'İkinci toplantıya bırakıldı', Completed: 'Tamamlandı', Reopened: 'Düzeltmeye açıldı', Cancelled: 'İptal edildi',
+}

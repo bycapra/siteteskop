@@ -93,6 +93,13 @@ internal static class PdfReportRenderer
                         });
                 });
                 break;
+            case ReportParagraph paragraph:
+                container.Column(col =>
+                {
+                    if (!string.IsNullOrWhiteSpace(paragraph.Title)) col.Item().PaddingBottom(2).Text(paragraph.Title).Bold().FontSize(10.5f);
+                    if (!string.IsNullOrWhiteSpace(paragraph.Text)) col.Item().Text(paragraph.Text);
+                });
+                break;
             case ReportNote note:
                 container.Text(note.Text).FontColor(Muted).Italic();
                 break;
@@ -138,7 +145,7 @@ internal static class PdfReportRenderer
             foreach (var row in table.Rows)
                 for (var i = 0; i < table.Columns.Count; i++)
                 {
-                    var text = Align(t.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).Padding(3), table.Columns[i].Kind)
+                    var text = Align(t.Cell().BorderBottom(0.5f).BorderColor(Colors.Grey.Lighten2).MinHeight(table.MinRowHeight ?? 0).Padding(3), table.Columns[i].Kind)
                         .Text(CellText(row, i, table.Columns[i].Kind));
                     if (row.Muted) text.FontColor(Muted);
                 }

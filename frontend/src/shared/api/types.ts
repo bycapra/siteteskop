@@ -645,3 +645,51 @@ export interface Poll {
   publishedAt: string | null; endedAt: string | null; votedUnits: number; eligibleUnits: number; options: PollOption[]; myUnits: MyPollUnit[]
 }
 export interface PollInput { question: string; description: string | null; audience: PollAudience; endsAt: string; options: string[] }
+
+// ---------- Genel kurul ----------
+
+export type AssemblyKind = 'Ordinary' | 'Extraordinary'
+export type AssemblyStatus = 'Draft' | 'Called' | 'Open' | 'Completed' | 'Cancelled'
+export type DecisionType = 'Info' | 'Ordinary' | 'Majority' | 'FourFifths' | 'Unanimous'
+export type AttendanceKind = 'InPerson' | 'ByProxy'
+export type VoteChoice = 'Yes' | 'No' | 'Abstain' | 'Excluded'
+export type AssemblyResult = 'Accepted' | 'Rejected'
+export type QuorumState = 'Met' | 'NotMet' | 'Unknown' | 'NotRequired'
+export type AssemblyEventKind = 'Called' | 'Started' | 'Adjourned' | 'Completed' | 'Reopened' | 'Cancelled'
+export interface AssemblyListItem {
+  id: string; kind: AssemblyKind; title: string; status: AssemblyStatus; round: number; meetingAt: string; location: string; agendaCount: number
+}
+/** Oy sayıları (malik değil). */
+export interface AssemblyTally { yes: number; no: number; abstain: number; excluded: number }
+export interface AssemblyVotePreview { tally: AssemblyTally; suggested: AssemblyResult | null }
+export interface AssemblyVote { ownerId: string; choice: VoteChoice; reason: string | null }
+/** `result` dolu ama `saved` yanlışsa katılım değişmiştir, madde yeniden kaydedilmelidir. `votes` yalnız yönetime döner. */
+export interface AssemblyAgendaItem {
+  id: string; title: string; description: string | null; decisionType: DecisionType; decisionText: string | null; result: AssemblyResult | null
+  tally: AssemblyTally | null; saved: boolean; resultNote: string | null; suggested: AssemblyResult | null; votes: AssemblyVote[] | null
+}
+export interface AssemblyUnit { unitId: string; blockName: string; unitNumber: string; landShare: string | null; isManual: boolean }
+/** `name` boşsa malik bilinmiyor; `isRegistered` ise ad sakin kaydından gelir. */
+export interface AssemblyOwner { id: string; name: string | null; isRegistered: boolean; votes: number; landShare: string | null; units: AssemblyUnit[] }
+export interface AssemblyAttendance { ownerId: string; kind: AttendanceKind; proxyOwnerId: string | null; proxyName: string | null }
+export interface AssemblyRound {
+  round: number; owners: number; votes: number; landShare: string | null; landSharePercent: number | null; quorum: QuorumState; attendance: AssemblyAttendance[]
+}
+export interface AssemblyEvent { kind: AssemblyEventKind; note: string | null; byName: string | null; at: string }
+export interface AssemblyManagement {
+  chairName: string | null; clerkName: string | null; totalOwners: number; totalVotes: number; landShare: string | null; landShareIsWhole: boolean | null
+  unitsMissingShare: string[]; rosterOutdated: boolean; canAdjourn: boolean; owners: AssemblyOwner[]; rounds: AssemblyRound[]; events: AssemblyEvent[]
+}
+/** `management` yalnız yönetim ve muhasebeye döner. */
+export interface Assembly {
+  id: string; kind: AssemblyKind; title: string; location: string; firstAt: string; secondAt: string; secondLocation: string | null
+  status: AssemblyStatus; round: number; calledAt: string | null; completedAt: string | null; cancelledAt: string | null
+  agenda: AssemblyAgendaItem[]; management: AssemblyManagement | null
+}
+export interface AssemblyInput {
+  kind: AssemblyKind; title: string; location: string; firstAt: string; secondAt: string; secondLocation: string | null
+  agenda: { title: string; description: string | null; decisionType: DecisionType }[]
+}
+export interface AssemblyVotesInput {
+  votes: AssemblyVote[]; decisionText: string | null; result: AssemblyResult | null; resultNote: string | null
+}

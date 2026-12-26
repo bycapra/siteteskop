@@ -87,7 +87,7 @@ backend/
       Maintenance/             maintenance requests (arıza/talep): status flow, assignment, comments/internal notes, attachments, expense links
       WorkTasks/               work tasks (görevler): calendar/interval/one-off tasks, marking done/skipped, today/history/summary
       Documents/               document archive (belgeler): categories, per-document visibility, one file each
-      Governance/              polls (anketler), one vote per unit; the general assembly will be added here
+      Governance/              polls (anketler), one vote per unit; general assembly (genel kurul): roster, quorum, votes, minutes
   tests/Siteteskop.IntegrationTests/
 ```
 
@@ -391,10 +391,13 @@ tests use a temp folder).
 - Hand-written FKs in `AddDocuments`: `site_id → sites` (2 tables).
 - Frontend `/belgeler` (`modules/documents`) for every member; call `invalidateDocuments(qc)` (`shared/api/invalidate.ts`) after changes.
 
-## Governance / Polls (anketler)
+## Governance / Polls (anketler) and general assembly (genel kurul)
 
-- Module `Governance`; polls are its first part, the general assembly (`docs/superpowers/specs/2026-12-26-anket-genel-kurul-design.md`)
-  comes later. `Poll`, `PollOption`, `PollVote` (one per poll+unit, filtered unique index; changing a vote updates the row).
+Design: `docs/superpowers/specs/2026-12-26-anket-genel-kurul-design.md`.
+
+### Polls (anketler)
+
+- `Poll`, `PollOption`, `PollVote` (one per poll+unit, filtered unique index; changing a vote updates the row).
 - Status is derived by `Poll.StatusAt(now)`: `Draft` → `Open` → `Ended` (`EndsAt` passed or `ClosedAt`), or `Cancelled`. No background job.
 - The right to vote comes from the **current residency, not the role** (`ISiteResidency.ListCurrentAsync`): `Owners` = owner records,
   `Residents` = owners + tenants. One vote per unit; co-residents share it and the last choice counts.
@@ -412,6 +415,39 @@ tests use a temp folder).
 - Hand-written FKs in `AddPolls`: `site_id → sites` (3 tables), `poll_votes.unit_id → units`.
 - Frontend `/anketler`, `/anketler/:id` (`modules/polls`), nav badge = polls awaiting my vote; call `invalidatePolls(qc)` after changes.
 
+### General assembly (genel kurul)
+
+- Votes are cast **in the hall** (user decision); the app does the roster, quorum, tally, suggested result and paperwork. There is no
+  endpoint for an owner to vote. The call in the app is not a legal notice and the minutes do not replace the notarised decision book;
+  screens, PDFs and the manual say so.
+- Entities: `Assembly`, `AssemblyAgendaItem`, `AssemblyOwner`, `AssemblyUnit`, `AssemblyAttendance` (per round), `AssemblyVote`, `AssemblyEvent` (history).
+  Stored status: `Draft` → `Called` → `Open` → `Completed`, or `Cancelled`; `Completed` → `Open` with a reason (`reopen`). A meeting that was once
+  completed cannot be cancelled or adjourned, and its decisions are hidden from members until it is completed again.
+- All rules are in pure classes: `AssemblyMath` (KMK 634), `LandShare` (exact `BigInteger` fractions, never decimals), `AssemblyRoster`,
+  `AssemblyDocuments`. One vote per unit, one owner at most 1/3 of all votes. First-meeting quorum: more than half of the owners **and** of the
+  land share. Decision types: `Ordinary` (> half of attending votes; `Excluded` owners stay in that denominator), `Majority` (> half of all owners
+  and land share), `FourFifths`, `Unanimous`, `Info` (no vote). Missing land share → quorum/suggestion `Unknown`/`null`, never a guess.
+- Proxy limits: ≤ 40 units → at most 2 owners per proxy; larger → at most 5% of votes; exceeded → 400. A proxy who is on the list must attend in
+  person; a typed name equal to exactly one listed owner counts as that owner.
+- Roster comes from current `Owner` residencies. Units with the same set of users form one owner (`UserIds uuid[]`, co-owners). A unit without a record
+  is its own nameless owner; its name is typed by hand and suggested next time. A unit with a record cannot be overridden (400). The list is
+  frozen at `start`; afterwards only a missing name may be filled in. `rosterOutdated` tells the UI that records changed.
+- The second meeting is 7–15 calendar days after the first (else 400 `secondAt`); less than 15 days' notice only warns. `adjourn` needs a missing or
+  unknown quorum, keeps round 1 attendance and deletes round 1 votes. A missing quorum does not block saving votes; it is printed in the minutes.
+- Votes request must list exactly the attending owners, else 409. An attendance change clears `SavedAt` of voted items but keeps the votes. A result
+  different from the suggestion needs `resultNote`.
+- Visibility: SiteManager, Accountant, SuperAdmin see all; current owners from the call on; other members only `Completed`; otherwise 404. Names,
+  attendance, notes and single votes are only in `management`/management fields, `null` for everyone else. Do not leak them elsewhere.
+- Writes take `pg_advisory_xact_lock(0x41534D, siteId hash)` and re-check the status inside it. Units on any list cannot be deleted (`AssemblyUnitDeletionGuard`).
+- Endpoints `/api/assemblies` (group `SiteMember`): list (paged; `status`), `GET {id}`; `SiteManagement`: `POST`, `PUT {id}` (Draft, Called), `DELETE {id}` (draft only),
+  `PUT {id}/owners`, `POST {id}/owners/refresh`, `POST {id}/call|start|adjourn|complete`, `POST {id}/reopen|cancel` (`{ reason }`), `PUT {id}/board`,
+  `PUT {id}/attendance` (changes only, so several devices can mark), `POST {id}/agenda/{itemId}/preview`, `PUT {id}/agenda/{itemId}/votes`;
+  `SiteFinance`: `GET {id}/documents/call|attendance?round=|minutes` (PDF).
+- Hand-written FKs in `AddAssemblies`: `site_id → sites` (7 tables), `assembly_units.unit_id → units`.
+- Tests: `AssemblyMathTests` (no DB), `AssemblyTests`, `AssemblyDocumentTests`.
+- Frontend `/genel-kurul`, `/genel-kurul/:id` (`modules/assemblies`); every write returns the full detail, which `useAssemblyChange` puts into the cache;
+  call `invalidateAssemblies(qc)` after other changes.
+
 ## Reservations (ortak alan rezervasyonları)
 
 - `Reservations` owns tenant-scoped `CommonArea` and `Reservation`. SiteMember reads the calendar, books for self
@@ -427,7 +463,7 @@ tests use a temp folder).
 - **Placement rule:** no Reports module. Each report is built in the module that owns its data, from the same code the
   screens use (never a second calculation): Dues → `DuesReportService` (debtors, unit statement, my statement,
   collections), Treasury → `TreasuryReportService` (income-expense). Rendering is business-free in `Shared/Reports`:
-  `ReportDocument` (header + sections `ReportTable` / `ReportKeyValues` / `ReportNote` / `ReportSignatures`),
+  `ReportDocument` (header + sections `ReportTable` / `ReportKeyValues` / `ReportNote` / `ReportParagraph` / `ReportSignatures`; `ReportTable.MinRowHeight` leaves room for signatures),
   `ReportRenderer.Render(doc, format, fileBaseName)`, `ReportFormatting` (tr-TR: `1.234,56 ₺`, `dd.MM.yyyy`, ASCII `Slug`
   for file names), `IReportHeaderFactory` (active site name/address via `ISiteDirectory.GetHeaderAsync`, creator from
   `ICurrentUser.FullName`, time UTC+3).
@@ -478,7 +514,7 @@ tests use a temp folder).
   ✅ Announcements (duyurular) · ✅ Dashboard (genel bakış)
 - **Phase 2:** ✅ Maintenance requests (arıza/talep) · ✅ Common-area reservations · ✅ Reports (PDF/Excel) ·
   ✅ Staff/tasks (work tasks) · ✅ Document archive
-- **Phase 3:** ✅ Polls · General assembly · Visitors/parcels · Meter-based cost sharing
+- **Phase 3:** ✅ Polls · ✅ General assembly · Visitors/parcels · Meter-based cost sharing
 - **Phase 4** (each needs separate work beyond the module itself): SMS/e-mail/push · Online payment · Resident mobile app
 
 ## Frontend (`frontend/`)
@@ -501,7 +537,7 @@ tests use a temp folder).
   composer with internal note + files, status buttons from `actions.transitions`, assignment dialog, image thumbnails,
   finance-only "Masraf" card linking Gelir-Gider expenses (reuses `CashEntryFormDialog`), categories dialog; nav badge =
   open count for staff / awaiting confirmation for residents; `MaintenanceWidget` on the dashboard; hooks in
-  `modules/maintenance/queries.ts`, call `invalidateMaintenance(qc)` after changes); Reports (`/raporlar`, see "Reports" above); Work tasks (`/gorevler`, see "Work tasks" above); Documents (`/belgeler`, see "Documents" above); Polls (`/anketler`, see "Governance / Polls" above); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+  `modules/maintenance/queries.ts`, call `invalidateMaintenance(qc)` after changes); Reports (`/raporlar`, see "Reports" above); Work tasks (`/gorevler`, see "Work tasks" above); Documents (`/belgeler`, see "Documents" above); Polls (`/anketler`) and General assembly (`/genel-kurul`), see "Governance" above; bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
   Help (`/yardim`, `/yardim/:slug`, `modules/help`): renders `kullanim_kilavuzu/*.md` (imported at build time through the
   `@kilavuz` Vite alias, `react-markdown` + `remark-gfm`), chapters filtered by the frontmatter `roller`, search, print view
   `/yardim/tumu` ("PDF olarak kaydet"), "Word olarak indir" when the docx exists (`npm run kilavuz:docx` makes it locally in
@@ -517,7 +553,7 @@ tests use a temp folder).
   bottom of `kullanim_kilavuzu/README.md`.
 - **Keep it in sync in the same change:** any user-visible feature that is added, changed or removed updates the manual.
   A new module gets a new `NN-<name>.md` file plus rows in the README's contents and module-status tables; update the
-  role table in `01-baslarken.md`, `16-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
+  role table in `01-baslarken.md`, `17-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
   chapter: renumber it when a new module chapter is added (it has no `help=` links).
 - Button/field names are written in **bold** exactly as on screen, so re-check labels in the frontend when they change.
 - Every chapter starts with frontmatter `baslik` (title in the Help menu) and `roller`

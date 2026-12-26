@@ -25,3 +25,8 @@ export function invalidateDocuments(qc: QueryClient) {
 export function invalidatePolls(qc: QueryClient) {
   void qc.invalidateQueries({ queryKey: ['polls'] })
 }
+
+/** Genel kurul listesini ve ayrıntısını yeniler. */
+export function invalidateAssemblies(qc: QueryClient) {
+  void qc.invalidateQueries({ queryKey: ['assemblies'] })
+}

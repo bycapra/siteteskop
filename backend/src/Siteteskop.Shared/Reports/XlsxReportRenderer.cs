@@ -44,6 +44,10 @@ internal static class XlsxReportRenderer
                         ws.Cell(r++, 2).SetValue(item.Value);
                     }
                     break;
+                case ReportParagraph paragraph:
+                    if (!string.IsNullOrWhiteSpace(paragraph.Title)) ws.Cell(r++, 1).SetValue(paragraph.Title).Style.Font.SetBold();
+                    if (!string.IsNullOrWhiteSpace(paragraph.Text)) ws.Cell(r++, 1).SetValue(paragraph.Text).Style.Alignment.SetWrapText();
+                    break;
                 case ReportNote note:
                     ws.Cell(r++, 1).SetValue(note.Text).Style.Font.SetItalic();
                     break;

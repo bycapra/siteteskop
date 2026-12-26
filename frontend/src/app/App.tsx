@@ -24,6 +24,8 @@ import { AnnouncementsPage } from '../modules/announcements/AnnouncementsPage'
 import { DocumentsPage } from '../modules/documents/DocumentsPage'
 import { PollsPage } from '../modules/polls/PollsPage'
 import { PollDetailPage } from '../modules/polls/PollDetailPage'
+import { AssembliesPage } from '../modules/assemblies/AssembliesPage'
+import { AssemblyDetailPage } from '../modules/assemblies/AssemblyDetailPage'
 import { ReservationsPage } from '../modules/reservations/ReservationsPage'
 import { MaintenancePage } from '../modules/maintenance/MaintenancePage'
 import { MaintenanceDetailPage } from '../modules/maintenance/MaintenanceDetailPage'
@@ -58,6 +60,8 @@ export function App() {
                   <Route path="belgeler" element={<DocumentsPage />} />
                   <Route path="anketler" element={<PollsPage />} />
                   <Route path="anketler/:id" element={<PollDetailPage />} />
+                  <Route path="genel-kurul" element={<AssembliesPage />} />
+                  <Route path="genel-kurul/:id" element={<AssemblyDetailPage />} />
                   <Route path="rezervasyonlar" element={<ReservationsPage />} />
                   <Route path="talepler" element={<MaintenancePage />} />
                   <Route path="talepler/:id" element={<MaintenanceDetailPage />} />

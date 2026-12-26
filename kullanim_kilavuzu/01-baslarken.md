@@ -68,6 +68,10 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Anketler: **oy verme** | dairesi varsa | dairesi varsa | dairesi varsa | dairesi varsa | ✅ (kendi dairesi için) |
 | Anketler: **bütün anketleri görme** | ✅ | ✅ | ✅ | – | – |
 | Anketler: **hazırlama, yayınlama, bitirme, iptal** | ✅ | ✅ | – | – | – |
+| Genel Kurul: **tamamlanan kararları görme** | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Genel Kurul: **çağrıyı ve gündemi görme** | ✅ | ✅ | ✅ | dairesinin malikiyse | yalnız malik |
+| Genel Kurul: **malik listesi, katılım ve oylar, belge indirme** | ✅ | ✅ | ✅ | – | – |
+| Genel Kurul: **hazırlama, çağrı, katılım ve oy girişi, tamamlama** | ✅ | ✅ | – | – | – |
 | Belgeler: **görme ve indirme** | ✅ | ✅ | ✅ | sakinlere açık olanlar | sakinlere açık olanlar |
 | Belgeler: **yükleme, düzenleme, kategoriler** | ✅ | ✅ | ✅ | – | – |
 | Belgeler: **silme** | ✅ | ✅ | – | – | – |
@@ -81,7 +85,7 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Siteler: yeni site, silme, pasife alma | ✅ | – | – | – | – |
 | Kullanıcılar | ✅ | – | – | – | – |
 
-> Kat maliki ve kiracılar **Genel Bakış**, **Duyurular**, **Anketler**, **Belgeler**, **Arıza & Talepler**, **Rezervasyonlar** ve **Kullanım Kılavuzu** sayfalarını görür.
+> Kat maliki ve kiracılar **Genel Bakış**, **Duyurular**, **Anketler**, **Genel Kurul**, **Belgeler**, **Arıza & Talepler**, **Rezervasyonlar** ve **Kullanım Kılavuzu** sayfalarını görür.
 > Genel Bakış'ta oturdukları bölümün borcunu ve aktif taleplerini görürler.
 
 ## İlk kurulum: adım adım
