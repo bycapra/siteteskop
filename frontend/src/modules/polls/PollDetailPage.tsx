@@ -44,7 +44,10 @@ function Detail({ poll }: { poll: Poll }) {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const { canManage } = useSite()
-  const [confirming, setConfirming] = useState<Action | null>(null)
+  // Son işlem kapanırken de tutulur: pencere kaybolurken metni ve düğmesi değişmesin.
+  const [confirm, setConfirm] = useState<{ action: Action; open: boolean }>({ action: 'publish', open: false })
+  const ask = (a: Action) => setConfirm({ action: a, open: true })
+  const closeConfirm = () => setConfirm((c) => ({ ...c, open: false }))
   const [editing, setEditing] = useState(false)
   const [extending, setExtending] = useState(false)
   const action = useMutation({
@@ -53,22 +56,22 @@ function Detail({ poll }: { poll: Poll }) {
       else await api.post(`${pollsUrl}/${poll.id}/${a}`)
     },
     onSuccess: (_, a) => { if (a === 'delete') navigate('/anketler', { replace: true }) },
-    onSettled: () => { setConfirming(null); invalidatePolls(qc) },
+    onSettled: () => { closeConfirm(); invalidatePolls(qc) },
   })
-  const confirm = confirming && confirmTexts[confirming]
+  const confirmText = confirmTexts[confirm.action]
   const open = poll.status === 'Open'
   const draft = poll.status === 'Draft'
 
   return (
     <>
       <PageHeader title={poll.question} help="15-anketler" actions={canManage && (draft ? <>
-        <Button color="error" onClick={() => setConfirming('delete')}>Sil</Button>
+        <Button color="error" onClick={() => ask('delete')}>Sil</Button>
         <Button variant="outlined" onClick={() => setEditing(true)}>Düzenle</Button>
-        <Button variant="contained" onClick={() => setConfirming('publish')}>Yayınla</Button>
+        <Button variant="contained" onClick={() => ask('publish')}>Yayınla</Button>
       </> : open && <>
-        <Button color="error" onClick={() => setConfirming('cancel')}>İptal et</Button>
+        <Button color="error" onClick={() => ask('cancel')}>İptal et</Button>
         <Button variant="outlined" onClick={() => setExtending(true)}>Süreyi uzat</Button>
-        <Button variant="outlined" onClick={() => setConfirming('close')}>Şimdi bitir</Button>
+        <Button variant="outlined" onClick={() => ask('close')}>Şimdi bitir</Button>
       </>)} />
       {action.error && <Alert severity="error" sx={{ mb: 2 }} onClose={() => action.reset()}>{getErrorMessage(action.error)}</Alert>}
 
@@ -109,9 +112,9 @@ function Detail({ poll }: { poll: Poll }) {
 
       {editing && <PollFormDialog poll={poll} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}
       {extending && <ExtendDialog poll={poll} onClose={() => setExtending(false)} />}
-      <ConfirmDialog open={!!confirm} title={confirm?.title ?? ''} text={confirm?.text ?? ''} confirmLabel={confirm?.label}
-        confirmColor={confirming === 'publish' || confirming === 'close' ? 'primary' : 'error'} loading={action.isPending}
-        onConfirm={() => confirming && action.mutate(confirming)} onClose={() => setConfirming(null)} />
+      <ConfirmDialog open={confirm.open} title={confirmText.title} text={confirmText.text} confirmLabel={confirmText.label}
+        confirmColor={confirm.action === 'publish' || confirm.action === 'close' ? 'primary' : 'error'} loading={action.isPending}
+        onConfirm={() => confirm.open && action.mutate(confirm.action)} onClose={closeConfirm} />
     </>
   )
 }

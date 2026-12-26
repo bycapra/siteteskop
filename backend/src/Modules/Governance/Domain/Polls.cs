@@ -39,6 +39,14 @@ public sealed class Poll : BaseEntity, ITenantEntity
         : PublishedAt is null ? PollStatus.Draft
         : ClosedAt is not null || EndsAt <= now ? PollStatus.Ended
         : PollStatus.Open;
+
+    /// <summary>Oylamanın bittiği ya da iptal edildiği an; taslakta ve açık ankette null.</summary>
+    public DateTimeOffset? FinishedAt(DateTimeOffset now) => StatusAt(now) switch
+    {
+        PollStatus.Cancelled => CancelledAt,
+        PollStatus.Ended => ClosedAt ?? EndsAt,
+        _ => null,
+    };
 }
 
 public sealed class PollOption : BaseEntity, ITenantEntity

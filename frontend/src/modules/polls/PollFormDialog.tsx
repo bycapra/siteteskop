@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { isAxiosError } from 'axios'
 import {
   Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Stack, TextField, ToggleButton, ToggleButtonGroup, Tooltip, Typography,
 } from '@mui/material'
@@ -17,6 +18,18 @@ import { PUBLISH_WARNING, pollsUrl } from './queries'
 const MIN_OPTIONS = 2
 const MAX_OPTIONS = 10
 
+/** Sunucudan (ya da önündeki vekilden) kesin yanıt gelmedi: istek işlenmiş olabilir. */
+const outcomeUnknown = (e: unknown) => isAxiosError(e) && (!e.response || e.response.status >= 500)
+
+/** Anket artık taslak değil mi? Öğrenilemezse hayır sayılır, asıl hata gösterilir. */
+const isPublished = async (id: string) => {
+  try {
+    return (await api.get<Poll>(`${pollsUrl}/${id}`)).data.status !== 'Draft'
+  } catch {
+    return false
+  }
+}
+
 interface Props { poll: Poll | null; onClose: () => void; onSaved: (id: string) => void }
 
 /** Yeni anket ya da taslak düzenleme. Yayınlama iki adımdır: önce taslak kaydedilir, sonra yayınlanır. */
@@ -24,6 +37,8 @@ export function PollFormDialog({ poll, onClose, onSaved }: Props) {
   const qc = useQueryClient()
   // Taslak kaydedilip yayın adımı başarısız olursa ikinci deneme yeni anket açmasın.
   const [savedId, setSavedId] = useState(poll?.id)
+  // Yayın isteğinin yanıtı kaybolduysa anket yayınlanmış olabilir; ikinci denemenin 409'u buna göre yorumlanır.
+  const [publishUnknown, setPublishUnknown] = useState(false)
   const [question, setQuestion] = useState(poll?.question ?? '')
   const [description, setDescription] = useState(poll?.description ?? '')
   const [options, setOptions] = useState(poll?.options.map((o) => o.text) ?? ['', ''])
@@ -31,17 +46,31 @@ export function PollFormDialog({ poll, onClose, onSaved }: Props) {
   const [endsAt, setEndsAt] = useState(() => toLocalInput(poll?.endsAt ?? new Date(Date.now() + 7 * 86_400_000).toISOString()))
   const [confirming, setConfirming] = useState(false)
 
+  const publishPoll = async (id: string) => {
+    try {
+      await api.post(`${pollsUrl}/${id}/publish`)
+    } catch (e) {
+      if (outcomeUnknown(e)) setPublishUnknown(true)
+      throw e
+    }
+  }
+
   const save = useMutation({
     mutationFn: async (publish: boolean) => {
       const input: PollInput = {
         question: question.trim(), description: description.trim() || null, audience, endsAt: fromLocalInput(endsAt)!, options: options.map((o) => o.trim()),
       }
-      const { id } = savedId
-        ? (await api.put<Poll>(`${pollsUrl}/${savedId}`, input)).data
-        : (await api.post<Poll>(pollsUrl, input)).data
-      setSavedId(id)
-      if (publish) await api.post(`${pollsUrl}/${id}/publish`)
-      return id
+      try {
+        const { id } = savedId
+          ? (await api.put<Poll>(`${pollsUrl}/${savedId}`, input)).data
+          : (await api.post<Poll>(pollsUrl, input)).data
+        setSavedId(id)
+        if (publish) await publishPoll(id)
+        return id
+      } catch (e) {
+        if (publish && publishUnknown && savedId && isAxiosError(e) && e.response?.status === 409 && await isPublished(savedId)) return savedId
+        throw e
+      }
     },
     onSuccess: (id) => onSaved(id),
     onSettled: () => { setConfirming(false); invalidatePolls(qc) },

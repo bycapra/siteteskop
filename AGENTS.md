@@ -403,7 +403,8 @@ tests use a temp folder).
   already linked when it was last changed (`SeesChoice`, `CurrentResidentInfo.RecordedAt`); otherwise a manager could link themselves
   to a unit and read its vote. Do not add one, including in logs, exports or reports.
 - Visibility: SiteManager, Accountant and SuperAdmin see all; others only published polls they may vote in, otherwise 404.
-- `EligibleUnits` = units with an eligible current resident ∪ units that voted, so turnout never exceeds the total.
+- `EligibleUnits` = units with an eligible current resident ∪ units that voted, so turnout never exceeds the total. For an ended or
+  cancelled poll the residents are those at `Poll.FinishedAt` (`ISiteResidency.ListAtAsync`), so later moves do not change the total.
 - Published polls cannot be edited or deleted; only extended, closed or cancelled. Writes take `pg_advisory_xact_lock(0x504F4C, siteId hash)`
   and re-check the status inside it. Units with votes cannot be deleted (`PollUnitDeletionGuard`).
 - Endpoints `/api/polls` (group `SiteMember`; management `SiteManagement`): list (paged; `status`; open first), `GET pending-count`, `GET {id}`,

@@ -76,9 +76,16 @@ public interface ISiteResidency
     /// yalnızca o kullanıcınınkiler.
     /// </summary>
     Task<IReadOnlyList<CurrentResidentInfo>> ListCurrentAsync(Guid? userId = null, CancellationToken ct = default);
+
+    /// <summary>
+    /// Aktif sitenin verilen anlardaki sakin kayıtları: o anda ya da önce oluşturulmuş, çıkış tarihi boş ya da o günden
+    /// (Türkiye saati) sonra olanlar. Tek sorgu yapar; sonuçta istenen her an bulunur.
+    /// </summary>
+    Task<IReadOnlyDictionary<DateTimeOffset, IReadOnlyList<CurrentResidentInfo>>> ListAtAsync(
+        IReadOnlyCollection<DateTimeOffset> instants, CancellationToken ct = default);
 }
 
-/// <summary>Güncel bir sakinlik kaydı: kim, hangi bölümde, hangi blokta; malik mi kiracı mı.</summary>
+/// <summary>Güncel (ya da sorulan anda güncel olan) bir sakinlik kaydı: kim, hangi bölümde, hangi blokta; malik mi kiracı mı.</summary>
 /// <param name="MoveInDate">Giriş tarihi; eski kayıtlarda boş olabilir.</param>
 /// <param name="RecordedAt">Kaydın son değiştiği an (sunucu saati). Yöneticinin yazdığı tarihlerin aksine geriye alınamaz.</param>
 public sealed record CurrentResidentInfo(

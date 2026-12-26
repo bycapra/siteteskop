@@ -118,8 +118,10 @@ public sealed class ResidentService(AppDbContext db, ISiteMembershipResolver mem
 internal sealed class SiteResidency(AppDbContext db) : ISiteResidency
 {
     /// <summary>Türkiye sabit UTC+3 kullanır; "bugün" sunucunun saat diliminden bağımsızdır.</summary>
-    internal static DateOnly TodayInTurkey() =>
-        DateOnly.FromDateTime(DateTimeOffset.UtcNow.ToOffset(TimeSpan.FromHours(3)).DateTime);
+    internal static DateOnly TodayInTurkey() => DayInTurkey(DateTimeOffset.UtcNow);
+
+    private static DateOnly DayInTurkey(DateTimeOffset instant) =>
+        DateOnly.FromDateTime(instant.ToOffset(TimeSpan.FromHours(3)).DateTime);
 
     public async Task<int> EndResidenciesAsync(Guid siteId, IReadOnlyCollection<Guid> userIds, CancellationToken ct = default)
     {
@@ -144,5 +146,31 @@ internal sealed class SiteResidency(AppDbContext db) : ISiteResidency
             .Select(r => new CurrentResidentInfo(r.UserId, r.UnitId, r.Unit.BlockId, r.Unit.Block.Name, r.Unit.Number, r.Type == ResidencyType.Owner, r.MoveInDate,
                 r.UpdatedAt ?? r.CreatedAt))
             .ToListAsync(ct);
+    }
+
+    public async Task<IReadOnlyDictionary<DateTimeOffset, IReadOnlyList<CurrentResidentInfo>>> ListAtAsync(
+        IReadOnlyCollection<DateTimeOffset> instants, CancellationToken ct = default)
+    {
+        if (instants.Count == 0) return new Dictionary<DateTimeOffset, IReadOnlyList<CurrentResidentInfo>>();
+
+        var last = instants.Max().ToUniversalTime();
+        var firstDay = DayInTurkey(instants.Min());
+        var rows = await db.Set<UnitResident>().AsNoTracking()
+            .Where(r => r.CreatedAt <= last && (r.MoveOutDate == null || r.MoveOutDate > firstDay))
+            .Select(r => new
+            {
+                r.CreatedAt,
+                r.MoveOutDate,
+                Info = new CurrentResidentInfo(r.UserId, r.UnitId, r.Unit.BlockId, r.Unit.Block.Name, r.Unit.Number,
+                    r.Type == ResidencyType.Owner, r.MoveInDate, r.UpdatedAt ?? r.CreatedAt),
+            })
+            .ToListAsync(ct);
+
+        return instants.Distinct().ToDictionary(at => at, at =>
+        {
+            var day = DayInTurkey(at);
+            return (IReadOnlyList<CurrentResidentInfo>)
+                [.. rows.Where(r => r.CreatedAt <= at && (r.MoveOutDate is null || r.MoveOutDate > day)).Select(r => r.Info)];
+        });
     }
 }

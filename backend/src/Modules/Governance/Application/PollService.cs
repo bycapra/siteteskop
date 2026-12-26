@@ -45,13 +45,14 @@ public sealed class PollService(
             .ThenByDescending(p => p.PublishedAt ?? p.CreatedAt).ThenBy(p => p.Id)
             .Skip(page.Skip).Take(page.SafePageSize).ToListAsync(ct);
         var voted = await VotedUnitsAsync([.. polls.Select(p => p.Id)], ct);
+        var past = await residency.ListAtAsync([.. polls.Select(p => p.FinishedAt(now)).OfType<DateTimeOffset>()], ct);
 
         var items = polls.Select(p =>
         {
             var units = voted[p.Id].ToHashSet();
             var status = p.StatusAt(now);
             return new PollListItem(p.Id, p.Question, p.Audience, status, p.EndsAt, p.PublishedAt, units.Count,
-                EligibleUnits(p, residents, units), status == PollStatus.Open && Awaiting(p, Mine(residents), units));
+                EligibleUnits(p, p.FinishedAt(now) is { } at ? past[at] : residents, units), status == PollStatus.Open && Awaiting(p, Mine(residents), units));
         }).ToList();
         return new PagedResult<PollListItem>(items, total, page.SafePage, page.SafePageSize);
     }
@@ -75,11 +76,14 @@ public sealed class PollService(
         var votes = await db.Set<PollVote>().AsNoTracking().Where(v => v.PollId == id)
             .ToDictionaryAsync(v => v.UnitId, ct);
 
-        var status = poll.StatusAt(clock.GetUtcNow());
+        var now = clock.GetUtcNow();
+        var status = poll.StatusAt(now);
         var ended = status == PollStatus.Ended;
+        var finishedAt = poll.FinishedAt(now);
+        var eligible = finishedAt is { } at ? (await residency.ListAtAsync([at], ct))[at] : residents;
         return new PollDto(poll.Id, poll.Question, poll.Description, poll.Audience, status, poll.EndsAt, poll.PublishedAt,
-            ended ? poll.ClosedAt ?? poll.EndsAt : null,
-            votes.Count, EligibleUnits(poll, residents, votes.Keys),
+            ended ? finishedAt : null,
+            votes.Count, EligibleUnits(poll, eligible, votes.Keys),
             [.. options.Select(o =>
             {
                 if (!ended) return new PollOptionDto(o.Id, o.Text, null, null);
@@ -202,7 +206,10 @@ public sealed class PollService(
     private static bool Awaiting(Poll poll, IEnumerable<CurrentResidentInfo> mine, IReadOnlySet<Guid> voted) =>
         mine.Any(r => HasVote(poll, r) && !voted.Contains(r.UnitId));
 
-    /// <summary>Oy verdikten sonra taşınanların bölümü de sayılır; katılım hiçbir zaman toplamı aşmaz.</summary>
+    /// <summary>
+    /// Oy verdikten sonra taşınanların bölümü de sayılır; katılım hiçbir zaman toplamı aşmaz. Biten ya da iptal edilen
+    /// ankette <paramref name="residents"/> bittiği andaki kayıtlardır; sonraki taşınmalar toplamı değiştirmez.
+    /// </summary>
     private static int EligibleUnits(Poll poll, IEnumerable<CurrentResidentInfo> residents, IEnumerable<Guid> voted) =>
         residents.Where(r => HasVote(poll, r)).Select(r => r.UnitId).Union(voted).Count();
 

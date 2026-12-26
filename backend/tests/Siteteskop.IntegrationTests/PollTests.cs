@@ -286,6 +286,52 @@ public sealed class PollTests(ApiFixture api)
         await AssertStatusAsync(HttpStatusCode.Forbidden, s.Owner.GetAsync($"{Url}/{poll.Id()}"));
     }
 
+    /// <summary>Toplamı hem ayrıntıda hem listede doğrular.</summary>
+    private static async Task AssertEligibleAsync(int expected, HttpClient c, Guid id)
+    {
+        Assert.Equal(expected, (await GetAsync(c, id)).GetProperty("eligibleUnits").GetInt32());
+        Assert.Equal(expected, (await ListAsync(c)).Single(p => p.Id() == id).GetProperty("eligibleUnits").GetInt32());
+    }
+
+    [Fact]
+    public async Task Unit_linked_after_the_end_does_not_change_the_total()
+    {
+        var s = await ScenarioAsync();
+        await api.ExecuteSqlAsync("UPDATE unit_residents SET created_at = now() - interval '1 day' WHERE site_id = $1", s.SiteId);
+        var expired = await PublishedAsync(s.Manager);
+        var closed = await PublishedAsync(s.Manager);
+        var cancelled = await PublishedAsync(s.Manager);
+        var open = await PublishedAsync(s.Manager);
+        await ExpireAsync(expired.Id());
+        await s.Manager.PostOkAsync($"{Url}/{closed.Id()}/close", new { });
+        await s.Manager.PostOkAsync($"{Url}/{cancelled.Id()}/cancel", new { });
+
+        await LiveInAsync(s.Admin, s.Units[2], s.OwnerId, "Owner");
+
+        foreach (var p in new[] { expired, closed, cancelled })
+            await AssertEligibleAsync(2, s.Manager, p.Id());
+        await AssertEligibleAsync(3, s.Manager, open.Id());
+    }
+
+    [Fact]
+    public async Task Moving_out_after_the_end_does_not_change_the_total()
+    {
+        var s = await ScenarioAsync();
+        await api.ExecuteSqlAsync("UPDATE unit_residents SET created_at = now() - interval '9 days' WHERE site_id = $1", s.SiteId);
+        var ended = await PublishedAsync(s.Manager);
+        var earlier = await PublishedAsync(s.Manager);
+        var open = await PublishedAsync(s.Manager);
+        await api.ExecuteSqlAsync("UPDATE polls SET closed_at = now() - interval '3 days' WHERE id = $1", ended.Id());
+        await api.ExecuteSqlAsync("UPDATE polls SET closed_at = now() - interval '7 days' WHERE id = $1", earlier.Id());
+        // Malik 5 gün önce, kiracı dün çıktı: 3 gün önce biten ankette yalnız kiracı, 7 gün önce bitende ikisi de sayılır.
+        await api.ExecuteSqlAsync("UPDATE unit_residents SET move_out_date = current_date - 5 WHERE unit_id = $1", s.Units[0]);
+        await api.ExecuteSqlAsync("UPDATE unit_residents SET move_out_date = current_date - 1 WHERE unit_id = $1", s.Units[1]);
+
+        await AssertEligibleAsync(1, s.Manager, ended.Id());
+        await AssertEligibleAsync(2, s.Manager, earlier.Id());
+        await AssertEligibleAsync(0, s.Manager, open.Id());
+    }
+
     [Fact]
     public async Task Vote_after_end_is_rejected()
     {
