@@ -24,7 +24,8 @@ muhasebeciler, personel, sakinler ve sistem yöneticileri içindir. Her bölüm 
 | 12 | [Raporlar](12-raporlar.md): gelir-gider tablosu, borçlu listesi, ekstre, tahsilat dökümü (PDF/Excel) | Raporlar | Yönetici, muhasebeci; sakin yalnız kendi ekstresi |
 | 13 | [Görevler](13-gorevler.md): tekrar eden ve tek seferlik işlerin takibi | Görevler | Yönetici, muhasebeci, personel |
 | 14 | [Belgeler](14-belgeler.md): yönetim planı, genel kurul kararları, sözleşmeler | Belgeler | Herkes görür; yönetici, muhasebeci yükler |
-| 15 | [Sık sorulan sorular](15-sik-sorulan-sorular.md) | – | Herkes |
+| 15 | [Anketler](15-anketler.md): sakinlerin fikrini sorma, daire başına bir oy | Anketler | Sakinler oy verir; yönetici hazırlar |
+| 16 | [Sık sorulan sorular](16-sik-sorulan-sorular.md) | – | Herkes |
 | – | [Sözlük](sozluk.md): tahakkuk, mahsup, avans, arsa payı… | – | Herkes |
 
 ## Modül durumu
@@ -43,7 +44,8 @@ muhasebeciler, personel, sakinler ve sistem yöneticileri içindir. Her bölüm 
 | Raporlar (PDF/Excel: gelir-gider, borçlu listesi, ekstre, tahsilat dökümü) | ✅ Kullanımda |
 | Görevler (tekrar eden ve tek seferlik işler, işaretleme, geçmiş) | ✅ Kullanımda |
 | Belgeler (belge arşivi, belge başına görünürlük) | ✅ Kullanımda |
-| Anket ve genel kurul, ziyaretçi/kargo takibi, sayaca göre gider paylaşımı | 🗓️ Sonraki aşama |
+| Anketler (daire başına bir oy, bitince sonuç) | ✅ Kullanımda |
+| Genel kurul, ziyaretçi/kargo takibi, sayaca göre gider paylaşımı | 🗓️ Sonraki aşama |
 | SMS/e-posta bildirimi, online ödeme, sakin mobil uygulaması | 🗓️ Daha sonraki aşama |
 
 ## Önemli ilke: mali kayıtlar silinmez, iptal edilir

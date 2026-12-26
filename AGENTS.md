@@ -87,6 +87,7 @@ backend/
       Maintenance/             maintenance requests (arıza/talep): status flow, assignment, comments/internal notes, attachments, expense links
       WorkTasks/               work tasks (görevler): calendar/interval/one-off tasks, marking done/skipped, today/history/summary
       Documents/               document archive (belgeler): categories, per-document visibility, one file each
+      Governance/              polls (anketler), one vote per unit; the general assembly will be added here
   tests/Siteteskop.IntegrationTests/
 ```
 
@@ -95,7 +96,7 @@ Each module is a class library with `Domain/ Application/ Infrastructure/ Endpoi
 (`MapEndpoints`). Modules reference **only `Siteteskop.Shared`, never each other.** Cross-module needs go
 through interfaces declared in Shared and implemented by the owning module (examples:
 `ISiteMembershipResolver` is implemented by Identity, `ISiteDirectory`, `ISiteResidency` and `IUnitDirectory` by Sites,
-`IUnitDeletionGuard` and `ICashMovementSource` by Dues (Maintenance also implements `IUnitDeletionGuard`), `ICashAccountDirectory`
+`IUnitDeletionGuard` and `ICashMovementSource` by Dues (Maintenance and Governance also implement `IUnitDeletionGuard`), `ICashAccountDirectory`
 and `ICashEntryDirectory` by Treasury).
 Shared also holds cross-cutting rules: `Shared/Validation` (`PhoneRules`, `IbanRules`) and `Shared/Domain/SiteClock` (today, UTC+3),
 and cross-cutting infrastructure: `Shared/Files/IFileStorage` (uploaded files; `LocalFileStorage` writes to `Storage:LocalPath`) and
@@ -390,6 +391,24 @@ tests use a temp folder).
 - Hand-written FKs in `AddDocuments`: `site_id → sites` (2 tables).
 - Frontend `/belgeler` (`modules/documents`) for every member; call `invalidateDocuments(qc)` (`shared/api/invalidate.ts`) after changes.
 
+## Governance / Polls (anketler)
+
+- Module `Governance`; polls are its first part, the general assembly (`docs/superpowers/specs/2026-12-26-anket-genel-kurul-design.md`)
+  comes later. `Poll`, `PollOption`, `PollVote` (one per poll+unit, filtered unique index; changing a vote updates the row).
+- Status is derived by `Poll.StatusAt(now)`: `Draft` → `Open` → `Ended` (`EndsAt` passed or `ClosedAt`), or `Cancelled`. No background job.
+- The right to vote comes from the **current residency, not the role** (`ISiteResidency.ListCurrentAsync`): `Owners` = owner records,
+  `Residents` = owners + tenants. One vote per unit; co-residents share it and the last choice counts.
+- **Privacy (user decision):** option counts are `null` until the poll has ended, for managers too, and stay `null` when cancelled.
+  No response maps a unit to an option except the caller's own units (`myUnits`). Do not add one, including in logs, exports or reports.
+- Visibility: SiteManager, Accountant and SuperAdmin see all; others only published polls they may vote in, otherwise 404.
+- `EligibleUnits` = units with an eligible current resident ∪ units that voted, so turnout never exceeds the total.
+- Published polls cannot be edited or deleted; only extended, closed or cancelled. Writes take `pg_advisory_xact_lock(0x504F4C, siteId hash)`
+  and re-check the status inside it. Units with votes cannot be deleted (`PollUnitDeletionGuard`).
+- Endpoints `/api/polls` (group `SiteMember`; management `SiteManagement`): list (paged; `status`; open first), `GET pending-count`, `GET {id}`,
+  `POST`, `PUT|DELETE {id}` (draft only), `POST {id}/publish|close|cancel`, `PUT {id}/end`, `PUT {id}/votes/{unitId}`.
+- Hand-written FKs in `AddPolls`: `site_id → sites` (3 tables), `poll_votes.unit_id → units`.
+- Frontend `/anketler`, `/anketler/:id` (`modules/polls`), nav badge = polls awaiting my vote; call `invalidatePolls(qc)` after changes.
+
 ## Reservations (ortak alan rezervasyonları)
 
 - `Reservations` owns tenant-scoped `CommonArea` and `Reservation`. SiteMember reads the calendar, books for self
@@ -456,7 +475,7 @@ tests use a temp folder).
   ✅ Announcements (duyurular) · ✅ Dashboard (genel bakış)
 - **Phase 2:** ✅ Maintenance requests (arıza/talep) · ✅ Common-area reservations · ✅ Reports (PDF/Excel) ·
   ✅ Staff/tasks (work tasks) · ✅ Document archive
-- **Phase 3:** Polls & general assembly · Visitors/parcels · Meter-based cost sharing
+- **Phase 3:** ✅ Polls · General assembly · Visitors/parcels · Meter-based cost sharing
 - **Phase 4** (each needs separate work beyond the module itself): SMS/e-mail/push · Online payment · Resident mobile app
 
 ## Frontend (`frontend/`)
@@ -479,7 +498,7 @@ tests use a temp folder).
   composer with internal note + files, status buttons from `actions.transitions`, assignment dialog, image thumbnails,
   finance-only "Masraf" card linking Gelir-Gider expenses (reuses `CashEntryFormDialog`), categories dialog; nav badge =
   open count for staff / awaiting confirmation for residents; `MaintenanceWidget` on the dashboard; hooks in
-  `modules/maintenance/queries.ts`, call `invalidateMaintenance(qc)` after changes); Reports (`/raporlar`, see "Reports" above); Work tasks (`/gorevler`, see "Work tasks" above); Documents (`/belgeler`, see "Documents" above); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
+  `modules/maintenance/queries.ts`, call `invalidateMaintenance(qc)` after changes); Reports (`/raporlar`, see "Reports" above); Work tasks (`/gorevler`, see "Work tasks" above); Documents (`/belgeler`, see "Documents" above); Polls (`/anketler`, see "Governance / Polls" above); bulk delete (checkbox selection + `BulkBar`) on Units, Blocks, Members. Role-based route guards.
   Help (`/yardim`, `/yardim/:slug`, `modules/help`): renders `kullanim_kilavuzu/*.md` (imported at build time through the
   `@kilavuz` Vite alias, `react-markdown` + `remark-gfm`), chapters filtered by the frontmatter `roller`, search, print view
   `/yardim/tumu` ("PDF olarak kaydet"), "Word olarak indir" when the docx exists (`npm run kilavuz:docx` makes it locally in
@@ -495,7 +514,7 @@ tests use a temp folder).
   bottom of `kullanim_kilavuzu/README.md`.
 - **Keep it in sync in the same change:** any user-visible feature that is added, changed or removed updates the manual.
   A new module gets a new `NN-<name>.md` file plus rows in the README's contents and module-status tables; update the
-  role table in `01-baslarken.md`, `15-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
+  role table in `01-baslarken.md`, `16-sik-sorulan-sorular.md` and `sozluk.md` when relevant. The FAQ stays the last numbered
   chapter: renumber it when a new module chapter is added (it has no `help=` links).
 - Button/field names are written in **bold** exactly as on screen, so re-check labels in the frontend when they change.
 - Every chapter starts with frontmatter `baslik` (title in the Help menu) and `roller`

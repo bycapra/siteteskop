@@ -627,3 +627,20 @@ export interface ArchiveDocument {
 export interface DocumentInput {
   title: string; categoryId: string; documentDate: string; description: string | null; visibility: DocumentVisibility
 }
+
+// ---------- Anketler ----------
+
+export type PollAudience = 'Owners' | 'Residents'
+export type PollStatus = 'Draft' | 'Open' | 'Ended' | 'Cancelled'
+export interface PollListItem {
+  id: string; question: string; audience: PollAudience; status: PollStatus; endsAt: string; publishedAt: string | null
+  votedUnits: number; eligibleUnits: number; awaitingMyVote: boolean
+}
+/** `votes` ve `percent` yalnızca biten ankette doludur. */
+export interface PollOption { id: string; text: string; votes: number | null; percent: number | null }
+export interface MyPollUnit { unitId: string; blockName: string; unitNumber: string; optionId: string | null }
+export interface Poll {
+  id: string; question: string; description: string | null; audience: PollAudience; status: PollStatus; endsAt: string
+  publishedAt: string | null; endedAt: string | null; votedUnits: number; eligibleUnits: number; options: PollOption[]; myUnits: MyPollUnit[]
+}
+export interface PollInput { question: string; description: string | null; audience: PollAudience; endsAt: string; options: string[] }

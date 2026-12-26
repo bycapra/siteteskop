@@ -9,6 +9,7 @@ roller: herkes
 
 | Terim | Anlamı |
 |-------|--------|
+| **Anket** | Sakinlerin fikrini sormak için oylama. Her dairenin bir oyu vardır; genel kurul kararı yerine geçmez. |
 | **Arsa payı** | Bağımsız bölümün ortak arsadaki payı. Tapudaki gibi *pay / payda* olarak girilir (ör. 12/480). Bütün bölümlerin payları toplamı 1 olmalıdır. |
 | **Atlandı** | Yöneticinin bir nedenle (bayram, alan kapalı) yapılmayacağını belirttiği görev günü. Kaçırılan sayılmaz. |
 | **Avans** | Bölümün borcundan fazla ödenmiş tutar. Sonraki tahakkuklara kendiliğinden mahsup edilir. Bakiyede eksi olarak görünür. |
@@ -29,6 +30,7 @@ roller: herkes
 | **Kaçırıldı** | Takvime bağlı görevde günü geçtiği hâlde yapılmamış ve atlanmamış iş. |
 | **Kasa / Banka hesabı** | Sitenin parasının bulunduğu yer. Tahsilatlar ve gelirler bakiyeyi artırır, giderler azaltır. |
 | **Kat maliki (malik)** | Bölümün sahibi. |
+| **Katılım (anket)** | Oy veren daire sayısı ile oy hakkı olan sakini kayıtlı daire sayısı (ör. 42 / 128 daire). |
 | **Kiracı** | Bölümde kira ile oturan kişi. |
 | **Makbuz no** | Her tahsilata site içinde sırayla verilen numara (#1, #2…). |
 | **Mahsup** | Ödenen tutarın açık borçlara dağıtılması. Önce tazminat, sonra anapara, her ikisinde de en eski vadeden başlayarak yapılır. |

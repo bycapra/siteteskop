@@ -22,6 +22,8 @@ import { CashEntriesPage } from '../modules/treasury/CashEntriesPage'
 import { ReportsPage } from '../modules/reports/ReportsPage'
 import { AnnouncementsPage } from '../modules/announcements/AnnouncementsPage'
 import { DocumentsPage } from '../modules/documents/DocumentsPage'
+import { PollsPage } from '../modules/polls/PollsPage'
+import { PollDetailPage } from '../modules/polls/PollDetailPage'
 import { ReservationsPage } from '../modules/reservations/ReservationsPage'
 import { MaintenancePage } from '../modules/maintenance/MaintenancePage'
 import { MaintenanceDetailPage } from '../modules/maintenance/MaintenanceDetailPage'
@@ -54,6 +56,8 @@ export function App() {
                   <Route index element={<DashboardPage />} />
                   <Route path="duyurular" element={<AnnouncementsPage />} />
                   <Route path="belgeler" element={<DocumentsPage />} />
+                  <Route path="anketler" element={<PollsPage />} />
+                  <Route path="anketler/:id" element={<PollDetailPage />} />
                   <Route path="rezervasyonlar" element={<ReservationsPage />} />
                   <Route path="talepler" element={<MaintenancePage />} />
                   <Route path="talepler/:id" element={<MaintenanceDetailPage />} />

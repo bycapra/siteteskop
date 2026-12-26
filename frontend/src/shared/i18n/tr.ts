@@ -1,6 +1,6 @@
 import type {
   AccrualKind, AccrualStatus, AllocationKind, AmountBasis, AnnouncementImportance, AnnouncementStatus, CashAccountType, MaintenanceEventKind, MaintenancePriority, MaintenanceStatus, CashEntryKind, CashEntryStatus, DistributionMethod, LedgerEntryType, ManagementType, PaymentMethod,
-  DocumentVisibility, PaymentStatus, ResidencyType, SiteRole, UnitType, OccurrenceStatus, ScheduleFrequency, WorkTaskKind,
+  DocumentVisibility, PaymentStatus, PollAudience, PollStatus, ResidencyType, SiteRole, UnitType, OccurrenceStatus, ScheduleFrequency, WorkTaskKind,
 } from '../api/types'
 
 export const roleLabels: Record<SiteRole | 'SuperAdmin', string> = {
@@ -138,3 +138,10 @@ export const maintenanceEventKindLabels: Record<MaintenanceEventKind, string> = 
 
 export const documentVisibilityLabels: Record<DocumentVisibility, string> = { Management: 'Sadece yönetim', Residents: 'Sakinlere açık' }
 export const documentVisibilities: DocumentVisibility[] = ['Management', 'Residents']
+
+// ---------- Anketler ----------
+
+export const pollAudienceLabels: Record<PollAudience, string> = { Residents: 'Tüm sakinler', Owners: 'Yalnız malikler' }
+export const pollAudiences: PollAudience[] = ['Residents', 'Owners']
+export const pollStatusLabels: Record<PollStatus, string> = { Draft: 'Taslak', Open: 'Açık', Ended: 'Bitti', Cancelled: 'İptal' }
+export const pollStatuses: PollStatus[] = ['Open', 'Ended', 'Draft', 'Cancelled']

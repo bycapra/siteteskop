@@ -14,6 +14,9 @@ COPY src/Modules/Treasury/Siteteskop.Modules.Treasury.csproj src/Modules/Treasur
 COPY src/Modules/Announcements/Siteteskop.Modules.Announcements.csproj src/Modules/Announcements/
 COPY src/Modules/Maintenance/Siteteskop.Modules.Maintenance.csproj src/Modules/Maintenance/
 COPY src/Modules/Reservations/Siteteskop.Modules.Reservations.csproj src/Modules/Reservations/
+COPY src/Modules/WorkTasks/Siteteskop.Modules.WorkTasks.csproj src/Modules/WorkTasks/
+COPY src/Modules/Documents/Siteteskop.Modules.Documents.csproj src/Modules/Documents/
+COPY src/Modules/Governance/Siteteskop.Modules.Governance.csproj src/Modules/Governance/
 COPY src/Siteteskop.Api/Siteteskop.Api.csproj src/Siteteskop.Api/
 RUN dotnet restore src/Siteteskop.Api/Siteteskop.Api.csproj
 

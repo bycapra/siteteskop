@@ -3,7 +3,7 @@ baslik: Sık sorulan sorular
 roller: herkes
 ---
 
-# 15. Sık sorulan sorular
+# 16. Sık sorulan sorular
 
 [← İçindekiler](README.md)
 
@@ -121,3 +121,14 @@ Yüklenmiş dosya değiştirilemez. Site yöneticisi belgeyi siler, sonra doğru
 
 ### Taranmış belgem 10 MB'tan büyük, yükleyemiyorum.
 Belgeyi daha düşük çözünürlükte (ör. 150-200 dpi) yeniden tarayın ya da bölümlere ayırıp ayrı belgeler olarak yükleyin.
+
+### Anketi göremiyorum ya da oy veremiyorum.
+Oy hakkı daireye bağlıdır. Yönetimden sizi **Sakinler & Üyeler** sayfasında dairenize bağlamasını isteyin. Kiracıysanız anket
+yalnız maliklere açılmış olabilir. Bkz. [Anketler](15-anketler.md).
+
+### Ankette oyumu değiştirebilir miyim?
+Anket bitene kadar evet. Dairenizde oy hakkı olan başka biri de seçimi değiştirebilir, son seçim geçerlidir.
+
+### Yönetici ankette neyi seçtiğimi görür mü?
+Hayır, hiçbir ekranda görünmez. Yönetici önce yalnızca katılımı, anket bitince seçeneklerin toplamını görür. Seçiminiz, siz
+değiştirebilesiniz diye dairenizle birlikte sistemde saklanır. Çok az daire oy verdiyse toplamlardan tahmin edilebilir.

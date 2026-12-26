@@ -24,8 +24,10 @@ import EventIcon from '@mui/icons-material/EventAvailableOutlined'
 import BuildIcon from '@mui/icons-material/BuildOutlined'
 import TaskIcon from '@mui/icons-material/TaskAltOutlined'
 import FolderIcon from '@mui/icons-material/FolderOutlined'
+import PollIcon from '@mui/icons-material/HowToVoteOutlined'
 import { useUnreadAnnouncements } from '../../modules/announcements/queries'
 import { useMaintenanceSummary } from '../../modules/maintenance/queries'
+import { usePendingPollCount } from '../../modules/polls/queries'
 import { useWorkTaskSummary } from '../../modules/work-tasks/queries'
 import { NAVY } from '../../app/theme'
 import { useAuth } from '../auth/AuthContext'
@@ -34,13 +36,14 @@ import { roleLabels } from '../i18n/tr'
 
 const DRAWER = 264
 
-interface NavItem { to: string; label: string; icon: ReactNode; show: (s: ReturnType<typeof useSite>) => boolean; badge?: 'announcements' | 'maintenance' | 'workTasks' }
+interface NavItem { to: string; label: string; icon: ReactNode; show: (s: ReturnType<typeof useSite>) => boolean; badge?: 'announcements' | 'maintenance' | 'workTasks' | 'polls' }
 
 const homeNav: NavItem[] = [
   { to: '/', label: 'Genel Bakış', icon: <DashboardOutlined />, show: () => true },
 ]
 const dailyNav: NavItem[] = [
   { to: '/duyurular', label: 'Duyurular', icon: <CampaignIcon />, show: (s) => !!s.activeSite, badge: 'announcements' },
+  { to: '/anketler', label: 'Anketler', icon: <PollIcon />, show: (s) => !!s.activeSite, badge: 'polls' },
   { to: '/belgeler', label: 'Belgeler', icon: <FolderIcon />, show: (s) => !!s.activeSite },
   { to: '/talepler', label: 'Arıza & Talepler', icon: <BuildIcon />, show: (s) => !!s.activeSite, badge: 'maintenance' },
   { to: '/gorevler', label: 'Görevler', icon: <TaskIcon />, show: (s) => s.isStaff, badge: 'workTasks' },
@@ -81,6 +84,7 @@ function Brand() {
 function NavSection({ title, label = title ?? 'Menü', items, onNavigate }: { title?: string; label?: string; items: NavItem[]; onNavigate: () => void }) {
   const site = useSite()
   const unread = useUnreadAnnouncements()
+  const pendingPolls = usePendingPollCount()
   const maintenance = useMaintenanceSummary()
   // Yönetim kadrosuna yeni (açık) talepler, sakine onayını bekleyen talepleri.
   const maintenanceBadge = site.isStaff ? maintenance.data?.open : maintenance.data?.awaitingMyConfirmation
@@ -115,6 +119,10 @@ function NavSection({ title, label = title ?? 'Menü', items, onNavigate }: { ti
           <ListItemText primary={i.label} slotProps={{ primary: { sx: { fontWeight: 600, fontSize: 14 } } }} />
           {i.badge === 'announcements' && !!unread.data && (
             <Chip size="small" label={unread.data > 99 ? '99+' : unread.data} aria-label={`${unread.data} okunmamış duyuru`}
+              sx={{ height: 20, minWidth: 24, fontSize: 11.5, fontWeight: 700, bgcolor: '#2563EB', color: '#fff' }} />
+          )}
+          {i.badge === 'polls' && !!pendingPolls.data && (
+            <Chip size="small" label={pendingPolls.data > 99 ? '99+' : pendingPolls.data} aria-label={`${pendingPolls.data} anket oyunuzu bekliyor`}
               sx={{ height: 20, minWidth: 24, fontSize: 11.5, fontWeight: 700, bgcolor: '#2563EB', color: '#fff' }} />
           )}
           {i.badge === 'maintenance' && !!maintenanceBadge && (

@@ -12,6 +12,7 @@ using Siteteskop.Api.Infrastructure;
 using Siteteskop.Modules.Announcements;
 using Siteteskop.Modules.Documents;
 using Siteteskop.Modules.Dues;
+using Siteteskop.Modules.Governance;
 using Siteteskop.Modules.Maintenance;
 using Siteteskop.Modules.Reservations;
 using Siteteskop.Modules.WorkTasks;
@@ -41,6 +42,7 @@ IModule[] modules =
     new ReservationsModule(),
     new WorkTasksModule(),
     new DocumentsModule(),
+    new GovernanceModule(),
 ];
 
 var builder = WebApplication.CreateBuilder(args);

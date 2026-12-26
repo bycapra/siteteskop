@@ -48,6 +48,7 @@ src/
     Maintenance/           Arıza/talepler (durum akışı, atama, yazışma, ekler, gider bağlama)
     WorkTasks/             Görevler (takvime/aralığa bağlı ve tek seferlik işler, işaretleme, geçmiş)
     Documents/             Belge arşivi (kategoriler, belge başına görünürlük, tek dosya)
+    Governance/            Anketler (bölüm başına bir oy); genel kurul bu modüle eklenecek
 tests/
   Siteteskop.IntegrationTests/
 ```
@@ -128,6 +129,7 @@ Her modül `Domain / Application / Infrastructure / Endpoints` klasörlerine ayr
 | `/api/reservations` | GET day?areaId=&date=, GET mine (sayfalı), POST, DELETE {id} | ✔ (SiteMember) |
 | `/api/work-tasks` (+ `today`, `history`, `summary`, `assignees`, `{id}/deactivate`, `{id}/activate`, `{id}/records`, `{id}/records/{recordId}/attachments`) | Görevler: yönetim kadrosu görür; tanım ve atlama site yöneticisi; Yapıldı yönetici ve personel (muhasebeci 403) | ✔ (SiteStaff / SiteManagement) |
 | `/api/documents` (+ `{id}/file`), `/api/document-categories` | Belge arşivi: `Management` belgelerini yönetici ve muhasebeci görür, diğer üyeler yalnızca `Residents` olanları (gizli belge 404); yükleme/düzenleme yönetici ve muhasebeci, silme yönetici | ✔ (SiteMember / SiteFinance / SiteManagement) |
+| `/api/polls` (+ `pending-count`, `{id}/publish`, `{id}/end`, `{id}/close`, `{id}/cancel`, `{id}/votes/{unitId}`) | Anketler: oy hakkı güncel sakin kaydından, bölüm başına bir oy; seçenek sayıları yalnız anket bitince döner (yönetici dahil); hedef kitlede olmayana 404 | ✔ (SiteMember / SiteManagement) |
 | `/api/maintenance-categories` | Arıza/talep kategorileri (ilk kullanımda hazır liste); yazma yönetici/muhasebeci | ✔ (SiteMember / SiteFinance) |
 | `POST /api/{units,blocks,members,residents}/bulk-delete` | Toplu silme `{ "ids": [...] }` (en fazla 500, hep-ya-da-hiç) | ✔ (SiteManagement) |
 

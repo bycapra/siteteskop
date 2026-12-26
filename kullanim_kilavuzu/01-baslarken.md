@@ -65,6 +65,9 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Görevler: **Bugün listesi ve geçmişi görme** | ✅ | ✅ | ✅ | ✅ | – |
 | Görevler: **Yapıldı işaretleme, not ve fotoğraf** | ✅ | ✅ | – | ✅ | – |
 | Görevler: **tanımlama, düzenleme, atlama, pasife alma** | ✅ | ✅ | – | – | – |
+| Anketler: **oy verme** | dairesi varsa | dairesi varsa | dairesi varsa | dairesi varsa | ✅ (kendi dairesi için) |
+| Anketler: **bütün anketleri görme** | ✅ | ✅ | ✅ | – | – |
+| Anketler: **hazırlama, yayınlama, bitirme, iptal** | ✅ | ✅ | – | – | – |
 | Belgeler: **görme ve indirme** | ✅ | ✅ | ✅ | sakinlere açık olanlar | sakinlere açık olanlar |
 | Belgeler: **yükleme, düzenleme, kategoriler** | ✅ | ✅ | ✅ | – | – |
 | Belgeler: **silme** | ✅ | ✅ | – | – | – |
@@ -78,7 +81,7 @@ olabilir. Ayrıca bütün sistemden sorumlu bir **Sistem Yöneticisi** rolü var
 | Siteler: yeni site, silme, pasife alma | ✅ | – | – | – | – |
 | Kullanıcılar | ✅ | – | – | – | – |
 
-> Kat maliki ve kiracılar **Genel Bakış**, **Duyurular**, **Belgeler**, **Arıza & Talepler**, **Rezervasyonlar** ve **Kullanım Kılavuzu** sayfalarını görür.
+> Kat maliki ve kiracılar **Genel Bakış**, **Duyurular**, **Anketler**, **Belgeler**, **Arıza & Talepler**, **Rezervasyonlar** ve **Kullanım Kılavuzu** sayfalarını görür.
 > Genel Bakış'ta oturdukları bölümün borcunu ve aktif taleplerini görürler.
 
 ## İlk kurulum: adım adım

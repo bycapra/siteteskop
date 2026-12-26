@@ -20,3 +20,8 @@ export function invalidateWorkTasks(qc: QueryClient) {
 export function invalidateDocuments(qc: QueryClient) {
   void qc.invalidateQueries({ queryKey: ['documents'] })
 }
+
+/** Anket listesini, ayrıntısını ve menü rozetini yeniler. */
+export function invalidatePolls(qc: QueryClient) {
+  void qc.invalidateQueries({ queryKey: ['polls'] })
+}
